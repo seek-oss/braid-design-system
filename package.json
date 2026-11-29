@@ -74,7 +74,7 @@
   "volta": {
     "node": "24.22.3"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.23.0",
   "manypkg": {
     "workspaceProtocol": "require"
   },
