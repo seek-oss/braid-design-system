@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { useHead } from '@unhead/react';
 
 const defaultTitle = 'Braid Design System';
 
@@ -8,11 +8,13 @@ interface PageTitleProps {
 export function PageTitle({ title }: PageTitleProps) {
   const normalisedTitle = title ? `${title} — ${defaultTitle}` : defaultTitle;
 
-  return (
-    <Helmet>
-      <title>{normalisedTitle}</title>
-      <meta property="og:title" content={normalisedTitle} />
-      <meta property="twitter:title" content={normalisedTitle} />
-    </Helmet>
-  );
+  useHead({
+    title: normalisedTitle,
+    meta: [
+      { property: 'og:title', content: normalisedTitle },
+      { property: 'twitter:title', content: normalisedTitle },
+    ],
+  });
+
+  return null;
 }

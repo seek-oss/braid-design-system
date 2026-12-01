@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { useHead } from '@unhead/react';
 import { useHref } from 'react-router';
 
 import { useConfig } from '../ConfigContext';
@@ -30,32 +29,30 @@ export function AppMeta() {
         value: getCurrentVersionInfo().version,
       };
 
-  return (
-    <Fragment>
-      <PageTitle />
-      <Helmet>
-        <meta charSet="utf-8" />
-        <meta name="author" content="SEEK Group" />
-        <meta
-          name="description"
-          content="Themeable design system for the SEEK Group"
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary" />
-        <meta
-          name="twitter:image"
-          content="https://seek-oss.github.io/braid-design-system/og-icon.png"
-        />
-        <link rel="icon" type="image/png" sizes="16x16" href={favicon16Href} />
-        <link rel="icon" type="image/png" sizes="32x32" href={favicon32Href} />
-        <link rel="icon" type="image/png" sizes="96x96" href={favicon96Href} />
+  useHead({
+    meta: [
+      { charset: 'utf-8' },
+      { name: 'author', content: 'SEEK Group' },
+      {
+        name: 'description',
+        content: 'Themeable design system for the SEEK Group',
+      },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+      {
+        name: 'twitter:image',
+        content: 'https://seek-oss.github.io/braid-design-system/og-icon.png',
+      },
+      { name: 'twitter:label1', content: dataItem.label },
+      { name: 'twitter:data1', content: dataItem.value },
+    ],
+    link: [
+      { rel: 'icon', type: 'image/png', sizes: '16x16', href: favicon16Href },
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: favicon32Href },
+      { rel: 'icon', type: 'image/png', sizes: '96x96', href: favicon96Href },
+    ],
+  });
 
-        {/* @ts-expect-error */}
-        <meta name="twitter:label1" value={dataItem.label} />
-        {/* @ts-expect-error */}
-        <meta name="twitter:data1" value={dataItem.value} />
-      </Helmet>
-    </Fragment>
-  );
+  return <PageTitle />;
 }

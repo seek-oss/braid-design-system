@@ -1,8 +1,8 @@
+import { UnheadProvider, createHead } from '@unhead/react/server';
 import { colorModeQueryParamCheck } from 'braid-design-system/color-mode/query-param';
 import packageJson from 'braid-design-system/package.json';
 import dedent from 'dedent';
 import { renderToString } from 'react-dom/server';
-import { HelmetProvider } from 'react-helmet-async';
 import { StaticRouter } from 'react-router';
 import type { Render } from 'sku';
 
@@ -43,7 +43,7 @@ const skuRender: Render<RenderContext> = {
     };
 
     const today = new Date();
-    const helmetContext: RenderContext['helmetContext'] = {};
+    const head = createHead({ disableDefaults: true });
 
     const config = {
       routerBasename,
@@ -51,23 +51,25 @@ const skuRender: Render<RenderContext> = {
       renderDate: today.getTime(),
       versionMap,
       currentVersion: version,
-      helmetContext,
     };
 
     initUpdates(today, versionMap, version);
 
     const html = renderToString(
-      <HelmetProvider context={helmetContext}>
+      <UnheadProvider value={head}>
         <StaticRouter location={route} basename={routerBasename}>
           <ConfigProvider value={appConfig}>
             <App />
           </ConfigProvider>
         </StaticRouter>
-      </HelmetProvider>,
+      </UnheadProvider>,
     );
+
+    const { headTags: unheadTags } = head.render();
 
     return {
       html,
+      unheadTags,
       ...config,
     };
   },
@@ -82,7 +84,7 @@ const skuRender: Render<RenderContext> = {
     currentVersion,
   }),
 
-  renderDocument: ({ headTags, bodyTags, app: { html, helmetContext } }) => {
+  renderDocument: ({ headTags, bodyTags, app: { html, unheadTags } }) => {
     const webFontLinkTags = Array.from(
       new Set(
         Object.values(allThemes)
@@ -90,16 +92,13 @@ const skuRender: Render<RenderContext> = {
           .map((font) => font.linkTag),
       ),
     ).join('');
-    const { helmet } = helmetContext;
 
     return dedent`
       <!doctype html>
       <html lang="en">
         <head>
           ${colorModeQueryParamCheck}
-          ${helmet.title.toString()}
-          ${helmet.meta.toString()}
-          ${helmet.link.toString()}
+          ${unheadTags}
           ${webFontLinkTags}
           ${headTags}
         </head>

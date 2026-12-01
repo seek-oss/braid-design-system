@@ -1,6 +1,6 @@
+import { UnheadProvider, createHead } from '@unhead/react/client';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { hydrateRoot } from 'react-dom/client';
-import { HelmetProvider } from 'react-helmet-async';
 import { useLocation, BrowserRouter } from 'react-router';
 
 import { App } from './App/App';
@@ -38,9 +38,11 @@ const ScrollManager = ({ children }: { children: ReactNode }) => {
 export default (app: RenderContext) => {
   initUpdates(new Date(app.renderDate), app.versionMap, app.currentVersion);
 
+  const head = createHead();
+
   hydrateRoot(
     document.getElementById('app')!,
-    <HelmetProvider>
+    <UnheadProvider value={head}>
       <BrowserRouter basename={app.routerBasename}>
         <ConfigProvider value={app.appConfig}>
           <ScrollManager>
@@ -48,6 +50,6 @@ export default (app: RenderContext) => {
           </ScrollManager>
         </ConfigProvider>
       </BrowserRouter>
-    </HelmetProvider>,
+    </UnheadProvider>,
   );
 };
