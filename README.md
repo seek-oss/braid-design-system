@@ -87,6 +87,8 @@ export const App = () => (
 
 This project uses [pnpm](https://pnpm.io/) for development dependencies.
 
+Development requires the Node.js version in [.nvmrc](./.nvmrc) and the pnpm version in [package.json](./package.json).
+
 Installing with `pnpm` is required to ensure dependencies match the current [pnpm-lock.yaml](./pnpm-lock.yaml).
 
 ```bash
