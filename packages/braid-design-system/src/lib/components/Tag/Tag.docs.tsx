@@ -35,6 +35,30 @@ const docs: ComponentDocs = {
         <Tag>Three</Tag>
       </Inline>,
     ),
+  accessibility: (
+    <>
+      <Text>
+        When made actionable via <Strong>onAdd</Strong>,{' '}
+        <Strong>onClear</Strong>, or <Strong>onToggle</Strong>, the entire tag
+        renders as a semantic button following the{' '}
+        <TextLink href="https://www.w3.org/WAI/ARIA/apg/patterns/button/">
+          WAI-ARIA Button Pattern
+        </TextLink>
+        .
+      </Text>
+      <Text>
+        The required <Strong>addLabel</Strong>, <Strong>clearLabel</Strong>, or{' '}
+        <Strong>toggleLabel</Strong> prop sets the button&rsquo;s{' '}
+        <Strong>aria-label</Strong> for screen readers and is presented visually
+        using a{' '}
+        <TextLink href="/components/TooltipRenderer">TooltipRenderer</TextLink>.
+      </Text>
+      <Text>
+        For toggleable tags, the <Strong>toggled</Strong> prop is communicated
+        to assistive technologies via <Strong>aria-pressed</Strong>.
+      </Text>
+    </>
+  ),
   alternatives: [
     {
       name: 'Badge',
@@ -104,30 +128,34 @@ const docs: ComponentDocs = {
       description: (
         <>
           <Text>
-            Tags can be made actionable to support either being “cleared” or
-            “added”.
+            Tags can be made actionable to support being “added”, “cleared”, or
+            “toggled”. When actionable, the entire tag acts as a button.
           </Text>
 
           <Text>
             By providing an <Strong>onClear</Strong> handler and a{' '}
-            <Strong>clearLabel</Strong>, a{' '}
-            <TextLink href="/components/ButtonIcon">ButtonIcon</TextLink>{' '}
-            component with a clear icon will be added to the right of the tag
-            label.
+            <Strong>clearLabel</Strong>, a clear icon is displayed to the right
+            of the tag label.
           </Text>
 
           <Text>
-            Alternatively, providing an <Strong>onAdd</Strong> handler and an{' '}
-            <Strong>addLabel</Strong> will insert a{' '}
-            <TextLink href="/components/ButtonIcon">ButtonIcon</TextLink>{' '}
-            component with an add icon to the right of the tag label.
+            Providing an <Strong>onAdd</Strong> handler and an{' '}
+            <Strong>addLabel</Strong> displays an add icon to the right of the
+            tag label.
+          </Text>
+
+          <Text>
+            Providing an <Strong>onToggle</Strong> handler,{' '}
+            <Strong>toggleLabel</Strong>, and <Strong>toggled</Strong> boolean
+            turns the tag into a toggle button that switches between an outlined
+            and solid filled appearance.
           </Text>
 
           <Text tone="promote" id="translations">
             <IconLanguage title="Translation hint" titleId="translations" /> The{' '}
-            <Strong>aria-label</Strong> for the button can be customised by
-            providing the relevant <Strong>clearLabel</Strong> or{' '}
-            <Strong>addLabel</Strong> prop.
+            <Strong>aria-label</Strong> and tooltip for the button are
+            customised by providing the relevant <Strong>clearLabel</Strong>,{' '}
+            <Strong>addLabel</Strong>, or <Strong>toggleLabel</Strong> prop.
           </Text>
         </>
       ),
@@ -135,6 +163,7 @@ const docs: ComponentDocs = {
         const { code, value } = source(
           <>
             {setDefaultState('selected', ['One', 'Two', 'Three'])}
+            {setDefaultState('toggled', ['One', 'Three'])}
 
             <Stack space="large">
               <Stack space="small">
@@ -180,6 +209,38 @@ const docs: ComponentDocs = {
                   ))}
                 </Inline>
               </Stack>
+              <Stack space="small">
+                <Text size="xsmall" tone="secondary">
+                  TOGGLEABLE
+                </Text>
+                <Inline space="small" alignY="center">
+                  {['One', 'Two', 'Three', 'Four', 'Five'].map((tag) => {
+                    const isToggled = getState('toggled').includes(tag);
+
+                    return (
+                      <Tag
+                        key={tag}
+                        toggled={isToggled}
+                        onToggle={() =>
+                          setState(
+                            'toggled',
+                            isToggled
+                              ? getState('toggled').filter(
+                                  (item: string) => item !== tag,
+                                )
+                              : [...getState('toggled'), tag],
+                          )
+                        }
+                        toggleLabel={`${
+                          isToggled ? 'Deselect' : 'Select'
+                        } "${tag}"`}
+                      >
+                        {tag}
+                      </Tag>
+                    );
+                  })}
+                </Inline>
+              </Stack>
             </Stack>
           </>,
         );
@@ -196,10 +257,75 @@ const docs: ComponentDocs = {
         <Text>
           Use actionable tags to allow users to input data, make selections,
           define search criteria or filter content. Common patterns include
-          selecting from a list or entering text in a form field. Below are
-          examples of each.
+          toggling filters, selecting from a list, or entering text in a form
+          field. Below are examples of each.
         </Text>
       ),
+    },
+    {
+      description: (
+        <Stack space="large">
+          <Heading level="4">Filtering content</Heading>
+          <Text>
+            Allows users to toggle one or more filter options on and off in
+            place.
+          </Text>
+        </Stack>
+      ),
+      Example: ({ setDefaultState, getState, setState }) => {
+        const { code, value } = source(
+          <>
+            {setDefaultState('activeFilters', ['Full time', 'Remote'])}
+
+            <Stack space="medium">
+              <Inline space="xsmall" alignY="center">
+                {[
+                  'Full time',
+                  'Part time',
+                  'Contract/Temp',
+                  'Casual/Vacation',
+                  'Remote',
+                  'Hybrid',
+                ].map((filter) => {
+                  const isToggled = getState('activeFilters').includes(filter);
+
+                  return (
+                    <Tag
+                      key={filter}
+                      toggled={isToggled}
+                      onToggle={() =>
+                        setState(
+                          'activeFilters',
+                          isToggled
+                            ? getState('activeFilters').filter(
+                                (active: string) => active !== filter,
+                              )
+                            : [...getState('activeFilters'), filter],
+                        )
+                      }
+                      toggleLabel={`${
+                        isToggled ? 'Remove' : 'Apply'
+                      } "${filter}" filter`}
+                    >
+                      {filter}
+                    </Tag>
+                  );
+                })}
+              </Inline>
+              <Text size="small" tone="secondary">
+                {getState('activeFilters').length > 0
+                  ? `Active filters: ${getState('activeFilters').join(', ')}`
+                  : 'No active filters'}
+              </Text>
+            </Stack>
+          </>,
+        );
+
+        return {
+          code: code.replaceAll(': string', ''),
+          value,
+        };
+      },
     },
     {
       description: (
@@ -515,8 +641,8 @@ animation: 350ms ease-in-out scaleBounce;
                 <TextLink href="/components/Badge">Badge</TextLink> instead)
               </Text>
               <Text>
-                To perform actions other than “add” or “clear” (use a{' '}
-                <TextLink href="/foundations/button">Button</TextLink> instead).
+                To perform actions other than “add”, “clear”, or “toggle” (use a{' '}
+                <TextLink href="/components/Button">Button</TextLink> instead).
               </Text>
             </List>
           </Stack>
