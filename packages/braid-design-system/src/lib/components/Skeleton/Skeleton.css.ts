@@ -1,53 +1,108 @@
-import {
-  createVar,
-  keyframes,
-  style,
-  styleVariants,
-} from '@vanilla-extract/css';
-import { calc } from '@vanilla-extract/css-utils';
+import { keyframes, style } from '@vanilla-extract/css';
 
-import { responsiveStyle } from '../../css/responsiveStyle';
+import { colorModeStyle } from '../../css/colorModeStyle';
 
 import { vars } from '../../themes/vars.css';
 import { animationDelayValueInMs } from '../Loader/Loader.css';
 
 export { animationDelayValueInMs };
 
-const bone = vars.backgroundColor.neutralLight;
-const sheen = vars.backgroundColor.surface;
+const lightBone = vars.backgroundColor.neutralLight;
+const lightSheen = vars.backgroundColor.surface;
+const darkBone = vars.backgroundColor.neutral;
+const darkSheen = vars.backgroundColor.neutralSoft;
 const sheenBandWidth = '40vw';
+const lineFillY = 'calc((1lh - 1cap) / 2)';
+const lineFillCap = '1cap';
+const lineFillPillMask = [
+  'radial-gradient(circle closest-side at center, #000 100%, transparent 100%)',
+  'radial-gradient(circle closest-side at center, #000 100%, transparent 100%)',
+  'linear-gradient(#000, #000)',
+].join(', ');
+const lineFillPillSize = `${lineFillCap} ${lineFillCap}, ${lineFillCap} ${lineFillCap}, calc(100% - ${lineFillCap}) ${lineFillCap}`;
+const lineFillPillPosition = `0 ${lineFillY}, 100% ${lineFillY}, calc(${lineFillCap} / 2) ${lineFillY}`;
 const sheenTravel = keyframes({
-  '0%': { backgroundPosition: `-${sheenBandWidth} 0` },
-  '100%': { backgroundPosition: '100vw 0' },
+  '0%': {
+    backgroundPosition: `-${sheenBandWidth} 0`,
+  },
+  '100%': {
+    backgroundPosition: `100vw 0`,
+  },
 });
 const sheenHighlightStop = '36%';
 const sheenFadeOutStop = '72%';
-const sheenGradient = `linear-gradient(90deg, ${bone} 0%, ${sheen} ${sheenHighlightStop}, ${bone} ${sheenFadeOutStop})`;
+const sheenGradient = (bone: string, sheen: string) =>
+  `linear-gradient(90deg, ${bone} 0%, ${sheen} ${sheenHighlightStop}, ${bone} ${sheenFadeOutStop})`;
+const sheenHighlight = (sheen: string) =>
+  `linear-gradient(90deg, transparent 0%, ${sheen} ${sheenHighlightStop}, transparent ${sheenFadeOutStop})`;
 
 const sheenPassDuration = '2.8s';
 
-export const shimmerAnimation = style({
-  position: 'relative',
-  overflow: 'hidden',
-  backgroundColor: bone,
-});
-
-export const shimmerSheen = style({
-  position: 'absolute',
-  inset: 0,
-  pointerEvents: 'none',
-  backgroundImage: sheenGradient,
-  backgroundRepeat: 'no-repeat',
-  backgroundAttachment: 'fixed',
-  backgroundSize: `${sheenBandWidth} 100%`,
-  animation: `${sheenTravel} ${sheenPassDuration} linear infinite`,
-  '@media': {
-    'screen and (prefers-reduced-motion)': {
-      animation: 'none',
-      backgroundImage: 'none',
+export const shimmer = style([
+  {
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'fixed',
+    backgroundSize: `${sheenBandWidth} 100vh`,
+    animation: `${sheenTravel} ${sheenPassDuration} linear infinite`,
+  },
+  colorModeStyle({
+    lightMode: {
+      backgroundColor: lightBone,
+      backgroundImage: sheenGradient(lightBone, lightSheen),
+    },
+    darkMode: {
+      backgroundColor: darkBone,
+      backgroundImage: sheenGradient(darkBone, darkSheen),
+    },
+  }),
+  {
+    '@media': {
+      'screen and (prefers-reduced-motion)': {
+        animation: 'none',
+        backgroundImage: 'none',
+      },
     },
   },
-});
+]);
+
+export const lineFill = style([
+  {
+    color: 'transparent',
+    boxDecorationBreak: 'clone',
+    WebkitBoxDecorationBreak: 'clone',
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'fixed',
+    backgroundSize: `${sheenBandWidth} 100vh`,
+    backgroundPosition: `-${sheenBandWidth} 0`,
+    animation: `${sheenTravel} ${sheenPassDuration} linear infinite`,
+    maskImage: lineFillPillMask,
+    maskRepeat: 'no-repeat',
+    maskSize: lineFillPillSize,
+    maskPosition: lineFillPillPosition,
+    WebkitMaskImage: lineFillPillMask,
+    WebkitMaskRepeat: 'no-repeat',
+    WebkitMaskSize: lineFillPillSize,
+    WebkitMaskPosition: lineFillPillPosition,
+    '@media': {
+      'screen and (prefers-reduced-motion)': {
+        animation: 'none',
+        backgroundImage: 'none',
+      },
+    },
+  },
+  colorModeStyle({
+    lightMode: {
+      backgroundColor: lightBone,
+      backgroundImage: sheenHighlight(lightSheen),
+    },
+    darkMode: {
+      backgroundColor: darkBone,
+      backgroundImage: sheenHighlight(darkSheen),
+    },
+  }),
+]);
 
 const fadeIn = keyframes({
   from: {
@@ -75,65 +130,23 @@ export const typographyBar = style({
   fontFamily: vars.fontFamily,
 });
 
-export const textFontSize = styleVariants(vars.textSize, ({ mobile, tablet }) =>
-  responsiveStyle({
-    mobile: { fontSize: mobile.fontSize },
-    tablet: { fontSize: tablet.fontSize },
-  }),
-);
-
-export const textLine = style({
-  flexShrink: 0,
+export const widthFull = style({
+  width: '100%',
 });
 
-export const textCapHeight = styleVariants(
-  vars.textSize,
-  ({ mobile, tablet }) =>
-    responsiveStyle({
-      mobile: { height: mobile.capHeight },
-      tablet: { height: tablet.capHeight },
-    }),
-);
-
-export const capBar = style({
-  height: '1cap',
+export const emptyCopy = style({
+  width: '24ch',
+  maxWidth: '100%',
 });
-
-export const width = styleVariants({
-  full: { width: '100%' },
-  large: { width: '75%' },
-  medium: { width: '50%' },
-  small: { width: '25%' },
-  xsmall: { width: '12.5%' },
-  xxsmall: { width: '6.25%' },
-});
-
-export const percentWidthVar = createVar();
-
-export const percentWidth = style({
-  width: percentWidthVar,
-});
-
-export const buttonSmall = style({
-  height: calc.multiply(vars.touchableSize, 0.8),
-});
-
-export const rectangleHeight = styleVariants(
-  {
-    xxsmall: vars.space.xxsmall,
-    xsmall: vars.space.xsmall,
-    small: vars.space.small,
-    medium: vars.space.medium,
-    large: vars.space.large,
-    xlarge: vars.space.xlarge,
-    xxlarge: vars.space.xxlarge,
-    xxxlarge: vars.space.xxxlarge,
-  },
-  (value) => ({
-    height: value,
-  }),
-);
 
 export const invisibleInFlow = style({
   visibility: 'hidden',
+});
+
+export const fitContent = style({
+  display: 'inline-block',
+  width: 'fit-content',
+  maxWidth: '100%',
+  verticalAlign: 'top',
+  alignSelf: 'flex-start',
 });

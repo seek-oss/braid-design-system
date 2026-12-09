@@ -1,14 +1,14 @@
 import { act, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { Avatar, Text, TooltipRenderer } from '..';
+import { Avatar, Skeleton, Text, TooltipRenderer } from '..';
 import { BraidTestProvider } from '../../../test';
 import { palette } from '../../color/palette';
 import { atoms } from '../../css/atoms/atoms';
 import { IconCompany, IconPhotoAdd } from '../icons';
 
 import { heading, textSizeUntrimmed } from '../../css/typography.css';
-import { shimmerAnimation } from '../Skeleton/Skeleton.css';
+import { shimmer } from '../Skeleton/Skeleton.css';
 import { virtualTouchable } from '../private/touchable/virtualTouchable.css';
 import { photoPlaceholderUrl } from './photoPlaceholder.css';
 
@@ -213,7 +213,9 @@ describe('Avatar', () => {
       withCompleteImages(() => {
         const { rerender } = render(
           <BraidTestProvider>
-            <Avatar name="Leia Organa" imageUrl={photoPlaceholderUrl} loading />
+            <Skeleton loading>
+              <Avatar name="Leia Organa" imageUrl={photoPlaceholderUrl} />
+            </Skeleton>
           </BraidTestProvider>,
         );
 
@@ -330,15 +332,15 @@ describe('Avatar', () => {
     it('renders a shimmer skeleton without initials or an image', () => {
       render(
         <BraidTestProvider>
-          <Avatar name="Leia Organa" loading data={{ testid: 'avatar' }} />
+          <Skeleton loading>
+            <Avatar name="Leia Organa" data={{ testid: 'avatar' }} />
+          </Skeleton>
         </BraidTestProvider>,
       );
 
       expect(screen.queryByText('L')).toBeNull();
       expect(screen.queryByRole('presentation', { hidden: true })).toBeNull();
-      expect(screen.getByTestId('avatar').innerHTML).toContain(
-        shimmerAnimation,
-      );
+      expect(screen.getByTestId('avatar').innerHTML).toContain(shimmer);
     });
   });
 
