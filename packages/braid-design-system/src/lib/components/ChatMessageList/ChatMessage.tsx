@@ -3,16 +3,60 @@ import assert from 'assert';
 import { type ReactNode, useContext } from 'react';
 
 import { Box } from '../Box/Box';
-import { Text } from '../Text/Text';
 import buildDataAttributes, {
   type DataAttributeMap,
 } from '../private/buildDataAttributes';
 
-import { ChatMessageGroupContext } from './ChatMessageGroupContext';
+import { ChatMessageListContext } from './ChatMessageListContext';
+import {
+  type ChatMessageFeedback,
+  type ChatMessageSender,
+  ChatMessageTurnContext,
+} from './ChatMessageTurnContext';
+import type { ChatMessageSentDate } from './chatMessageDay';
 
 import * as styles from './ChatMessage.css';
 
+export const validChatMessageVariants = ['message', 'custom'] as const;
+
+export type ChatMessageVariant = (typeof validChatMessageVariants)[number];
+
 export interface ChatMessageProps {
+  /**
+   * Who the message is from. Consecutive messages from the same sender are
+   * one turn.
+   */
+  sender: ChatMessageSender;
+  /**
+   * `message` is a bubble of text. `custom` has no bubble, for content such as
+   * a `Card`.
+   */
+  variant?: ChatMessageVariant;
+  /**
+   * The sender's name. Required unless `sender` is `system`. A message with a
+   * different name starts a new turn.
+   */
+  name?: string;
+  /**
+   * Replaces the `Avatar` the turn shows when the list has `showAvatars`. Only
+   * for `participant` and `assistant` turns. Cannot be used with `imageUrl`.
+   */
+  avatar?: ReactNode;
+  /**
+   * The image for the `Avatar` the turn shows when the list has `showAvatars`.
+   * Only for `participant` and `assistant` turns. Cannot be used with `avatar`.
+   */
+  imageUrl?: string;
+  /** Shown under a `user` or `participant` turn. Also sets the day stamp. */
+  sentDate?: ChatMessageSentDate;
+  /**
+   * Shows a copy button under an `assistant` turn. The button shows it has
+   * copied only once this succeeds. Return a promise for an async copy, and
+   * reject it, or throw, when the copy fails.
+   */
+  onCopy?: () => void | Promise<void>;
+  /** Shows feedback buttons under an `assistant` turn. */
+  onFeedback?: (feedback: ChatMessageFeedback) => void;
   children: ReactNode;
   data?: DataAttributeMap;
 }
@@ -24,32 +68,58 @@ const backgroundForSender = {
 } as const;
 
 export const ChatMessage = ({
+  sender,
+  variant = 'message',
   children,
   data,
   ...restProps
 }: ChatMessageProps) => {
-  const group = useContext(ChatMessageGroupContext);
+  const turn = useContext(ChatMessageTurnContext);
+  const list = useContext(ChatMessageListContext);
 
   assert(
-    group,
-    'ChatMessage must be rendered inside a ChatMessageGroup. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
+    turn,
+    'ChatMessage must be rendered inside a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
   );
 
-  const { sender, isFirst } = group;
+  assert(
+    validChatMessageVariants.includes(variant),
+    `ChatMessage variant of "${variant}" is not valid. It must be "message" or "custom".`,
+  );
+
+  const { isFirst } = turn;
 
   if (sender === 'system') {
     return (
       <Box
         className={styles.root}
+        textAlign="center"
         {...buildDataAttributes({ data, validateRestProps: restProps })}
       >
-        <Text size="xsmall" tone="secondary" align="center">
-          {children}
-        </Text>
+        {children}
       </Box>
     );
   }
 
+  if (variant === 'custom') {
+    return (
+      <Box
+        className={styles.root}
+        {...buildDataAttributes({ data, validateRestProps: restProps })}
+      >
+        <Box
+          display="flex"
+          justifyContent={sender === 'user' ? 'flexEnd' : undefined}
+        >
+          <Box width="full" className={styles.bubble}>
+            {children}
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
+
+  const bubblePadding = list?.size === 'standard' ? 'medium' : 'small';
   const joined = !isFirst;
   const bubbleRadius = {
     user: joined ? styles.radius.userJoined : styles.radius.user,
@@ -67,7 +137,7 @@ export const ChatMessage = ({
         justifyContent={sender === 'user' ? 'flexEnd' : undefined}
       >
         <Box
-          padding={sender !== 'assistant' ? 'small' : undefined}
+          padding={sender !== 'assistant' ? bubblePadding : undefined}
           background={backgroundForSender[sender]}
           borderRadius="large"
           className={[
@@ -76,7 +146,7 @@ export const ChatMessage = ({
             sender === 'user' ? styles.text : undefined,
           ]}
         >
-          <Text>{children}</Text>
+          {children}
         </Box>
       </Box>
     </Box>

@@ -10,8 +10,21 @@ const relativeDayFormat = new Intl.RelativeTimeFormat(undefined, {
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+// `hourCycle` is set so the default is a 12-hour clock in every browser. Pass
+// `formatTime` to use a different format.
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+  hourCycle: 'h12',
+});
+
 /**
- * Parses a `sentDate` the same way `ChatMessageGroup` does, and throws if it is not a valid date.
+ * The default sent time: a 12-hour clock in the reader's language.
+ */
+export const formatSentTime = (date: Date): string => timeFormat.format(date);
+
+/**
+ * Parses a `sentDate` the same way `ChatMessageTurn` does, and throws if it is not a valid date.
  * Returns `undefined` when no date is set.
  */
 export const parseSentDate = (

@@ -23,8 +23,8 @@ const easeInOut = (progress: number) =>
     : 4 * Math.pow(progress, 3);
 
 /**
- * Height of the groups in the log. The log is stretched to the scrollport,
- * so its own size stays put while new groups still fit.
+ * Height of the turns in the log. The log is stretched to the scrollport,
+ * so its own size stays put while new turns still fit.
  */
 const measureContent = (log: HTMLElement) => {
   let top = Infinity;
@@ -49,7 +49,7 @@ const measureContent = (log: HTMLElement) => {
 };
 
 /**
- * Part of a growth that did not become new scroll room. End-aligned groups
+ * Part of a growth that did not become new scroll room. End-aligned turns
  * use that part to sit further along the list, so they have to be moved
  * back and eased into place. The rest is covered by scrolling.
  */
@@ -66,9 +66,9 @@ export const slackBeyondScroll = (
 };
 
 /**
- * Shift the groups, not the log. A transform on the log becomes scrollable
+ * Shift the turns, not the log. A transform on the log becomes scrollable
  * overflow, which changes the scroll size mid-slide and restarts the animation.
- * The log clips the shifted groups instead.
+ * The log clips the shifted turns instead.
  */
 const setShift = (log: HTMLElement, y: number) => {
   const transform = y === 0 ? '' : `translate3d(0, ${y}px, 0)`;
@@ -189,7 +189,7 @@ export const usePinChatToEnd = (
     // measure the gap, so a slide to reveal new content never starts.
     scroller.style.overflowAnchor = 'none';
 
-    const moveGroups = (y: number) => {
+    const moveTurns = (y: number) => {
       shift.current = y;
       setShift(log, y);
     };
@@ -252,7 +252,7 @@ export const usePinChatToEnd = (
     const stopSlide = () => {
       cancelAnimationFrame(slideFrame.current);
       slideFrame.current = 0;
-      moveGroups(0);
+      moveTurns(0);
     };
 
     const slideToTarget = (slack: number) => {
@@ -265,7 +265,7 @@ export const usePinChatToEnd = (
 
       // Shift before the first paint, so growth that fits in the free space
       // does not appear and then move.
-      moveGroups(startY);
+      moveTurns(startY);
 
       if (
         distance === 0 ||
@@ -273,7 +273,7 @@ export const usePinChatToEnd = (
         isJSDom ||
         typeof requestAnimationFrame !== 'function'
       ) {
-        moveGroups(0);
+        moveTurns(0);
         jumpToTarget();
         syncAway(false);
         return;
@@ -290,7 +290,7 @@ export const usePinChatToEnd = (
         const eased = easeInOut(progress);
         const target = readTarget();
 
-        moveGroups(startY * (1 - eased));
+        moveTurns(startY * (1 - eased));
         writeScroll(startTop + (target - startTop) * eased);
 
         if (progress < 1) {
@@ -299,7 +299,7 @@ export const usePinChatToEnd = (
         }
 
         slideFrame.current = 0;
-        moveGroups(0);
+        moveTurns(0);
         jumpToTarget();
         syncAway(false);
       };

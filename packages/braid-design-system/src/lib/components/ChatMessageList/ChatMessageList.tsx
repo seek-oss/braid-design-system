@@ -1,7 +1,11 @@
 import assert from 'assert';
 
-import { type ReactNode, isValidElement, useRef } from 'react';
+import { isValidElement, useMemo, useRef } from 'react';
 
+import {
+  type ChatMessageListTranslations,
+  chatMessageList,
+} from '../../translations/en';
 import flattenChildren from '../../utils/flattenChildren';
 import { Box } from '../Box/Box';
 import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
@@ -11,54 +15,75 @@ import type { ReactNodeNoStrings } from '../private/ReactNodeNoStrings';
 import type { DataAttributeMap } from '../private/buildDataAttributes';
 
 import {
-  type ChatMessageListVariant,
+  type ChatMessageListSize,
+  type ChatMessageListType,
   ChatMessageDayContext,
   ChatMessageListContext,
-  validChatMessageListVariants,
+  validChatMessageListSizes,
+  validChatMessageListTypes,
 } from './ChatMessageListContext';
+import { ChatMessageTurn } from './ChatMessageTurn';
+import { getDayKey, parseSentDate } from './chatMessageDay';
 import {
-  type ChatMessageSentDate,
-  getDayKey,
-  parseSentDate,
-} from './chatMessageDay';
+  type ChatMessageElement,
+  type ChatMessageGroup,
+  groupChatMessages,
+} from './groupChatMessages';
 import { usePinChatToEnd } from './pinChatToEnd';
 
 import * as styles from './ChatMessageList.css';
 
 export interface ChatMessageListProps {
   label: string;
-  variant?: ChatMessageListVariant;
+  /**
+   * The kind of conversation. `group` shows the name above the messages of each
+   * `participant` and `assistant` turn, to tell them apart. `direct` is for a
+   * conversation with one other sender, so the name is not shown.
+   * The name is still read by assistive technology in both.
+   */
+  type: ChatMessageListType;
+  /**
+   * Shows an `Avatar` beside each `participant` and `assistant` turn, made from
+   * the turn's `name` and `imageUrl`. A message can replace it with `avatar`.
+   */
+  showAvatars?: boolean;
+  /**
+   * Sets the default text size and the padding of messages.
+   * `small` uses `small` text and `small` padding. `standard` uses `standard`
+   * text and `medium` padding.
+   */
+  size?: ChatMessageListSize;
+  /**
+   * Formats the label of each day stamp, in place of the default.
+   * Use it to match a date format shared across the app.
+   */
+  formatDayStamp?: (date: Date) => string;
+  /**
+   * Formats the sent time under a turn, in place of the default.
+   * Use it to match a time format shared across the app.
+   */
+  formatTime?: (date: Date) => string;
+  translations?: ChatMessageListTranslations;
   children: ReactNodeNoStrings;
   data?: DataAttributeMap;
 }
 
-const isChatMessageGroupElement = (
+const isChatMessageElement = (
   child: ReturnType<typeof flattenChildren>[number],
 ) =>
   isValidElement(child) &&
-  // @ts-expect-error __isChatMessageGroup__ Braid custom property
-  child.type.__isChatMessageGroup__ === true;
+  // @ts-expect-error __isChatMessage__ Braid custom property
+  child.type.__isChatMessage__ === true;
 
 /**
- * The group's sentDate sets the day for that group.
+ * For each turn, the local day it starts, or null when it continues the previous day.
+ * Turns with no dated message leave the current day unchanged.
  */
-const sentDateForGroup = (group: ReactNode) => {
-  if (!isValidElement<{ sentDate?: ChatMessageSentDate }>(group)) {
-    return undefined;
-  }
-
-  return group.props.sentDate;
-};
-
-/**
- * For each group, the local day it starts, or null when it continues the previous day.
- * Groups with no dated message leave the current day unchanged.
- */
-const daysStartedByGroup = (groups: ReturnType<typeof flattenChildren>) => {
+const daysStartedByGroup = (groups: ChatMessageGroup[]) => {
   let currentDay: string | undefined;
 
   return groups.map((group) => {
-    const sentDate = parseSentDate(sentDateForGroup(group));
+    const sentDate = parseSentDate(group.sentDate);
 
     if (!sentDate) {
       return null;
@@ -78,7 +103,12 @@ const daysStartedByGroup = (groups: ReturnType<typeof flattenChildren>) => {
 
 export const ChatMessageList = ({
   label,
-  variant = 'name',
+  type,
+  showAvatars = false,
+  size = 'small',
+  formatDayStamp,
+  formatTime,
+  translations = chatMessageList,
   children,
   data,
   ...restProps
@@ -98,18 +128,35 @@ export const ChatMessageList = ({
   );
 
   assert(
-    validChatMessageListVariants.includes(variant),
-    `ChatMessageList variant of "${variant}" is not valid. It must be "name" or "avatar".`,
+    validChatMessageListTypes.includes(type),
+    `ChatMessageList type of "${type}" is not valid. It must be "direct" or "group".`,
   );
-
-  const groups = flattenChildren(children);
 
   assert(
-    groups.every(isChatMessageGroupElement),
-    'Only ChatMessageGroup elements can be direct children of a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
+    validChatMessageListSizes.includes(size),
+    `ChatMessageList size of "${size}" is not valid. It must be "small" or "standard".`,
   );
 
+  const flattened = flattenChildren(children);
+
+  assert(
+    flattened.every(isChatMessageElement),
+    'Only ChatMessage elements can be direct children of a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
+  );
+
+  const groups = groupChatMessages(flattened as ChatMessageElement[]);
   const daysStarted = daysStartedByGroup(groups);
+  const context = useMemo(
+    () => ({
+      type,
+      showAvatars,
+      size,
+      translations,
+      formatDayStamp,
+      formatTime,
+    }),
+    [type, showAvatars, size, translations, formatDayStamp, formatTime],
+  );
 
   return (
     <Box
@@ -141,13 +188,23 @@ export const ChatMessageList = ({
           data={data}
           {...restProps}
         >
-          <ChatMessageListContext.Provider value={variant}>
+          <ChatMessageListContext.Provider value={context}>
             {groups.map((group, index) => (
               <ChatMessageDayContext.Provider
-                key={isValidElement(group) ? group.key : index}
+                key={group.key ?? index}
                 value={daysStarted[index]}
               >
-                {group}
+                <ChatMessageTurn
+                  sender={group.sender}
+                  name={group.name}
+                  avatar={group.avatar}
+                  imageUrl={group.imageUrl}
+                  sentDate={group.sentDate}
+                  onCopy={group.onCopy}
+                  onFeedback={group.onFeedback}
+                >
+                  {group.messages}
+                </ChatMessageTurn>
               </ChatMessageDayContext.Provider>
             ))}
           </ChatMessageListContext.Provider>
@@ -171,7 +228,7 @@ export const ChatMessageList = ({
           variant="solid"
           tone="neutral"
           icon={<IconArrow direction="down" />}
-          label="Jump to latest"
+          label={translations.jumpToLatest}
           tooltipPlacement="top"
           tabIndex={awayFromEnd ? 0 : -1}
           onClick={scrollToEnd}

@@ -1,17 +1,98 @@
-import type { FC, ReactNode } from 'react';
+import { type FC, type ReactNode, isValidElement } from 'react';
 
 import {
   type ChatMessageProps,
   ChatMessage as BraidChatMessage,
+  type ChatMessageVariant,
+  validChatMessageVariants,
 } from './ChatMessage';
+import {
+  type ChatMessageSender,
+  validChatMessageSenders,
+} from './ChatMessageTurnContext';
+
+const isSender = (sender: string): sender is ChatMessageSender =>
+  validChatMessageSenders.includes(sender as ChatMessageSender);
+
+const isVariant = (variant: string): variant is ChatMessageVariant =>
+  validChatMessageVariants.includes(variant as ChatMessageVariant);
+
+const isSentDate = (
+  value: unknown,
+): value is NonNullable<ChatMessageProps['sentDate']> =>
+  (typeof value === 'string' ||
+    typeof value === 'number' ||
+    value instanceof Date) &&
+  !isNaN(new Date(value).getTime());
+
+const isHandler = <Handler extends (...args: never[]) => void>(
+  handler: unknown,
+): handler is Handler => typeof handler === 'function';
 
 export const ChatMessage: FC<
-  Omit<ChatMessageProps, 'children'> & {
+  Omit<
+    ChatMessageProps,
+    | 'children'
+    | 'sender'
+    | 'variant'
+    | 'name'
+    | 'avatar'
+    | 'imageUrl'
+    | 'sentDate'
+    | 'onCopy'
+    | 'onFeedback'
+  > & {
     children?: ReactNode;
+    sender?: string | boolean;
+    variant?: string | boolean;
+    name?: string | boolean;
+    avatar?: ChatMessageProps['avatar'] | boolean;
+    imageUrl?: string | boolean;
+    sentDate?: ChatMessageProps['sentDate'] | boolean;
+    onCopy?: ChatMessageProps['onCopy'] | boolean;
+    onFeedback?: ChatMessageProps['onFeedback'] | boolean;
   }
-> = ({ children, ...restProps }) => (
-  <BraidChatMessage {...restProps}>{children}</BraidChatMessage>
-);
+> = ({
+  sender,
+  variant,
+  name,
+  avatar,
+  imageUrl,
+  sentDate,
+  onCopy,
+  onFeedback,
+  children,
+  ...restProps
+}) => {
+  const resolvedSender =
+    typeof sender === 'string' && isSender(sender) ? sender : 'participant';
+  // System messages have no name, so there is no placeholder to show.
+  const placeholderName = resolvedSender === 'system' ? undefined : 'Name';
+
+  return (
+    <BraidChatMessage
+      {...restProps}
+      sender={resolvedSender}
+      variant={
+        typeof variant === 'string' && isVariant(variant) ? variant : undefined
+      }
+      name={
+        typeof name === 'string' && name.length > 0 ? name : placeholderName
+      }
+      avatar={isValidElement(avatar) ? avatar : undefined}
+      imageUrl={
+        typeof imageUrl === 'string' && imageUrl.length > 0
+          ? imageUrl
+          : undefined
+      }
+      sentDate={isSentDate(sentDate) ? sentDate : undefined}
+      onCopy={isHandler(onCopy) ? onCopy : undefined}
+      onFeedback={isHandler(onFeedback) ? onFeedback : undefined}
+    >
+      {children}
+    </BraidChatMessage>
+  );
+};
 
 // @ts-expect-error __isChatMessage__ Braid custom property
 ChatMessage.__isChatMessage__ = true;

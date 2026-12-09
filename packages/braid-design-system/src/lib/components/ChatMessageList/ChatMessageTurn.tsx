@@ -1,0 +1,388 @@
+import assert from 'assert';
+
+import { assignInlineVars } from '@vanilla-extract/dynamic';
+import {
+  cloneElement,
+  type ReactElement,
+  type ReactNode,
+  isValidElement,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import flattenChildren from '../../utils/flattenChildren';
+import { Avatar, type AvatarProps } from '../Avatar/Avatar';
+import { Badge } from '../Badge/Badge';
+import { Box } from '../Box/Box';
+import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
+import { HiddenVisually } from '../HiddenVisually/HiddenVisually';
+import { Inline } from '../Inline/Inline';
+import { Text } from '../Text/Text';
+import { IconCopy, IconThumb, IconTick } from '../icons';
+import { Announcement } from '../private/Announcement/Announcement';
+import { DefaultTextPropsProvider } from '../private/defaultTextProps';
+
+import {
+  ChatMessageDayContext,
+  ChatMessageListContext,
+} from './ChatMessageListContext';
+import {
+  type ChatMessageFeedback,
+  type ChatMessageSender,
+  ChatMessageTurnContext,
+} from './ChatMessageTurnContext';
+import {
+  type ChatMessageSentDate,
+  formatDayLabel,
+  formatSentTime,
+  getDayKey,
+  parseSentDate,
+} from './chatMessageDay';
+import type { ChatMessageElement } from './groupChatMessages';
+
+import * as styles from './ChatMessageTurn.css';
+
+interface ChatMessageTurnProps {
+  sender: ChatMessageSender;
+  name?: string;
+  avatar?: ReactNode;
+  imageUrl?: string;
+  sentDate?: ChatMessageSentDate;
+  onCopy?: () => void | Promise<void>;
+  onFeedback?: (feedback: ChatMessageFeedback) => void;
+  children: ReactNode;
+}
+
+// How long the copy button shows it has copied.
+const copiedDuration = 4000;
+
+const isBraidAvatar = (
+  avatar: ReactNode,
+): avatar is ReactElement<AvatarProps> =>
+  isValidElement<AvatarProps>(avatar) &&
+  // @ts-expect-error __isAvatar__ Braid custom property
+  avatar.type.__isAvatar__ === true;
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as { then?: unknown }).then === 'function';
+
+const avatarForTurn = (avatar: ReactNode) => {
+  if (!isBraidAvatar(avatar)) {
+    return avatar;
+  }
+
+  assert(
+    avatar.props.size === undefined,
+    'ChatMessage avatar sets the Avatar size so it lines up with the surrounding messages. Remove the size prop.',
+  );
+
+  return cloneElement(avatar, { size: styles.avatarSize });
+};
+
+/**
+ * Renders one turn from the messages in its group. ChatMessageList builds the
+ * turns, so this is not used directly.
+ */
+export const ChatMessageTurn = ({
+  sender,
+  name,
+  avatar,
+  imageUrl,
+  sentDate,
+  onCopy,
+  onFeedback,
+  children,
+}: ChatMessageTurnProps) => {
+  const list = useContext(ChatMessageListContext);
+  const dayStarted = useContext(ChatMessageDayContext);
+  const [feedback, setFeedback] = useState<ChatMessageFeedback>();
+  const [copied, setCopied] = useState(false);
+  const copiedTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const copying = useRef(false);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+      clearTimeout(copiedTimeout.current);
+    };
+  }, []);
+
+  assert(
+    list,
+    'ChatMessageTurn must be rendered inside a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
+  );
+
+  const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
+    list;
+  // Names, sent times and system text are `xsmall` in the default size. The
+  // standard size scales them up to `small`.
+  const captionSize = size === 'standard' ? 'small' : 'xsmall';
+
+  const chatMessages = flattenChildren(children).filter(
+    isValidElement,
+  ) as ChatMessageElement[];
+  const date = parseSentDate(sentDate);
+
+  assert(
+    showAvatars || (avatar === undefined && imageUrl === undefined),
+    'ChatMessage avatar and imageUrl are only available when ChatMessageList showAvatars is set.',
+  );
+
+  assert(
+    sender !== 'user' || (avatar === undefined && imageUrl === undefined),
+    'ChatMessage avatar and imageUrl are for participant and assistant messages. User turns stay end-aligned.',
+  );
+
+  assert(
+    sender !== 'system' || (avatar === undefined && imageUrl === undefined),
+    'ChatMessage avatar and imageUrl are for participant and assistant messages. System turns are centered text.',
+  );
+
+  assert(
+    avatar === undefined || imageUrl === undefined,
+    'ChatMessage avatar replaces the Avatar, so imageUrl would be ignored. Pass one or the other.',
+  );
+
+  const showsIdentity = sender === 'participant' || sender === 'assistant';
+  const resolvedAvatar =
+    showAvatars && showsIdentity && name !== undefined
+      ? (avatar ?? <Avatar name={name} imageUrl={imageUrl} />)
+      : undefined;
+  const showName = type === 'group' && showsIdentity;
+  // Assistant and system text have no bubble padding, so they use the `small`
+  // space. A tighter gap is only for user and participant bubbles that join.
+  const open = sender === 'assistant' || sender === 'system';
+  const listGap = open ? 'small' : 'xsmall';
+  const openStackGap = size === 'small' ? 'small' : 'medium';
+  const showSent =
+    (sender === 'user' || sender === 'participant') && Boolean(date);
+  const showCopy = sender === 'assistant' && Boolean(onCopy);
+  const showFeedback = sender === 'assistant' && Boolean(onFeedback);
+  const align = sender === 'user' ? 'right' : 'left';
+  const showCopied = () => {
+    // The turn can unmount while an async copy is still pending.
+    if (!mounted.current) {
+      return;
+    }
+
+    setCopied(true);
+    copiedTimeout.current = setTimeout(() => setCopied(false), copiedDuration);
+  };
+  const copy = () => {
+    if (copying.current) {
+      return;
+    }
+
+    // A throw skips the success state, and reaches the caller as usual.
+    const result: unknown = onCopy?.();
+
+    if (!isPromiseLike(result)) {
+      showCopied();
+
+      return;
+    }
+
+    // While the copy is pending, further clicks are ignored. A rejection is the
+    // handler's way to say the copy failed, so the success state is skipped.
+    // It is not reported again here, so the handler needs to log it.
+    copying.current = true;
+    result.then(
+      () => {
+        copying.current = false;
+        showCopied();
+      },
+      () => {
+        copying.current = false;
+      },
+    );
+  };
+  const selectFeedback = (value: ChatMessageFeedback) => {
+    setFeedback((current) => (current === value ? undefined : value));
+    onFeedback?.(value);
+  };
+
+  const sentTime =
+    showSent && date ? (
+      <Text size={captionSize} tone="secondary" align={align}>
+        {formatTime ? formatTime(date) : formatSentTime(date)}
+      </Text>
+    ) : null;
+  const actions =
+    showCopy || showFeedback ? (
+      <Inline space="small">
+        {showCopy ? (
+          <ButtonIcon
+            icon={copied ? <IconTick /> : <IconCopy />}
+            label={copied ? translations.copySuccess : translations.copy}
+            variant="transparent"
+            size="small"
+            type="button"
+            // Does nothing while the success state shows, so it can't be repeated.
+            onClick={copied ? undefined : copy}
+          />
+        ) : null}
+        {showFeedback ? (
+          <ButtonIcon
+            icon={<IconThumb />}
+            label={translations.feedbackPositive}
+            variant={feedback === 'positive' ? 'solid' : 'transparent'}
+            bleed
+            size="small"
+            type="button"
+            aria-pressed={feedback === 'positive'}
+            onClick={() => selectFeedback('positive')}
+          />
+        ) : null}
+        {showFeedback ? (
+          <ButtonIcon
+            icon={<IconThumb direction="down" />}
+            label={translations.feedbackNegative}
+            variant={feedback === 'negative' ? 'solid' : 'transparent'}
+            bleed
+            size="small"
+            type="button"
+            aria-pressed={feedback === 'negative'}
+            onClick={() => selectFeedback('negative')}
+          />
+        ) : null}
+      </Inline>
+    ) : null;
+
+  const messages = (
+    <DefaultTextPropsProvider
+      size={sender === 'system' ? captionSize : size}
+      tone={sender === 'system' ? 'secondary' : undefined}
+    >
+      {chatMessages.map((message, index) => (
+        <ChatMessageTurnContext.Provider
+          key={message.key}
+          value={{ isFirst: index === 0 }}
+        >
+          {message}
+        </ChatMessageTurnContext.Provider>
+      ))}
+    </DefaultTextPropsProvider>
+  );
+
+  // The sent time and actions follow every message, so they still show when
+  // the last message is custom content. In the avatar grid they are later
+  // children, placed in the message column by the grid.
+  const trailing = (
+    <>
+      {showCopy ? (
+        // Announced politely without moving focus. Rendered outside the log's
+        // own announcements by the portal, so it is read once.
+        <Announcement>
+          {copied ? translations.copySuccess : undefined}
+        </Announcement>
+      ) : null}
+      {sentTime && date ? (
+        <Box
+          component="time"
+          dateTime={date.toISOString()}
+          className={styles.sentRow}
+        >
+          {sentTime}
+        </Box>
+      ) : null}
+      {actions}
+    </>
+  );
+
+  const messageStack = (
+    <Box
+      display="flex"
+      flexDirection="column"
+      gap={open ? openStackGap : undefined}
+      className={open ? undefined : styles.tight}
+    >
+      {messages}
+      {trailing}
+    </Box>
+  );
+
+  const nameHeading = showName ? (
+    <Text size={captionSize} tone="secondary">
+      {name}
+    </Text>
+  ) : null;
+
+  const content = (
+    <>
+      {!showName && name !== undefined ? (
+        <HiddenVisually>{name}</HiddenVisually>
+      ) : null}
+      {resolvedAvatar ? (
+        <Box
+          className={[
+            styles.avatarGrid,
+            open ? styles.avatarGridRowGap.open : styles.avatarGridRowGap.tight,
+          ]}
+          style={assignInlineVars({
+            [styles.chatMessageCount]: String(Math.max(chatMessages.length, 1)),
+          })}
+        >
+          {nameHeading ? (
+            <Box className={open ? undefined : styles.nameRow}>
+              {nameHeading}
+            </Box>
+          ) : null}
+          <Box
+            className={[
+              styles.avatarSlot,
+              showName ? styles.avatarSlotWithName : undefined,
+            ]}
+          >
+            {avatarForTurn(resolvedAvatar)}
+          </Box>
+          {messages}
+          {trailing}
+        </Box>
+      ) : (
+        <>
+          {nameHeading}
+          {messageStack}
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <Box
+      component="li"
+      display="flex"
+      flexDirection="column"
+      gap={dayStarted ? 'large' : 'small'}
+    >
+      {dayStarted ? (
+        <Box
+          component="time"
+          dateTime={getDayKey(dayStarted)}
+          display="flex"
+          justifyContent="center"
+        >
+          <Badge tone="neutral" weight="regular">
+            {formatDayStamp
+              ? formatDayStamp(dayStarted)
+              : formatDayLabel(dayStarted)}
+          </Badge>
+        </Box>
+      ) : null}
+      {dayStarted ? (
+        <Box display="flex" flexDirection="column" gap={listGap}>
+          {content}
+        </Box>
+      ) : (
+        content
+      )}
+    </Box>
+  );
+};

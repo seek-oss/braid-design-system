@@ -8,8 +8,8 @@ import {
   Avatar,
   Box,
   ChatMessage,
-  ChatMessageGroup,
   ChatMessageList,
+  IconLanguage,
   List,
   Notice,
   Stack,
@@ -17,8 +17,6 @@ import {
   Text,
   TextLink,
 } from '../';
-import { palette } from '../../color/palette';
-import type { StackProps } from '../Stack/Stack';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
 import { photoExampleUrl } from '../Avatar/photoPlaceholder.css';
@@ -81,42 +79,6 @@ const incomingMessages: Array<{
 
 const openingMessageCount = 1;
 
-const opacityForDepth = {
-  list: 1,
-  group: 0.35,
-  message: 0.7,
-} as const;
-
-const ChatSection = ({
-  name,
-  type,
-  children,
-}: {
-  name: string;
-  type: keyof typeof opacityForDepth;
-  children?: StackProps['children'];
-}) => (
-  <Box background="customDark" padding="small" position="relative">
-    <Box
-      position="absolute"
-      inset={0}
-      borderRadius={type === 'list' ? 'large' : 'standard'}
-      style={{
-        background: palette.grey[type === 'list' ? 800 : 500],
-        opacity: opacityForDepth[type],
-      }}
-    />
-    <Box position="relative">
-      <Stack space="small">
-        <Text size="small" weight="strong">
-          {name}
-        </Text>
-        {children}
-      </Stack>
-    </Box>
-  </Box>
-);
-
 const IncomingConversation = () => {
   const [messages, setMessages] = useState(() =>
     incomingMessages.slice(0, openingMessageCount),
@@ -140,15 +102,15 @@ const IncomingConversation = () => {
 
   return (
     <Box style={{ height: 280 }}>
-      <ChatMessageList label="Conversation">
+      <ChatMessageList label="Conversation" type="group">
         {messages.map((message, index) => (
-          <ChatMessageGroup
+          <ChatMessage
             key={`${message.sender}-${index}`}
             sender={message.sender}
             name={message.name}
           >
-            <ChatMessage>{message.text}</ChatMessage>
-          </ChatMessageGroup>
+            <Text>{message.text}</Text>
+          </ChatMessage>
         ))}
       </ChatMessageList>
     </Box>
@@ -160,90 +122,63 @@ const docs: ComponentDocs = {
   description: (
     <Text>
       A conversation between the person using the product, other people, and an
-      assistant. Each <Strong>ChatMessageGroup</Strong> is a run of messages
-      from one sender, and each <Strong>ChatMessage</Strong> is one message in
-      that run.
+      assistant.
     </Text>
   ),
-  subComponents: ['ChatMessageGroup', 'ChatMessage'],
+  subComponents: ['ChatMessage'],
   Example: () =>
     source(
-      <ChatMessageList label="Conversation">
-        <ChatMessageGroup
+      <ChatMessageList label="Conversation" type="group">
+        <ChatMessage
           sender="participant"
           name="Alex Nguyen"
           sentDate={new Date('2026-10-23T09:40:00')}
         >
-          <ChatMessage>Can you summarise this role?</ChatMessage>
-        </ChatMessageGroup>
-        <ChatMessageGroup
+          <Text>Can you summarise this role?</Text>
+        </ChatMessage>
+        <ChatMessage
           sender="assistant"
           name="Assistant"
           onCopy={() => undefined}
           onFeedback={() => undefined}
         >
-          <ChatMessage>
+          <Text>
             This is a product designer role, working with the hiring team on
             candidate experience.
-          </ChatMessage>
-        </ChatMessageGroup>
-        <ChatMessageGroup
+          </Text>
+        </ChatMessage>
+        <ChatMessage
           sender="user"
           name="You"
           sentDate={new Date('2026-10-23T09:42:00')}
         >
-          <ChatMessage>Make it shorter.</ChatMessage>
-        </ChatMessageGroup>
+          <Text>Make it shorter.</Text>
+        </ChatMessage>
       </ChatMessageList>,
     ),
   accessibility: (
     <Stack space="large">
       <Text>
-        <Strong>ChatMessageList</Strong> uses the{' '}
+        Uses the{' '}
         <TextLink href="https://w3c.github.io/aria/#log">
           ARIA log role
         </TextLink>
-        , named by <Strong>label</Strong>, on the ordered list. Messages on the
-        page when it loads are not announced. Groups and messages added after
-        that are announced politely. Keep the list mounted and add to it.
-        Replacing the whole list can announce the conversation again.
+        , named by the <Strong>label</Strong> prop.
       </Text>
       <Text>
-        The list can be focused. It opens on the latest message, and slides to
-        the bottom when a message is added. A jump to latest button appears when
-        the reader is away from the end, and is hidden from assistive technology
-        while they are already there.
+        Messages already on the page are not announced. Messages added after
+        that are announced politely. Keep the list mounted and add to it, so the
+        conversation is announced once.
       </Text>
       <Text>
-        Each <Strong>ChatMessageGroup</Strong> is one list item, so a run of
-        messages from one sender is announced as one item. The sender{' '}
-        <Strong>name</Strong> is read once, at the start of the item. When the
-        name is not shown, for a <Strong>user</Strong> run, or in the{' '}
-        <Strong>avatar</Strong> variant, it is still available to assistive
-        technology. The name is announced once. A <Strong>system</Strong> run
-        has no name, so its item is read as the message alone.
+        Each turn of messages from the same sender is one list item. Provide a{' '}
+        <Strong>name</Strong> so the sender is read at the start of the item,
+        including when the name is not shown. A <Strong>system</Strong> message
+        has no name.
       </Text>
       <Text>
-        Each <Strong>ChatMessage</Strong> is plain text inside that item. On a{' '}
-        <Strong>user</Strong> or <Strong>participant</Strong> group, the{' '}
-        <Strong>sentDate</Strong> is a <Strong>time</Strong> element with a
-        machine-readable <Strong>dateTime</Strong>, and the visible time uses
-        the reader&rsquo;s locale. <Strong>assistant</Strong> and{' '}
-        <Strong>system</Strong> groups do not show a sent time.
-      </Text>
-      <Text>
-        Copy is a button labelled Copy. Feedback follows the{' '}
-        <TextLink href="https://www.w3.org/WAI/ARIA/apg/patterns/button/">
-          WAI-ARIA Button Pattern
-        </TextLink>{' '}
-        for toggle buttons. Good response and Bad response use{' '}
-        <Strong>aria-pressed</Strong> to show the chosen response. These buttons
-        are on an assistant group, after its content.
-      </Text>
-      <Text>
-        The date stamp at the start of a day is a <Strong>time</Strong> element
-        in the first group of that day, before the sender name. It is read as
-        part of that group, so the day is announced once, not on every message.
+        Copy and feedback are buttons on an assistant turn, after its content.
+        The chosen feedback response uses pressed state.
       </Text>
     </Stack>
   ),
@@ -265,209 +200,242 @@ const docs: ComponentDocs = {
   docSections: {
     appearance: [
       {
-        label: 'Chat structure',
-        description: (
-          <Text>
-            A <Strong>ChatMessageList</Strong> is made up of one or more{' '}
-            <Strong>ChatMessageGroup</Strong> components. Each group contains
-            one or more <Strong>ChatMessage</Strong> components.
-          </Text>
-        ),
-        background: false,
-        code: false,
-        playroom: false,
-        Example: () =>
-          source(
-            <ChatSection name="ChatMessageList" type="list">
-              <ChatSection name="ChatMessageGroup" type="group">
-                <ChatSection name="ChatMessage" type="message" />
-                <ChatSection name="ChatMessage" type="message" />
-              </ChatSection>
-              <ChatSection name="ChatMessageGroup" type="group">
-                <ChatSection name="ChatMessage" type="message" />
-              </ChatSection>
-            </ChatSection>,
-          ),
-      },
-      {
         label: 'Choosing a sender',
         description: (
           <Stack space="large">
             <Text>
-              Set <Strong>sender</Strong> on <Strong>ChatMessageGroup</Strong>{' '}
-              to say who the run is from. This chooses the alignment, the
-              bubble, and which actions can appear.
+              Set <Strong>sender</Strong> on <Strong>ChatMessage</Strong> to say
+              who the message is from.
             </Text>
             <List space="large">
               <Text>
-                <Strong>user</Strong> is the person using the product. The
-                bubble sits at the end and uses a soft accent background. In
-                dark mode the background is neutral and the text uses the light
-                accent colour.
+                <Strong>user</Strong> is the person using the product. Messages
+                sit at the end.
               </Text>
               <Text>
-                <Strong>participant</Strong> is another person. The bubble sits
-                at the start on a neutral background.
+                <Strong>participant</Strong> is another person. Messages sit at
+                the start.
               </Text>
               <Text>
-                <Strong>assistant</Strong> is a responding AI. The message sits
-                at the start with no background and no padding, so it reads as
-                body text.
+                <Strong>assistant</Strong> is a responding AI. Messages sit at
+                the start as body text, and can include copy and feedback.
               </Text>
               <Text>
                 <Strong>system</Strong> is the conversation itself, such as
-                someone joining. The message is centered <Strong>xsmall</Strong>{' '}
-                <Strong>secondary</Strong> text, with no bubble, no avatar and
-                no name.
+                someone joining. The message is centered, with no name and no
+                avatar.
               </Text>
             </List>
-            <Text>
-              On a <Strong>user</Strong> or <Strong>participant</Strong> bubble,
-              the corner on the sender&rsquo;s side is squared, which gives the
-              bubble a tail.
-            </Text>
           </Stack>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup sender="participant" name="Alex Nguyen">
-                <ChatMessage>Can you summarise this role?</ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="system">
-                <ChatMessage>Assistant joined the conversation.</ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="assistant" name="Assistant">
-                <ChatMessage>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="participant" name="Alex Nguyen">
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage sender="system">
+                <Text>Assistant joined the conversation.</Text>
+              </ChatMessage>
+              <ChatMessage sender="assistant" name="Assistant">
+                <Text>
                   This is a product designer role, working with the hiring team
                   on candidate experience.
-                </ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="user" name="You">
-                <ChatMessage>Make it shorter.</ChatMessage>
-              </ChatMessageGroup>
+                </Text>
+              </ChatMessage>
+              <ChatMessage sender="user" name="You">
+                <Text>Make it shorter.</Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
       {
-        label: 'Grouping messages',
+        label: 'Message content',
+        description: (
+          <Text>
+            Pass <Strong>Text</Strong> as the child of{' '}
+            <Strong>ChatMessage</Strong>, as you would in a{' '}
+            <TextLink href="/components/Table">TableCell</TextLink>. A message
+            can also hold other content, such as a <Strong>Stack</Strong> or a{' '}
+            <Strong>List</Strong>. <Strong>Text</Strong> uses the list{' '}
+            <Strong>size</Strong>. In a <Strong>system</Strong> message it is
+            secondary. Set <Strong>size</Strong> or <Strong>tone</Strong> on{' '}
+            <Strong>Text</Strong> to choose them yourself.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage sender="assistant" name="Assistant">
+                <Stack space="medium">
+                  <Text>
+                    A product designer, working on candidate experience.
+                  </Text>
+                  <List space="small">
+                    <Text>Works with the hiring team</Text>
+                    <Text>Shapes the candidate experience</Text>
+                  </List>
+                </Stack>
+              </ChatMessage>
+            </ChatMessageList>,
+          ),
+      },
+      {
+        label: 'Custom messages',
+        description: (
+          <Text>
+            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
+            <Strong>ChatMessage</Strong> for content with no bubble, such as a
+            card or a list of sources. It joins the turn around it, in the same
+            column. The sent time and actions follow the turn.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage sender="assistant" name="Assistant">
+                <Text>Here are the roles I found.</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="assistant"
+                name="Assistant"
+                variant="custom"
+                onCopy={() => undefined}
+              >
+                <Box
+                  background="neutralLight"
+                  borderRadius="large"
+                  padding="small"
+                >
+                  <Text size="xsmall">Sources: Seek, LinkedIn</Text>
+                </Box>
+              </ChatMessage>
+            </ChatMessageList>,
+          ),
+      },
+      {
+        label: 'Turns',
         description: (
           <Stack space="large">
             <Text>
-              Wrap a run of messages from the same sender in{' '}
-              <Strong>ChatMessageGroup</Strong>. The group shows the name and
-              avatar once, and the sent time and actions after the group&rsquo;s
-              content.
+              Consecutive messages from the same sender are one turn. The name
+              and avatar are shown once, and the sent time and actions follow
+              the turn. The list builds the turns, so pass a flat array of
+              messages.
             </Text>
             <Text>
-              The first message keeps the outer corner. Later messages square
-              that corner too, so the bubbles join.
-            </Text>
-            <Text>
-              To turn a list of messages into those runs, use{' '}
-              <Strong>groupChatMessages</Strong>. Each run has the{' '}
-              <Strong>sender</Strong>, <Strong>name</Strong>,{' '}
-              <Strong>avatar</Strong>, <Strong>sentDate</Strong>,{' '}
-              <Strong>onCopy</Strong> and <Strong>onFeedback</Strong> for the
-              group, and its <Strong>messages</Strong>. The helper reads{' '}
+              A new turn starts when <Strong>sender</Strong> or{' '}
+              <Strong>name</Strong> changes, or at local midnight when messages
+              include a <Strong>sentDate</Strong>. Messages without a{' '}
+              <Strong>sentDate</Strong> stay in the current turn. The turn uses
+              the first <Strong>name</Strong>, and the last{' '}
+              <Strong>avatar</Strong>, <Strong>imageUrl</Strong>,{' '}
               <Strong>sentDate</Strong>, <Strong>onCopy</Strong> and{' '}
-              <Strong>onFeedback</Strong> from each message, and keeps the last
-              value that was set.
-            </Text>
-            <Text>
-              A run also ends at local midnight. The first run on each day shows
-              a date stamp above it, labelled Today, Yesterday or the date. Pass{' '}
-              <Strong>sentDate</Strong> on the messages you group so the helper
-              can tell the days apart, then pass the run&rsquo;s{' '}
-              <Strong>sentDate</Strong> to the group.
+              <Strong>onFeedback</Strong>.
             </Text>
             <Code playroom={false}>
-              {`
+              {dedent`
                 import {
                   ChatMessage,
-                  ChatMessageGroup,
                   ChatMessageList,
-                  groupChatMessages,
+                  Text,
                 } from 'braid-design-system';
 
-                <ChatMessageList label="Conversation">
-                  {groupChatMessages(messages).map((group) => (
-                    <ChatMessageGroup
-                      key={group.messages[0].id}
-                      sender={group.sender}
-                      name={group.name}
-                      avatar={group.avatar}
-                      sentDate={group.sentDate}
-                      onCopy={group.onCopy}
-                      onFeedback={group.onFeedback}
+                <ChatMessageList label="Conversation" type="direct">
+                  {messages.map((message) => (
+                    <ChatMessage
+                      key={message.id}
+                      sender={message.sender}
+                      name={message.name}
+                      sentDate={message.sentAt}
                     >
-                      {group.messages.map((message) => (
-                        <ChatMessage key={message.id}>
-                          {message.text}
-                        </ChatMessage>
-                      ))}
-                    </ChatMessageGroup>
+                      <Text>{message.text}</Text>
+                    </ChatMessage>
                   ))}
                 </ChatMessageList>
               `}
             </Code>
             <Notice>
               <Text>
-                Grouping follows <Strong>sender</Strong>, not the person. Two{' '}
-                <Strong>participant</Strong> messages in a row are one group,
-                even when the names differ. The group uses the first name.
+                Two <Strong>participant</Strong> messages in a row from people
+                with different names are separate turns. Set{' '}
+                <Strong>type</Strong> on the list yourself, from who is in the
+                conversation.
               </Text>
             </Notice>
           </Stack>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage
                 sender="participant"
                 name="Alex Nguyen"
                 sentDate={new Date('2026-10-23T09:41:00')}
               >
-                <ChatMessage>Can you summarise this role?</ChatMessage>
-                <ChatMessage>
-                  The hiring manager wants a short version.
-                </ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                sentDate={new Date('2026-10-23T09:41:00')}
+              >
+                <Text>The hiring manager wants a short version.</Text>
+              </ChatMessage>
+              <ChatMessage
                 sender="user"
                 name="You"
                 sentDate={new Date('2026-10-23T09:43:00')}
               >
-                <ChatMessage>I can do that.</ChatMessage>
-                <ChatMessage>Give me a minute.</ChatMessage>
-              </ChatMessageGroup>
+                <Text>I can do that.</Text>
+              </ChatMessage>
+              <ChatMessage sender="user" name="You">
+                <Text>Give me a minute.</Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
       {
-        label: 'Name',
+        label: 'Conversation type',
         description: (
-          <Text>
-            <Strong>name</Strong> is required on every group, except{' '}
-            <Strong>system</Strong>, which has no name.{' '}
-            <Strong>ChatMessageList</Strong> <Strong>variant</Strong> chooses
-            how it is shown, and the default is <Strong>name</Strong>. For{' '}
-            <Strong>participant</Strong> and <Strong>assistant</Strong> it
-            renders as <Strong>xsmall</Strong> secondary text above the first
-            message. It is not shown for <Strong>user</Strong>, or in the{' '}
-            <Strong>avatar</Strong> variant, and stays available to assistive
-            technology in both cases.
-          </Text>
+          <Stack space="large">
+            <Text>
+              Set <Strong>type</Strong> on <Strong>ChatMessageList</Strong> to{' '}
+              <Strong>direct</Strong> or <Strong>group</Strong>. It is required.
+            </Text>
+            <List space="large">
+              <Text>
+                <Strong>direct</Strong> is for a conversation with one other
+                sender, so each turn&rsquo;s name is not needed to tell people
+                apart.
+              </Text>
+              <Text>
+                <Strong>group</Strong> is for a conversation where more than one{' '}
+                <Strong>participant</Strong> or <Strong>assistant</Strong> can
+                speak. The name is shown above the messages of each of their
+                turns.
+              </Text>
+            </List>
+            <Text>
+              <Strong>name</Strong> is required on every message except{' '}
+              <Strong>system</Strong>. When it is not shown, including for{' '}
+              <Strong>user</Strong> turns, the name is still available to
+              assistive technology.
+            </Text>
+          </Stack>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup sender="participant" name="Alex Nguyen">
-                <ChatMessage>Can you summarise this role?</ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="user" name="You">
-                <ChatMessage>Make it shorter.</ChatMessage>
-              </ChatMessageGroup>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="participant" name="Alex Nguyen">
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage sender="participant" name="Sam Taylor">
+                <Text>I can help with that.</Text>
+              </ChatMessage>
+              <ChatMessage sender="user" name="You">
+                <Text>Make it shorter.</Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
@@ -476,37 +444,63 @@ const docs: ComponentDocs = {
         description: (
           <Stack space="large">
             <Text>
-              Pass <Strong>sentDate</Strong> to{' '}
-              <Strong>ChatMessageGroup</Strong> as a <Strong>Date</Strong>, date
-              string or timestamp. It is formatted as local time, such as 9:42
-              am, in <Strong>xsmall</Strong> secondary text under the
-              group&rsquo;s content. The list also uses it for the day stamp.
+              Pass <Strong>sentDate</Strong> as a <Strong>Date</Strong>, date
+              string or timestamp. It is shown under a <Strong>user</Strong> or{' '}
+              <Strong>participant</Strong> turn, and adds a day stamp to the
+              first turn of each day. The stamp reads Today, Yesterday or the
+              date, in the reader&rsquo;s locale.
             </Text>
             <Text>
-              <Strong>assistant</Strong> and <Strong>system</Strong> groups do
-              not show a sent time. An invalid date throws in development.
+              To change the time or the day stamp, pass{' '}
+              <Strong>formatTime</Strong> or <Strong>formatDayStamp</Strong>. An
+              invalid date throws in development.
             </Text>
           </Stack>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage
                 sender="user"
                 name="You"
                 sentDate={new Date('2026-10-23T09:42:00')}
               >
-                <ChatMessage>Make it shorter.</ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup
+                <Text>Make it shorter.</Text>
+              </ChatMessage>
+              <ChatMessage
                 sender="assistant"
                 name="Assistant"
                 sentDate={new Date('2026-10-23T09:43:00')}
               >
-                <ChatMessage>
+                <Text>
                   This is a product designer role, working with the hiring team.
-                </ChatMessage>
-              </ChatMessageGroup>
+                </Text>
+              </ChatMessage>
+            </ChatMessageList>,
+          ),
+      },
+      {
+        label: 'Size',
+        description: (
+          <Text>
+            Set <Strong>size</Strong> on <Strong>ChatMessageList</Strong> to{' '}
+            <Strong>small</Strong> or <Strong>standard</Strong>. The default is{' '}
+            <Strong>small</Strong>. This sets the text size and the padding of{' '}
+            <Strong>user</Strong> and <Strong>participant</Strong> messages.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <ChatMessageList label="Conversation" type="group" size="standard">
+              <ChatMessage sender="participant" name="Alex Nguyen">
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage sender="assistant" name="Assistant">
+                <Text>This is a product designer role.</Text>
+              </ChatMessage>
+              <ChatMessage sender="user" name="You">
+                <Text>Make it shorter.</Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
@@ -518,26 +512,14 @@ const docs: ComponentDocs = {
           <Stack space="large">
             <Text>
               <Strong>ChatMessageList</Strong> fills the height of its parent.
-              Give the parent a height. In a column, the list grows to fill the
-              space left by the other pieces, such as a composer, and shrinks so
-              the messages can scroll.
+              Give the parent a height, or place the list in a column so it
+              fills the space left by the other pieces, such as a composer.
             </Text>
             <Text>
-              When the conversation is taller than that space, the list scrolls.
-              The top fades when older messages are out of view.
-            </Text>
-            <Text>
-              The list opens on the latest message. When the conversation grows,
-              it slides to reveal the new message, including while the messages
-              are still shorter than the list. A message taller than the list
-              opens at its start, below the top fade, so it can be read from the
-              top. A reader who has scrolled up stays there. Following starts
-              again when they return to the end.
-            </Text>
-            <Text>
-              While the reader is away from the end, a jump to latest button
-              slides up at the bottom of the list. Choosing it scrolls back to
-              the end.
+              The list opens on the latest message and follows new messages
+              while the reader is at the end. A message taller than the list
+              opens at its start. Scrolling up leaves the reader there, and a
+              jump to latest button returns them to the end.
             </Text>
             <Text>
               This example adds a message every two seconds, then starts again.
@@ -547,19 +529,19 @@ const docs: ComponentDocs = {
         Example: () => ({
           code: dedent`
             <Box style={{ height: 280 }}>
-              <ChatMessageList label="Conversation">
-                <ChatMessageGroup sender="participant" name="Alex Nguyen">
-                  <ChatMessage>Can you summarise this role?</ChatMessage>
-                </ChatMessageGroup>
-                <ChatMessageGroup sender="assistant" name="Assistant">
-                  <ChatMessage>
+              <ChatMessageList label="Conversation" type="group">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant">
+                  <Text>
                     This is a product designer role, working with the hiring
                     team on candidate experience.
-                  </ChatMessage>
-                </ChatMessageGroup>
-                <ChatMessageGroup sender="user" name="You">
-                  <ChatMessage>Make it shorter.</ChatMessage>
-                </ChatMessageGroup>
+                  </Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
               </ChatMessageList>
             </Box>
           `,
@@ -567,125 +549,64 @@ const docs: ComponentDocs = {
         }),
       },
       {
-        label: 'Spacing',
+        label: 'Showing avatars',
         description: (
           <Stack space="large">
             <Text>
-              <Strong>ChatMessageList</Strong> sets the space between groups,
-              and <Strong>ChatMessageGroup</Strong> sets the space between the
-              messages it contains. Neither adds space outside itself, so a
-              parent gap is not doubled.
-            </Text>
-            <List space="large">
-              <Text>
-                Between groups: a <Strong>large</Strong> space.
-              </Text>
-              <Text>
-                <Strong>user</Strong> and <Strong>participant</Strong> messages
-                in a group: one grid unit (4px).
-              </Text>
-              <Text>
-                <Strong>assistant</Strong> and <Strong>system</Strong> messages
-                in a group: a <Strong>small</Strong> space. The message has no
-                padding, so the lines need the extra room.
-              </Text>
-            </List>
-            <Text>
-              The space between an assistant name and its message is{' '}
-              <Strong>small</Strong>. The space between an assistant message and
-              its actions is <Strong>small</Strong>. For <Strong>user</Strong>{' '}
-              and <Strong>participant</Strong> messages, the space between the
-              name, bubble and time is <Strong>xsmall</Strong>.
+              Set <Strong>showAvatars</Strong> on{' '}
+              <Strong>ChatMessageList</Strong> to show an{' '}
+              <TextLink href="/components/Avatar">Avatar</TextLink> beside each{' '}
+              <Strong>participant</Strong> and <Strong>assistant</Strong> turn.
+              It works with either <Strong>type</Strong>, and every turn in the
+              list gets one.
             </Text>
             <Text>
-              A date stamp sits above the first group on a day, with a{' '}
-              <Strong>large</Strong> space between it and the group. It adds no
-              space outside that group.
+              The <Strong>Avatar</Strong> uses the turn&rsquo;s{' '}
+              <Strong>name</Strong>, and its <Strong>imageUrl</Strong> when you
+              pass one. Without an image it shows the initial of the name. To
+              use your own component, pass <Strong>avatar</Strong> to a message
+              instead. It replaces the <Strong>Avatar</Strong>, and cannot be
+              used together with <Strong>imageUrl</Strong>.{' '}
+              <Strong>user</Strong> and <Strong>system</Strong> turns have no
+              avatar.
+            </Text>
+            <Text>
+              Leave <Strong>size</Strong> unset on a Braid{' '}
+              <Strong>Avatar</Strong>. The list sets it. Any other avatar needs
+              to fit that width.
             </Text>
           </Stack>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup sender="participant" name="Alex Nguyen">
-                <ChatMessage>Can you summarise this role?</ChatMessage>
-                <ChatMessage>
-                  The hiring manager wants a short version.
-                </ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="assistant" name="Assistant">
-                <ChatMessage>This is a product designer role.</ChatMessage>
-                <ChatMessage>
-                  They work with the hiring team on candidate experience.
-                </ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup sender="user" name="You">
-                <ChatMessage>Make it shorter.</ChatMessage>
-              </ChatMessageGroup>
-            </ChatMessageList>,
-          ),
-      },
-      {
-        label: 'Aligning with an avatar',
-        description: (
-          <Stack space="large">
-            <Text>
-              Set <Strong>variant</Strong> to <Strong>avatar</Strong> on{' '}
-              <Strong>ChatMessageList</Strong>. Every{' '}
-              <Strong>participant</Strong> and <Strong>assistant</Strong> run is
-              two columns, so the bubbles line up. The first column is the
-              avatar, aligned to the end of the group&rsquo;s content. The
-              second column is that content. The sent time and actions sit under
-              it, in that column. Pass <Strong>avatar</Strong> to{' '}
-              <Strong>ChatMessageGroup</Strong> to identify the sender. It can
-              be an <TextLink href="/components/Avatar">Avatar</TextLink> or
-              your own component. A message stays as tall as its text, so the
-              avatar does not add space between messages.
-            </Text>
-            <Text>
-              A run with no <Strong>avatar</Strong> shows an{' '}
-              <Strong>Avatar</Strong> of the <Strong>name</Strong>, so the
-              sender&rsquo;s initial fills the same column.{' '}
-              <Strong>user</Strong> runs stay end-aligned and do not use the
-              column. <Strong>system</Strong> runs are centered and do not use
-              it either.
-            </Text>
-            <Text>
-              A Braid <Strong>Avatar</Strong> must not set <Strong>size</Strong>
-              . The group renders it at <Strong>small</Strong>, which is the
-              width of the avatar column. Any other avatar is rendered as
-              provided, so it needs to fit that width.
-            </Text>
-          </Stack>
-        ),
-        Example: () =>
-          source(
-            <ChatMessageList label="Conversation" variant="avatar">
-              <ChatMessageGroup
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage
                 sender="participant"
                 name="Alex Nguyen"
-                avatar={
-                  <Avatar name="Alex Nguyen" imageUrl={photoExampleUrl} />
-                }
+                imageUrl={photoExampleUrl}
                 sentDate={new Date('2026-10-23T09:41:00')}
               >
-                <ChatMessage>Can you summarise this role?</ChatMessage>
-                <ChatMessage>
-                  The hiring manager wants a short version.
-                </ChatMessage>
-              </ChatMessageGroup>
-              <ChatMessageGroup
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                sentDate={new Date('2026-10-23T09:41:00')}
+              >
+                <Text>The hiring manager wants a short version.</Text>
+              </ChatMessage>
+              <ChatMessage
                 sender="assistant"
                 name="Assistant"
                 avatar={<Avatar name="Assistant" imageUrl={photoExampleUrl} />}
                 onCopy={() => undefined}
                 onFeedback={() => undefined}
               >
-                <ChatMessage>
+                <Text>
                   This is a product designer role, working with the hiring team
                   on candidate experience.
-                </ChatMessage>
-              </ChatMessageGroup>
+                </Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
@@ -695,27 +616,25 @@ const docs: ComponentDocs = {
         label: 'Copy',
         description: (
           <Text>
-            Pass <Strong>onCopy</Strong> to <Strong>ChatMessageGroup</Strong> to
-            show a copy button after the content in an{' '}
-            <Strong>assistant</Strong> group. It sits with the feedback buttons.
-            <Strong>user</Strong>, <Strong>participant</Strong> and{' '}
-            <Strong>system</Strong> groups do not show it. The handler is called
-            with no arguments, so copy the message text from your own state.
+            Pass <Strong>onCopy</Strong> to an <Strong>assistant</Strong>{' '}
+            message to show a copy button. Copy the message from your own state.
+            Return a promise when the copy is async. The button shows it has
+            copied once that succeeds, and stays as Copy if it fails.
           </Text>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage
                 sender="assistant"
                 name="Assistant"
                 onCopy={() => undefined}
               >
-                <ChatMessage>
+                <Text>
                   This is a product designer role, working with the hiring team
                   on candidate experience.
-                </ChatMessage>
-              </ChatMessageGroup>
+                </Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
@@ -723,29 +642,92 @@ const docs: ComponentDocs = {
         label: 'Feedback',
         description: (
           <Text>
-            Pass <Strong>onFeedback</Strong> to{' '}
-            <Strong>ChatMessageGroup</Strong> to show the positive and negative
-            buttons together after the content in an <Strong>assistant</Strong>{' '}
-            group. Choosing a response calls <Strong>onFeedback</Strong> with{' '}
-            <Strong>positive</Strong> or <Strong>negative</Strong>, and that
-            icon uses the <Strong>positive</Strong> or <Strong>critical</Strong>{' '}
-            tone. Choosing the same response again clears it.
+            Pass <Strong>onFeedback</Strong> to an <Strong>assistant</Strong>{' '}
+            message to show positive and negative buttons. Choosing a response
+            calls <Strong>onFeedback</Strong> with <Strong>positive</Strong> or{' '}
+            <Strong>negative</Strong>. Choosing the same response again clears
+            it.
           </Text>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation">
-              <ChatMessageGroup
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage
                 sender="assistant"
                 name="Assistant"
                 onCopy={() => undefined}
                 onFeedback={() => undefined}
               >
-                <ChatMessage>
+                <Text>
                   This is a product designer role, working with the hiring team
                   on candidate experience.
-                </ChatMessage>
-              </ChatMessageGroup>
+                </Text>
+              </ChatMessage>
+            </ChatMessageList>,
+          ),
+      },
+      {
+        label: 'Translations and formatting',
+        description: (
+          <Stack space="large">
+            <Text tone="promote" id="translations">
+              <IconLanguage title="Translation hint" titleId="translations" />{' '}
+              Pass <Strong>translations</Strong> to customise{' '}
+              <Strong>copy</Strong>, <Strong>copySuccess</Strong>,{' '}
+              <Strong>feedbackPositive</Strong>,{' '}
+              <Strong>feedbackNegative</Strong> and{' '}
+              <Strong>jumpToLatest</Strong>. These default to English. Translate
+              the <Strong>label</Strong> and the message content yourself.
+            </Text>
+            <Text>
+              The day stamp uses the reader&rsquo;s locale, and the sent time
+              uses a 12-hour clock. Pass <Strong>formatDayStamp</Strong> and{' '}
+              <Strong>formatTime</Strong> to match a format your app already
+              uses. Each receives a <Strong>Date</Strong> and returns the text
+              to show. <Strong>formatDayStamp</Strong> replaces every day stamp,
+              including Today and Yesterday.
+            </Text>
+          </Stack>
+        ),
+        Example: () =>
+          source(
+            <ChatMessageList
+              label="Conversación"
+              type="direct"
+              formatDayStamp={(date) =>
+                new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
+                  date,
+                )
+              }
+              formatTime={(date) =>
+                new Intl.DateTimeFormat('es', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }).format(date)
+              }
+              translations={{
+                copy: 'Copiar',
+                copySuccess: 'Copiado',
+                feedbackPositive: 'Buena respuesta',
+                feedbackNegative: 'Mala respuesta',
+                jumpToLatest: 'Ir al último',
+              }}
+            >
+              <ChatMessage
+                sender="user"
+                name="Tú"
+                sentDate={new Date('2026-10-23T09:42:00')}
+              >
+                <Text>Hazlo más corto.</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="assistant"
+                name="Asistente"
+                onCopy={() => undefined}
+                onFeedback={() => undefined}
+              >
+                <Text>Un diseñador de producto.</Text>
+              </ChatMessage>
             </ChatMessageList>,
           ),
       },
@@ -790,6 +772,7 @@ const docs: ComponentDocs = {
         code: `
           <ChatMessageList
             label="Conversation"
+            type="direct"
             data={{ testid: 'conversation' }}
             // => data-testid="conversation"
           >

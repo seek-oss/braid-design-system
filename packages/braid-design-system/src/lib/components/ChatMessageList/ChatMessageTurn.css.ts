@@ -25,7 +25,7 @@ export const avatarSize = 'small';
 const avatarSizePx = px(avatarSizeInPx[avatarSize]);
 
 /**
- * How many children the group has. CSS cannot count them, so it is set on the
+ * How many children the turn has. CSS cannot count them, so it is set on the
  * avatar grid and the avatar spans that many rows.
  */
 export const chatMessageCount = createVar();
@@ -73,6 +73,14 @@ export const sentRow = style({
   marginTop: calc.subtract(vars.space.xsmall, vars.grid),
 });
 
+/**
+ * The sender name sits above the messages in column 2. In a tight grid, this
+ * adds the rest of the `xsmall` space below it.
+ */
+export const nameRow = style({
+  marginBottom: calc.subtract(vars.space.xsmall, vars.grid),
+});
+
 export const avatarSlot = style({
   width: avatarSizePx,
   gridRow: `1 / span ${chatMessageCount}`,
@@ -83,4 +91,8 @@ export const avatarSlot = style({
       gridColumn: 1,
     },
   },
+});
+
+export const avatarSlotWithName = style({
+  gridRow: `2 / span ${chatMessageCount}`,
 });

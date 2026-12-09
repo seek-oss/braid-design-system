@@ -11,10 +11,11 @@ export type ChatMessageSender = (typeof validChatMessageSenders)[number];
 
 export type ChatMessageFeedback = 'positive' | 'negative';
 
-export interface ChatMessageGroupContextValue {
-  sender: ChatMessageSender;
+interface ChatMessageTurnContextValue {
   isFirst: boolean;
 }
 
-export const ChatMessageGroupContext =
-  createContext<ChatMessageGroupContextValue | null>(null);
+// Set by the turn around each message, so only the first message in a turn
+// is not joined to the message above it.
+export const ChatMessageTurnContext =
+  createContext<ChatMessageTurnContextValue | null>(null);

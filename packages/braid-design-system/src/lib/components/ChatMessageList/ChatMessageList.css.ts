@@ -2,7 +2,6 @@ import { style } from '@vanilla-extract/css';
 import { calc } from '@vanilla-extract/css-utils';
 
 import { vars } from '../../themes/vars.css';
-
 /**
  * How far the last message's actions bleed past the list.
  * Small icon buttons bleed by `xxsmall`.

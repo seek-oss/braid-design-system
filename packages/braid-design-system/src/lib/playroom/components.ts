@@ -21,7 +21,6 @@ export { ButtonIcon } from '../components/ButtonIcon/ButtonIcon.playroom';
 export { ButtonLink } from '../components/ButtonLink/ButtonLink.playroom';
 export { Card } from '../components/Card/Card.playroom';
 export { ChatMessage } from '../components/ChatMessageList/ChatMessage.playroom';
-export { ChatMessageGroup } from '../components/ChatMessageList/ChatMessageGroup.playroom';
 export { ChatMessageList } from '../components/ChatMessageList/ChatMessageList.playroom';
 export { Checkbox } from '../components/Checkbox/Checkbox.playroom';
 export { CheckboxStandalone } from '../components/Checkbox/CheckboxStandalone.playroom';

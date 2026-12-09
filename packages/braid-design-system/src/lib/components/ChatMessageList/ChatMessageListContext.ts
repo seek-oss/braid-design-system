@@ -1,15 +1,29 @@
 import { createContext } from 'react';
 
-export const validChatMessageListVariants = ['name', 'avatar'] as const;
+import type { ChatMessageListTranslations } from '../../translations/en';
 
-export type ChatMessageListVariant =
-  (typeof validChatMessageListVariants)[number];
+export const validChatMessageListTypes = ['direct', 'group'] as const;
+
+export type ChatMessageListType = (typeof validChatMessageListTypes)[number];
+
+export const validChatMessageListSizes = ['small', 'standard'] as const;
+
+export type ChatMessageListSize = (typeof validChatMessageListSizes)[number];
+
+export interface ChatMessageListContextValue {
+  type: ChatMessageListType;
+  showAvatars: boolean;
+  size: ChatMessageListSize;
+  translations: ChatMessageListTranslations;
+  formatTime: ((date: Date) => string) | undefined;
+  formatDayStamp: ((date: Date) => string) | undefined;
+}
 
 export const ChatMessageListContext =
-  createContext<ChatMessageListVariant | null>(null);
+  createContext<ChatMessageListContextValue | null>(null);
 
 /**
- * The local day a group starts, set by ChatMessageList on the first group of each day.
- * Null for every other group, including groups with no dated message.
+ * The local day a turn starts, set by ChatMessageList on the first turn of each day.
+ * Null for every other turn, including turns with no dated message.
  */
 export const ChatMessageDayContext = createContext<Date | null>(null);

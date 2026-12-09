@@ -8,7 +8,7 @@ import { vars } from '../../themes/vars.css';
 export const root = style({});
 
 export const bubble = style({
-  maxWidth: '75%',
+  maxWidth: '85%',
 });
 
 export const radius = {

@@ -4,28 +4,39 @@ import {
   type ChatMessageListProps,
   ChatMessageList as BraidChatMessageList,
 } from './ChatMessageList';
-import { validChatMessageListVariants } from './ChatMessageListContext';
+import {
+  validChatMessageListSizes,
+  validChatMessageListTypes,
+} from './ChatMessageListContext';
 
-const isVariant = (
-  variant: unknown,
-): variant is ChatMessageListProps['variant'] =>
-  typeof variant === 'string' &&
-  validChatMessageListVariants.includes(
-    variant as (typeof validChatMessageListVariants)[number],
+const isType = (type: unknown): type is ChatMessageListProps['type'] =>
+  typeof type === 'string' &&
+  validChatMessageListTypes.includes(
+    type as (typeof validChatMessageListTypes)[number],
+  );
+
+const isSize = (size: unknown): size is ChatMessageListProps['size'] =>
+  typeof size === 'string' &&
+  validChatMessageListSizes.includes(
+    size as (typeof validChatMessageListSizes)[number],
   );
 
 export const ChatMessageList: FC<
-  Omit<ChatMessageListProps, 'label' | 'variant'> & {
+  Omit<ChatMessageListProps, 'label' | 'type' | 'showAvatars' | 'size'> & {
     label?: string | boolean;
-    variant?: string | boolean;
+    type?: string | boolean;
+    showAvatars?: boolean | string;
+    size?: string | boolean;
   }
-> = ({ label, variant, children, ...restProps }) => (
+> = ({ label, type, showAvatars, size, children, ...restProps }) => (
   <BraidChatMessageList
     {...restProps}
     label={
       typeof label === 'string' && label.length > 0 ? label : 'Conversation'
     }
-    variant={isVariant(variant) ? variant : 'name'}
+    type={isType(type) ? type : 'group'}
+    showAvatars={showAvatars === true}
+    size={isSize(size) ? size : 'small'}
   >
     {children}
   </BraidChatMessageList>
