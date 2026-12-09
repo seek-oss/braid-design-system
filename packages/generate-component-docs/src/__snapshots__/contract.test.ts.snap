@@ -175,7 +175,6 @@ exports[`Avatar 1`] = `
     data?: DataAttributeMap
     icon?: ReactElement<unknown, string | JSXElementConstructor<any>>
     imageUrl?: string
-    loading?: boolean
     name?: string
     onClick?: MouseEventHandler<HTMLButtonElement>
     ref?: 
@@ -568,6 +567,7 @@ exports[`Box 1`] = `
         | "positiveLight"
         | "promote"
         | "promoteLight"
+        | "shimmer"
         | "surface"
     borderRadius?: 
         | "full"
@@ -1579,6 +1579,7 @@ exports[`BoxRenderer 1`] = `
         | "positiveLight"
         | "promote"
         | "promoteLight"
+        | "shimmer"
         | "surface"
     borderRadius?: 
         | "full"
@@ -8241,49 +8242,10 @@ exports[`Skeleton 1`] = `
   exportType: component,
   props: {
     aria-label?: string
-    baseline?: boolean
+    children: ReactNode
     data?: DataAttributeMap
     delayVisibility?: boolean
-    height?: 
-        | "full"
-        | "large"
-        | "medium"
-        | "small"
-        | "xlarge"
-        | "xsmall"
-        | "xxlarge"
-        | "xxsmall"
-        | "xxxlarge"
-    icon?: 
-        | "circle"
-        | "square"
-        | false
-        | true
-    level?: 
-        | "1"
-        | "2"
-        | "3"
-        | "4"
-    lines?: number
-    size?: 
-        | "large"
-        | "small"
-        | "standard"
-        | "xsmall"
-    type?: 
-        | "badge"
-        | "button"
-        | "heading"
-        | "rectangle"
-        | "text"
-    width?: 
-        | "full"
-        | "large"
-        | "medium"
-        | "small"
-        | "xsmall"
-        | "xxsmall"
-        | number
+    loading?: boolean
 },
 }
 `;

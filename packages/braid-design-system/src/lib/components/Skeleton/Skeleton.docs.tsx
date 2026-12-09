@@ -4,6 +4,7 @@ import Code from 'site/App/Code/Code';
 import type { ComponentDocs } from 'site/types';
 
 import {
+  Avatar,
   Badge,
   Box,
   Button,
@@ -36,59 +37,13 @@ import { CoverageRecipe, coveragePlayroom } from './Skeleton.coverage';
 
 import { animationDelayValueInMs } from './Skeleton.css';
 
-const jobCardLoading = source(
-  <Stack space="large">
-    <Columns space="small">
-      <Column>
-        <Stack space="small">
-          <Skeleton type="badge" />
-          <Skeleton type="heading" level="4" width="small" />
-          <Inline space="small" alignY="center">
-            <Skeleton type="text" width="small" />
-            <Skeleton type="text" width="xsmall" />
-          </Inline>
-        </Stack>
-      </Column>
-      <Column width="content">
-        <Box
-          width="touchable"
-          height="touchable"
-          borderRadius="standard"
-          overflow="hidden"
-        >
-          <Skeleton type="rectangle" height="full" />
-        </Box>
-      </Column>
-    </Columns>
-    <Stack space="small">
-      <Skeleton type="text" icon width="small" />
-      <Skeleton type="text" icon width="medium" />
-      <Skeleton type="text" icon width="xsmall" />
-    </Stack>
-    <Skeleton type="text" lines={2} />
-    <Columns space="small" alignY="center">
-      <Column>
-        <Skeleton type="text" size="small" width="xxsmall" />
-      </Column>
-      <Column width="content">
-        <ButtonIcon
-          variant="transparent"
-          size="large"
-          icon={<IconBookmark />}
-          label="Save job"
-        />
-      </Column>
-    </Columns>
-  </Stack>,
-);
-
 const jobCardLoaded = source(
   <Stack space="large">
     <Columns space="small">
       <Column>
         <Stack space="small">
           <Badge tone="positive">New</Badge>
-          <Heading level="4">Product Designer</Heading>
+          <Heading level="4">Product Builder</Heading>
           <Inline space="small" alignY="center">
             <Text>Braid Design Pty Ltd</Text>
             <Rating rating={4.5} />
@@ -146,9 +101,9 @@ const JobCardRecipe = () => {
   }, []);
 
   return (
-    <Box aria-busy={isLoading}>
-      <Card>{isLoading ? jobCardLoading.value : jobCardLoaded.value}</Card>
-    </Box>
+    <Skeleton loading={isLoading} aria-label="Loading job">
+      <Card>{jobCardLoaded.value}</Card>
+    </Skeleton>
   );
 };
 
@@ -156,41 +111,43 @@ const docs: ComponentDocs = {
   category: 'Content',
   description: (
     <Text>
-      A placeholder that holds space while structured content is loading, so the
-      layout does not shift when it arrives.
+      Wrap existing Braid UI in <Strong>Skeleton</Strong> while a region is
+      loading. Wired components paint a matching bone from their own props. For
+      a custom rectangle, set <Strong>background=&quot;shimmer&quot;</Strong> on
+      a <TextLink href="/components/Box">Box</TextLink>.
     </Text>
   ),
-  Example: () => source(<Skeleton />),
+  Example: () =>
+    source(
+      <Skeleton loading aria-label="Loading">
+        <Stack space="small">
+          <Heading level="4">Lorem ipsum dolor</Heading>
+          <Text>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            dignissim.
+          </Text>
+          <Inline space="small">
+            <Button>Apply</Button>
+          </Inline>
+        </Stack>
+      </Skeleton>,
+    ),
   accessibility: (
     <Stack space="large">
       <Text>
-        Skeletons are decorative by default, so they are hidden from assistive
-        technologies. Screen readers should hear that content is loading{' '}
-        <Strong>once</Strong>, not once per bar.
-      </Text>
-      <Text>
-        For a card or section with several placeholders, put{' '}
-        <Strong>aria-busy</Strong> on the wrapper, then swap in the content:
+        Put an <Strong>aria-label</Strong> on the Skeleton wrapper so the region
+        is announced once as a polite status. Wired leaves are hidden from
+        assistive technologies while loading.
       </Text>
       <Code playroom={false}>
         {
           source(
-            <Box aria-busy="true">
-              <Stack space="medium">
-                <Skeleton type="heading" level="3" />
-                <Skeleton type="text" lines={2} />
-              </Stack>
-            </Box>,
+            <Skeleton loading aria-label="Loading job">
+              <Heading level="4">Product Builder</Heading>
+              <Text>Melbourne</Text>
+            </Skeleton>,
           ).code
         }
-      </Code>
-      <Text>
-        If a single Skeleton is the whole loading state, give it an{' '}
-        <Strong>aria-label</Strong> instead. That one placeholder is announced
-        as a polite status:
-      </Text>
-      <Code playroom={false}>
-        {source(<Skeleton type="text" aria-label="Loading" />).code}
       </Code>
       <Text tone="promote" id="translations">
         <IconLanguage title="Translation hint" titleId="translations" /> The{' '}
@@ -210,286 +167,115 @@ const docs: ComponentDocs = {
       description:
         'For an in-place spinner on a control that is already on screen.',
     },
-    {
-      name: 'Avatar',
-      description: 'For a loading disc.',
-    },
   ],
   additional: [
     {
-      label: 'Types',
-      description: (
-        <>
-          <Text>
-            A Skeleton can select an appearance via the <Strong>type</Strong>{' '}
-            prop, matching the height of the content that will load:{' '}
-            <Strong>text</Strong>, <Strong>heading</Strong>,{' '}
-            <Strong>button</Strong>, <Strong>rectangle</Strong> and{' '}
-            <Strong>badge</Strong>.
-          </Text>
-          <Text>
-            Use the same <Strong>size</Strong> or <Strong>level</Strong> as the
-            component it replaces. For an identity disc, use{' '}
-            <TextLink href="/components/Avatar">Avatar</TextLink> with{' '}
-            <Strong>loading</Strong> instead.
-          </Text>
-        </>
-      ),
-      Example: () =>
-        source(
-          <Stack space="large">
-            <Stack space="small">
-              <Text tone="secondary" size="small">
-                text
-              </Text>
-              <Skeleton type="text" />
-            </Stack>
-            <Stack space="small">
-              <Text tone="secondary" size="small">
-                heading
-              </Text>
-              <Skeleton type="heading" level="2" />
-            </Stack>
-            <Stack space="small">
-              <Text tone="secondary" size="small">
-                button
-              </Text>
-              <Skeleton type="button" width="small" />
-              <Skeleton type="button" size="small" width="small" />
-            </Stack>
-            <Stack space="small">
-              <Text tone="secondary" size="small">
-                rectangle
-              </Text>
-              <Skeleton type="rectangle" />
-            </Stack>
-            <Stack space="small">
-              <Text tone="secondary" size="small">
-                badge
-              </Text>
-              <Skeleton type="badge" />
-            </Stack>
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Text size',
+      label: 'Wrapper',
       description: (
         <Text>
-          Text placeholders are sized to the cap-height of the corresponding{' '}
-          <TextLink href="/components/Text">Text</TextLink>, including baseline
-          trim. This is particularly useful when swapping in a line of the same{' '}
-          <Strong>size</Strong>. Set <Strong>baseline</Strong> to{' '}
-          <Strong>false</Strong> if you need an untrimmed line box.
+          Set <Strong>loading</Strong> on <Strong>Skeleton</Strong> to paint
+          wired children — currently{' '}
+          <TextLink href="/components/Avatar">Avatar</TextLink>,{' '}
+          <TextLink href="/components/Text">Text</TextLink>,{' '}
+          <TextLink href="/components/Heading">Heading</TextLink>,{' '}
+          <TextLink href="/components/Button">Button</TextLink>,{' '}
+          <TextLink href="/components/Badge">Badge</TextLink>,{' '}
+          <TextLink href="/components/Rating">Rating</TextLink> and{' '}
+          <TextLink href="/components/List">List</TextLink> — using the same
+          shimmer. Nested <Strong>Skeleton loading={`{false}`}</Strong> turns
+          bones off for a region that has already arrived.
         </Text>
       ),
       Example: () =>
         source(
-          <Stack space="medium">
-            <Inline space="small" alignY="center">
-              <Box style={{ width: 80 }}>
-                <Text size="large">large</Text>
-              </Box>
-              <Skeleton type="text" size="large" width="medium" />
-            </Inline>
-            <Inline space="small" alignY="center">
-              <Box style={{ width: 80 }}>
-                <Text size="standard">standard</Text>
-              </Box>
-              <Skeleton type="text" size="standard" width="medium" />
-            </Inline>
-            <Inline space="small" alignY="center">
-              <Box style={{ width: 80 }}>
-                <Text size="small">small</Text>
-              </Box>
-              <Skeleton type="text" size="small" width="medium" />
-            </Inline>
-            <Inline space="small" alignY="center">
-              <Box style={{ width: 80 }}>
-                <Text size="xsmall">xsmall</Text>
-              </Box>
-              <Skeleton type="text" size="xsmall" width="medium" />
-            </Inline>
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Text with an icon',
-      description: (
-        <Text>
-          The <Strong>icon</Strong> prop reserves the same slot as{' '}
-          <TextLink href="/components/Text">Text</TextLink> — a rounded square
-          by default, or a disc when set to <Strong>circle</Strong>. Icons use
-          the same size as Text icons, so they sit slightly outside the line
-          box.
-        </Text>
-      ),
-      Example: () =>
-        source(
-          <Stack space="medium">
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                square
-              </Text>
-              <Inline space="small" alignY="center">
-                <Box style={{ width: 120 }}>
-                  <Text icon={<IconLocation />}>Melbourne</Text>
-                </Box>
-                <Skeleton type="text" icon width="medium" />
+          <Skeleton loading>
+            <Stack space="small">
+              <Badge>New</Badge>
+              <Heading level="4">Senior Product Builder</Heading>
+              <Text>Melbourne VIC, Australia</Text>
+              <Avatar name="Alex Example" />
+              <Rating rating={4.5} />
+              <Inline space="small">
+                <Button>Apply</Button>
               </Inline>
             </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                circle
-              </Text>
-              <Skeleton type="text" icon="circle" width="medium" />
-            </Stack>
-          </Stack>,
+          </Skeleton>,
         ),
     },
     {
-      label: 'Heading level',
+      label: 'Empty content',
       description: (
         <Text>
-          Heading placeholders are sized to the matching{' '}
-          <TextLink href="/components/Heading">Heading</TextLink>. Provide the
-          same <Strong>level</Strong> as the heading that will replace it.
+          When a wrapped <TextLink href="/components/Heading">Heading</TextLink>{' '}
+          or <TextLink href="/components/Text">Text</TextLink> has no copy yet,
+          it still paints a default bar at that size. An empty{' '}
+          <TextLink href="/components/List">List</TextLink> paints three rows.
+          Use optional chaining so the tree still mounts, e.g.{' '}
+          <Strong>{`{data?.title}`}</Strong>.
+        </Text>
+      ),
+      Example: () => {
+        const data: {
+          heading?: string;
+          description?: string;
+          items?: string[];
+        } = {};
+
+        return source(
+          <Skeleton loading>
+            <Stack space="small">
+              <Heading level="4">{data?.heading}</Heading>
+              <Text>{data?.description}</Text>
+              <List>
+                {(data.items ?? []).map((item) => (
+                  <Text key={item}>{item}</Text>
+                ))}
+              </List>
+            </Stack>
+          </Skeleton>,
+        );
+      },
+    },
+    {
+      label: 'Custom box',
+      description: (
+        <Text>
+          When wrapping real UI is not enough, set{' '}
+          <Strong>background=&quot;shimmer&quot;</Strong> on a{' '}
+          <TextLink href="/components/Box">Box</TextLink> and set width, height
+          and radius yourself — for example an image slot.
         </Text>
       ),
       Example: () =>
         source(
-          <Stack space="medium">
-            <Skeleton type="heading" level="1" width="large" />
-            <Skeleton type="heading" level="2" width="large" />
-            <Skeleton type="heading" level="3" width="large" />
-            <Skeleton type="heading" level="4" width="large" />
-          </Stack>,
+          <Box
+            background="shimmer"
+            borderRadius="standard"
+            style={{ height: 80 }}
+          />,
         ),
     },
     {
-      label: 'Button size',
-      description: (
-        <>
-          <Text>
-            Button placeholders match{' '}
-            <TextLink href="/components/Button">Button</TextLink>:{' '}
-            <Strong>standard</Strong> (the default, at touchable height) or{' '}
-            <Strong>small</Strong>.
-          </Text>
-          <Text>
-            Use a skeleton while the control is not yet on screen. Once the
-            button is visible, its own <Strong>loading</Strong> prop shows an
-            in-place spinner.
-          </Text>
-        </>
-      ),
-      Example: () =>
-        source(
-          <Stack space="medium">
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                standard
-              </Text>
-              <Skeleton type="button" width="small" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                small
-              </Text>
-              <Skeleton type="button" size="small" width="small" />
-            </Stack>
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Width',
+      label: 'Button',
       description: (
         <Text>
-          Placeholders can be sized via the <Strong>width</Strong> prop. Named
-          sizes are <Strong>full</Strong> (100%), <Strong>large</Strong> (75%),{' '}
-          <Strong>medium</Strong> (50%), <Strong>small</Strong> (25%),{' '}
-          <Strong>xsmall</Strong> (12.5%) and <Strong>xxsmall</Strong> (6.25%),
-          or a number for a custom percentage of the parent.
+          Wrap a <TextLink href="/components/Button">Button</TextLink> to paint
+          a bone at the same size. Once the control is on screen and waiting on
+          an action, use the Button <Strong>loading</Strong> spinner instead.
         </Text>
       ),
       Example: () =>
         source(
-          <Stack space="medium">
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                full
-              </Text>
-              <Skeleton type="text" width="full" />
+          <Skeleton loading>
+            <Stack space="medium">
+              <Inline space="small">
+                <Button>Apply</Button>
+              </Inline>
+              <Inline space="small">
+                <Button size="small">Apply</Button>
+              </Inline>
             </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                large
-              </Text>
-              <Skeleton type="text" width="large" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                medium
-              </Text>
-              <Skeleton type="text" width="medium" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                small
-              </Text>
-              <Skeleton type="text" width="small" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                xsmall
-              </Text>
-              <Skeleton type="text" width="xsmall" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                xxsmall
-              </Text>
-              <Skeleton type="text" width="xxsmall" />
-            </Stack>
-            <Stack space="xsmall">
-              <Text tone="secondary" size="small">
-                40%
-              </Text>
-              <Skeleton type="text" width={40} />
-            </Stack>
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Multiple lines',
-      description: (
-        <Text>
-          The <Strong>lines</Strong> prop draws a paragraph inside one{' '}
-          <TextLink href="/components/Text">Text</TextLink> box. The last line
-          is always half width. For lines of different lengths, use separate
-          text placeholders with <Strong>width</Strong>.
-        </Text>
-      ),
-      Example: () => source(<Skeleton type="text" lines={3} />),
-    },
-    {
-      label: 'Rectangle height',
-      description: (
-        <Text>
-          Rectangles use the space scale for height, from{' '}
-          <Strong>xxsmall</Strong> to <Strong>xxxlarge</Strong> (the default),
-          or <Strong>full</Strong> to fill a sized parent. This is particularly
-          useful for images and other blocks. For a circular logo, clip the
-          parent with <Strong>borderRadius</Strong> set to <Strong>full</Strong>
-          .
-        </Text>
-      ),
-      Example: () =>
-        source(
-          <Stack space="medium">
-            <Skeleton type="rectangle" height="xlarge" />
-            <Skeleton type="rectangle" height="xxxlarge" />
-          </Stack>,
+          </Skeleton>,
         ),
     },
     {
@@ -503,9 +289,8 @@ const docs: ComponentDocs = {
             ms via the <Strong>delayVisibility</Strong> prop.
           </Text>
           <Text>
-            Apply it to every skeleton in a region, or to none. A shimmer is
-            shown by default, and stays static when the user prefers reduced
-            motion.
+            Apply it to the wrapper. A shimmer is shown by default, and stays
+            static when the user prefers reduced motion.
           </Text>
         </>
       ),
@@ -514,16 +299,18 @@ const docs: ComponentDocs = {
           <>
             {setDefaultState('counter', 0)}
             <Stack space="large">
-              <Stack space="medium" key={getState('counter')}>
-                <Skeleton
-                  type="heading"
-                  level="3"
-                  width="large"
-                  delayVisibility
-                />
-                <Skeleton type="text" lines={2} delayVisibility />
-                <Skeleton type="button" width="small" delayVisibility />
-              </Stack>
+              <Skeleton
+                key={getState('counter')}
+                delayVisibility
+                aria-label="Loading"
+              >
+                <Stack space="medium">
+                  <Heading level="3">Product Builder</Heading>
+                  <Text>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                  </Text>
+                </Stack>
+              </Skeleton>
               <Divider />
               <Inline space="medium">
                 <Button
@@ -540,56 +327,29 @@ const docs: ComponentDocs = {
       label: 'Composing a region',
       description: (
         <Text>
-          Skeletons can be composed with{' '}
+          Wrap the loaded layout in{' '}
+          <TextLink href="/components/Skeleton">Skeleton</TextLink>. Match the
+          spacing and hierarchy of{' '}
           <TextLink href="/components/Stack">Stack</TextLink>,{' '}
           <TextLink href="/components/Card">Card</TextLink> and{' '}
-          <TextLink href="/components/Inline">Inline</TextLink>. Match the
-          spacing and hierarchy of the loaded layout, then swap in the parent.
-          If a request fails, replace the skeleton with an inline error rather
-          than leaving it on screen.
+          <TextLink href="/components/Inline">Inline</TextLink>. If a request
+          fails, replace the skeleton with an inline error rather than leaving
+          it on screen.
         </Text>
       ),
       Example: () =>
         source(
-          <Box aria-busy="true">
+          <Skeleton loading aria-label="Loading">
             <Stack space="medium">
-              <Skeleton type="heading" level="2" width="large" />
-              <Skeleton type="text" lines={2} />
-              <Skeleton type="button" width="small" />
-              <Skeleton type="rectangle" />
-            </Stack>
-          </Box>,
-        ),
-    },
-    {
-      label: 'Form',
-      description: (
-        <Text>
-          A field can be represented as a text placeholder for the label and a
-          button-sized placeholder for the input, composed inside{' '}
-          <TextLink href="/components/Stack">Stack</TextLink> and{' '}
-          <TextLink href="/components/Card">Card</TextLink>. The input uses
-          button height because it is touchable.
-        </Text>
-      ),
-      Example: () =>
-        source(
-          <Card>
-            <Stack space="large">
-              <Stack space="small">
-                <Skeleton type="text" size="small" width="xsmall" />
-                <Skeleton type="button" />
-              </Stack>
-              <Stack space="small">
-                <Skeleton type="text" size="small" width="small" />
-                <Skeleton type="button" />
-              </Stack>
+              <Heading level="2">Product Builder</Heading>
+              <Text>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+              </Text>
               <Inline space="small">
-                <Skeleton type="button" width="small" />
-                <Skeleton type="button" width="small" />
+                <Button>Apply</Button>
               </Inline>
             </Stack>
-          </Card>,
+          </Skeleton>,
         ),
     },
     {
@@ -610,9 +370,11 @@ const docs: ComponentDocs = {
         </>
       ),
       Example: () => ({
-        code: `<Card>
-  ${jobCardLoading.code.replace(/\n/g, '\n  ')}
-</Card>
+        code: `<Skeleton loading aria-label="Loading job">
+  <Card>
+    ${jobCardLoaded.code.replace(/\n/g, '\n    ')}
+  </Card>
+</Skeleton>
 `,
         value: <JobCardRecipe />,
       }),
@@ -664,11 +426,6 @@ const docs: ComponentDocs = {
                 <Strong>loading</Strong> prop instead)
               </Text>
               <Text>
-                for an identity disc (use{' '}
-                <TextLink href="/components/Avatar">Avatar</TextLink> with{' '}
-                <Strong>loading</Strong> instead)
-              </Text>
-              <Text>
                 after a request has failed (show an inline error and retry
                 instead).
               </Text>
@@ -682,7 +439,9 @@ const docs: ComponentDocs = {
         <Skeleton
           data={{ testid: 'skeleton-1' }}
           // => data-testid="skeleton-1"
-        />
+        >
+          <Text>Hello</Text>
+        </Skeleton>
       `,
       supportsNativeSyntax: false,
     }),

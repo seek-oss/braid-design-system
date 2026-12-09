@@ -5,6 +5,8 @@ import { forwardRef, Children, useContext } from 'react';
 import { Bleed } from '../Bleed/Bleed';
 import { type BoxProps, Box } from '../Box/Box';
 import HeadingContext from '../Heading/HeadingContext';
+import { useSkeleton } from '../Skeleton/SkeletonContext';
+import { SkeletonPaint } from '../Skeleton/SkeletonPaint';
 import { Text } from '../Text/Text';
 import { TextContext } from '../Text/TextContext';
 import buildDataAttributes, {
@@ -104,6 +106,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     );
 
     const { bleedY } = useDefaultBadgeProps({ bleedY: bleedYProp });
+    const { loading } = useSkeleton();
 
     const content = (
       // Ensures the foreground text tone follows the default
@@ -142,12 +145,20 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       </DefaultTextPropsProvider>
     );
 
-    return bleedY && !isInline ? (
-      <Bleed component="span" vertical={styles.verticalPadding}>
+    const painted = loading ? (
+      <SkeletonPaint fitContent borderRadius="standard">
         {content}
-      </Bleed>
+      </SkeletonPaint>
     ) : (
       content
+    );
+
+    return bleedY && !isInline ? (
+      <Bleed component="span" vertical={styles.verticalPadding}>
+        {painted}
+      </Bleed>
+    ) : (
+      painted
     );
   },
 );

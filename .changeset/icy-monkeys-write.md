@@ -1,12 +1,18 @@
 ---
-'braid-design-system': patch
+'braid-design-system': minor
 ---
 
 ---
 updated:
   - Avatar
+  - Text
+  - Heading
+  - Button
+  - Badge
+  - Rating
+  - List
 ---
 
-**Avatar:** Render the loading state with Skeleton
+**Avatar, Text, Heading, Button, Badge, Rating, List:** Paint skeleton bones from a wrapping Skeleton
 
-The `loading` state now uses Skeleton, so the shimmer matches other bones.
+These components show a matching bone while inside `<Skeleton loading>`, using the shared shimmer. Avatar no longer has a public `loading` prop. Empty Heading and Text paint a default-width bar; an empty List paints three rows.

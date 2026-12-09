@@ -19,7 +19,8 @@ import { ColoredBox } from './ColoredBox';
 import { type ColorModeValue, sprinkles } from '../../css/atoms/sprinkles.css';
 import { base as baseReset } from '../../css/reset/reset.css';
 
-export type BoxBackgroundVariant = Background | 'customDark' | 'customLight';
+export type BoxBackgroundVariant =
+  Background | 'customDark' | 'customLight' | 'shimmer';
 
 export interface BoxBaseProps extends Omit<Atoms, 'reset' | 'background'> {
   className?: ClassValue;
@@ -112,7 +113,7 @@ Box.displayName = 'Box';
 // Remove PublicBox
 export type SimpleBackground = Exclude<Background, 'bodyDark' | 'surfaceDark'>;
 export interface PublicBoxProps extends BoxProps {
-  background?: SimpleBackground | 'customDark' | 'customLight';
+  background?: SimpleBackground | 'customDark' | 'customLight' | 'shimmer';
   boxShadow?: BoxShadow;
 }
 

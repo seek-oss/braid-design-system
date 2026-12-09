@@ -17,7 +17,6 @@ import messagesToUsers from './docs/messages-to-users';
 import nudge from './docs/nudge';
 import secondaryInformation from './docs/secondary-information';
 import serviceOutageBanners from './docs/service-outage-banners';
-import skeletonLoader from './docs/skeleton-loader';
 import socialShare from './docs/social-share';
 import wideScreenLayouts from './docs/wide-screen-layouts';
 
@@ -32,7 +31,6 @@ const patternDocsBySlug: Record<string, PatternDocs> = {
   nudge,
   'secondary-information': secondaryInformation,
   'service-outage-banner': serviceOutageBanners,
-  'skeleton-loader': skeletonLoader,
   'social-share': socialShare,
   'content-density': contentDensity,
   'wide-screen-layouts': wideScreenLayouts,

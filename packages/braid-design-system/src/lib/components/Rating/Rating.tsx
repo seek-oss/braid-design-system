@@ -5,6 +5,8 @@ import type { FC, MouseEventHandler, ReactNode } from 'react';
 
 import type { UseIconProps } from '../../hooks/useIcon';
 import { Box } from '../Box/Box';
+import { useSkeleton } from '../Skeleton/SkeletonContext';
+import { SkeletonPaint } from '../Skeleton/SkeletonPaint';
 import { type TextProps, Text } from '../Text/Text';
 import { TextLink } from '../TextLink/TextLink';
 import { IconContainer } from '../icons/IconContainer';
@@ -98,6 +100,8 @@ export const Rating: FC<RatingProps> = ({
     'reviewLink must be set when onClick is provided',
   );
 
+  const { loading } = useSkeleton();
+
   if (process.env.NODE_ENV !== 'production') {
     if (typeof weight !== 'undefined' && variant === 'starsOnly') {
       // eslint-disable-next-line no-console
@@ -160,7 +164,7 @@ export const Rating: FC<RatingProps> = ({
     );
   }
 
-  return (
+  const content = (
     <Text size={size} data={data} weight={weight}>
       {reviewContent ? (
         <Box component="span" className={styles.clip}>
@@ -181,5 +185,11 @@ export const Rating: FC<RatingProps> = ({
         </>
       )}
     </Text>
+  );
+
+  return loading ? (
+    <SkeletonPaint fitContent>{content}</SkeletonPaint>
+  ) : (
+    content
   );
 };

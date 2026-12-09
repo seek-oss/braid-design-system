@@ -1,57 +1,48 @@
 import source from '@braid-design-system/source.macro';
 import type { GalleryComponent } from 'site/types';
 
-import { Skeleton, Stack } from '../';
+import {
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Heading,
+  Inline,
+  Rating,
+  Skeleton,
+  Stack,
+  Text,
+} from '../';
 
 export const galleryItems: GalleryComponent = {
   examples: [
     {
-      label: 'Text',
-      Example: () => source(<Skeleton type="text" />),
-    },
-    {
-      label: 'Text with icon',
+      label: 'Wrapper',
       Example: () =>
         source(
-          <Stack space="medium">
-            <Skeleton type="text" icon />
-            <Skeleton type="text" icon="circle" />
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Heading',
-      Example: () => source(<Skeleton type="heading" level="2" />),
-    },
-    {
-      label: 'Button',
-      Example: () =>
-        source(
-          <Stack space="small">
-            <Skeleton type="button" width="small" />
-            <Skeleton type="button" size="small" width="small" />
-          </Stack>,
-        ),
-    },
-    {
-      label: 'Rectangle',
-      Example: () => source(<Skeleton type="rectangle" />),
-    },
-    {
-      label: 'Badge',
-      Example: () => source(<Skeleton type="badge" />),
-    },
-    {
-      label: 'Composed region',
-      Example: () =>
-        source(
-          <Stack space="medium">
-            <Skeleton type="heading" level="2" width="large" />
-            <Stack space="none">
-              <Skeleton type="text" width="full" />
-              <Skeleton type="text" width="medium" />
+          <Skeleton loading>
+            <Stack space="small">
+              <Badge>New</Badge>
+              <Heading level="4">Senior Product Builder</Heading>
+              <Text>Melbourne VIC, Australia</Text>
+              <Avatar name="Alex Example" />
+              <Rating rating={4.5} />
+              <Inline space="small">
+                <Button>Apply</Button>
+              </Inline>
             </Stack>
-          </Stack>,
+          </Skeleton>,
+        ),
+    },
+    {
+      label: 'Custom box',
+      Example: () =>
+        source(
+          <Box
+            background="shimmer"
+            borderRadius="standard"
+            style={{ height: 80 }}
+          />,
         ),
     },
   ],

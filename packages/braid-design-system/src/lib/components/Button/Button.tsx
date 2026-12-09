@@ -19,6 +19,8 @@ import {
   useColorContrast,
 } from '../Box/BackgroundContext';
 import { type BoxBackgroundVariant, type BoxProps, Box } from '../Box/Box';
+import { useSkeleton } from '../Skeleton/SkeletonContext';
+import { SkeletonPaint } from '../Skeleton/SkeletonPaint';
 import { type TextProps, Text } from '../Text/Text';
 import { AvoidWidowIcon } from '../private/AvoidWidowIcon/AvoidWidowIcon';
 import { FieldOverlay } from '../private/FieldOverlay/FieldOverlay';
@@ -482,13 +484,27 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const { loading: skeleton } = useSkeleton();
     const { root, content } = useButtonStyles({
       variant,
       tone,
       size,
       bleed,
-      loading,
+      loading: loading || skeleton,
     });
+    const label = (
+      <ButtonText
+        variant={variant}
+        tone={tone}
+        size={size}
+        loading={skeleton ? false : loading}
+        icon={icon}
+        iconPosition={iconPosition}
+        bleed={bleed}
+      >
+        {children}
+      </ButtonText>
+    );
 
     return (
       <ButtonContainer bleed={bleed} variant={variant}>
@@ -507,23 +523,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           aria-label={ariaLabel}
           aria-pressed={ariaPressed}
           onClick={onClick}
-          disabled={loading}
+          disabled={loading || skeleton}
+          aria-hidden={skeleton || undefined}
           {...root}
           {...buildDataAttributes({ data, validateRestProps: restProps })}
         >
           <Box {...content}>
-            <ButtonOverlays variant={variant} tone={tone} />
-            <ButtonText
-              variant={variant}
-              tone={tone}
-              size={size}
-              loading={loading}
-              icon={icon}
-              iconPosition={iconPosition}
-              bleed={bleed}
-            >
-              {children}
-            </ButtonText>
+            {skeleton ? (
+              <SkeletonPaint borderRadius="standard">{label}</SkeletonPaint>
+            ) : (
+              <>
+                <ButtonOverlays variant={variant} tone={tone} />
+                {label}
+              </>
+            )}
           </Box>
         </Box>
       </ButtonContainer>

@@ -15,7 +15,7 @@ import {
 import { palette } from '../../color/palette';
 import { Box, type BoxProps } from '../Box/Box';
 import { Heading } from '../Heading/Heading';
-import { Skeleton } from '../Skeleton/Skeleton';
+import { useSkeleton } from '../Skeleton/SkeletonContext';
 import { Text } from '../Text/Text';
 import { IconImageBroken, IconProfile } from '../icons';
 import buildDataAttributes, {
@@ -34,7 +34,6 @@ export interface AvatarProps {
   name?: string;
   imageUrl?: string;
   icon?: ReactElement;
-  loading?: boolean;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   tabIndex?: BoxProps['tabIndex'];
   data?: DataAttributeMap;
@@ -138,7 +137,6 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
       'aria-label': ariaLabel,
       'aria-describedby': ariaDescribedBy,
       size: sizeProp = 'standard',
-      loading = false,
       imageUrl,
       icon,
       onClick,
@@ -149,6 +147,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     ref,
   ) => {
     const size = resolveAvatarSize(sizeProp);
+    const { loading } = useSkeleton();
     const focusable = tabIndex != null;
 
     assert(
@@ -228,7 +227,9 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     const borderRadius = avatarSizeToBorderRadius[size];
 
     let a11yProps;
-    if (clickable) {
+    if (loading) {
+      a11yProps = { 'aria-hidden': true };
+    } else if (clickable) {
       a11yProps = {
         component: 'button',
         type: 'button',
@@ -246,7 +247,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     let content;
     let colour = null;
     if (loading) {
-      content = <Skeleton type="rectangle" height="full" />;
+      content = <Box width="full" height="full" background="shimmer" />;
     } else if (imageUrl && imageError) {
       content = (
         <AvatarTextContent size={size}>

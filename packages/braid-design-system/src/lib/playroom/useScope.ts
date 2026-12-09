@@ -10,10 +10,18 @@ import {
   darkMode,
 } from '../css/atoms/sprinkles.css';
 
+type PlayroomData = {
+  heading?: string;
+  description?: string;
+  title?: string;
+  items?: string[];
+};
+
 type PlayroomScope = {
   vars: typeof vars;
   atoms: typeof atoms;
   breakpoints: typeof breakpoints;
+  data: PlayroomData;
   showToast: ReturnType<typeof useToast>;
   responsiveValue: <Value>(value: RequiredResponsiveObject<Value>) => Value;
   colorModeValue: (value: Record<'lightMode' | 'darkMode', any>) => any;
@@ -92,6 +100,7 @@ export default function useScope(): PlayroomScope {
     vars,
     atoms,
     breakpoints,
+    data: {},
     showToast,
     responsiveValue: playroomResponsiveValue,
     colorModeValue: playroomColorModeValue,

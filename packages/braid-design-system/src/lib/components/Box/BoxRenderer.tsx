@@ -12,7 +12,7 @@ export interface BoxRendererProps extends BoxBaseProps {
   component?: Atoms['reset'];
   // TODO: COLORMODE RELEASE
   // Remove overrides
-  background?: SimpleBackground | 'customDark' | 'customLight';
+  background?: SimpleBackground | 'customDark' | 'customLight' | 'shimmer';
   boxShadow?: BoxShadow;
   children: (className: string) => ReactElement | null;
 }
