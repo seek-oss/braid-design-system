@@ -42,7 +42,7 @@ export const StandardTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Select"
-        toggled={false}
+        pressed={false}
       >
         Tag
       </Tag>
@@ -50,7 +50,7 @@ export const StandardTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Deselect"
-        toggled={true}
+        pressed={true}
       >
         Tag
       </Tag>
@@ -76,7 +76,7 @@ export const SmallTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Select"
-        toggled={false}
+        pressed={false}
       >
         Tag
       </Tag>
@@ -85,7 +85,7 @@ export const SmallTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Deselect"
-        toggled={true}
+        pressed={true}
       >
         Tag
       </Tag>
@@ -97,27 +97,27 @@ export const ToggleableTag: Story = {
   render: () => (
     <Stack space="small">
       <Inline space="small">
-        <Tag onToggle={handler} toggleLabel="Select" toggled={false}>
-          Untoggled
+        <Tag onToggle={handler} toggleLabel="Select" pressed={false}>
+          Unpressed
         </Tag>
-        <Tag onToggle={handler} toggleLabel="Deselect" toggled={true}>
-          Toggled
+        <Tag onToggle={handler} toggleLabel="Deselect" pressed={true}>
+          Pressed
         </Tag>
         <Tag
           icon={<IconTag />}
           onToggle={handler}
           toggleLabel="Select"
-          toggled={false}
+          pressed={false}
         >
-          Untoggled
+          Unpressed
         </Tag>
         <Tag
           icon={<IconTag />}
           onToggle={handler}
           toggleLabel="Deselect"
-          toggled={true}
+          pressed={true}
         >
-          Toggled
+          Pressed
         </Tag>
       </Inline>
       <Inline space="xsmall">
@@ -125,35 +125,35 @@ export const ToggleableTag: Story = {
           size="small"
           onToggle={handler}
           toggleLabel="Select"
-          toggled={false}
+          pressed={false}
         >
-          Untoggled
+          Unpressed
         </Tag>
         <Tag
           size="small"
           onToggle={handler}
           toggleLabel="Deselect"
-          toggled={true}
+          pressed={true}
         >
-          Toggled
+          Pressed
         </Tag>
         <Tag
           size="small"
           icon={<IconTag />}
           onToggle={handler}
           toggleLabel="Select"
-          toggled={false}
+          pressed={false}
         >
-          Untoggled
+          Unpressed
         </Tag>
         <Tag
           size="small"
           icon={<IconTag />}
           onToggle={handler}
           toggleLabel="Deselect"
-          toggled={true}
+          pressed={true}
         >
-          Toggled
+          Pressed
         </Tag>
       </Inline>
     </Stack>
@@ -195,7 +195,7 @@ export const TruncatedTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Toggle tag"
-        toggled={false}
+        pressed={false}
       >
         The quick brown fox jumps over the lazy dog. The quick brown fox jumps
         over the lazy dog. The quick brown fox jumps over the lazy dog. The
@@ -207,7 +207,7 @@ export const TruncatedTag: Story = {
         icon={<IconTag />}
         onToggle={handler}
         toggleLabel="Toggle tag"
-        toggled={true}
+        pressed={true}
       >
         The quick brown fox jumps over the lazy dog. The quick brown fox jumps
         over the lazy dog. The quick brown fox jumps over the lazy dog. The
@@ -239,7 +239,7 @@ export const VirtualTouchTarget: Story = {
           size="small"
           onToggle={handler}
           toggleLabel="Select"
-          toggled={false}
+          pressed={false}
         >
           Tag
         </Tag>
@@ -247,7 +247,7 @@ export const VirtualTouchTarget: Story = {
           size="small"
           onToggle={handler}
           toggleLabel="Deselect"
-          toggled={true}
+          pressed={true}
         >
           Tag
         </Tag>
@@ -265,10 +265,10 @@ export const VirtualTouchTarget: Story = {
         <Tag onAdd={handler} addLabel="Add">
           Tag
         </Tag>
-        <Tag onToggle={handler} toggleLabel="Select" toggled={false}>
+        <Tag onToggle={handler} toggleLabel="Select" pressed={false}>
           Tag
         </Tag>
-        <Tag onToggle={handler} toggleLabel="Deselect" toggled={true}>
+        <Tag onToggle={handler} toggleLabel="Deselect" pressed={true}>
           Tag
         </Tag>
       </Inline>
@@ -293,7 +293,7 @@ export const Layout: Story = {
             icon={<IconTag />}
             onToggle={handler}
             toggleLabel="Deselect"
-            toggled={true}
+            pressed={true}
           >
             Tag
           </Tag>
@@ -316,7 +316,7 @@ export const Layout: Story = {
             icon={<IconTag />}
             onToggle={handler}
             toggleLabel="Deselect"
-            toggled={true}
+            pressed={true}
           >
             Cillum sint sint cupidatat sint et proident nostrud quis. Voluptate
             cupidatat deserunt tempor consectetur enim qui occaecat enim

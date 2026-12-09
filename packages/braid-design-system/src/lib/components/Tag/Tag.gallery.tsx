@@ -36,11 +36,11 @@ export const galleryItems: GalleryComponent = {
       Example: () =>
         source(
           <Inline space="small" alignY="center">
-            <Tag toggleLabel="Select" onToggle={() => {}} toggled={false}>
-              Untoggled
+            <Tag toggleLabel="Select" onToggle={() => {}} pressed={false}>
+              Unpressed
             </Tag>
-            <Tag toggleLabel="Deselect" onToggle={() => {}} toggled={true}>
-              Toggled
+            <Tag toggleLabel="Deselect" onToggle={() => {}} pressed={true}>
+              Pressed
             </Tag>
           </Inline>,
         ),

@@ -8640,10 +8640,10 @@ exports[`Tag 1`] = `
     onAdd?: MouseEventHandler<HTMLButtonElement>
     onClear?: MouseEventHandler<HTMLButtonElement>
     onToggle?: MouseEventHandler<HTMLButtonElement>
+    pressed?: boolean
     size?: 
         | "small"
         | "standard"
-    toggled?: boolean
     toggleLabel?: string
 },
 }

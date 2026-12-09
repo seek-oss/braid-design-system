@@ -4,9 +4,8 @@ import type { FC, ReactElement } from 'react';
 
 import type { Space } from '../../css/atoms/atoms';
 import type { UseIconProps } from '../../hooks/useIcon';
-import { useColorContrast } from '../Box/BackgroundContext';
 import { Box } from '../Box/Box';
-import { ButtonOverlays } from '../Button/Button';
+import { ButtonOverlays, useButtonStyles } from '../Button/Button';
 import type { ButtonIconProps } from '../ButtonIcon/ButtonIcon';
 import { type TextProps, Text } from '../Text/Text';
 import { TooltipRenderer } from '../TooltipRenderer/TooltipRenderer';
@@ -14,9 +13,6 @@ import { IconAdd, IconClear } from '../icons';
 import buildDataAttributes, {
   type DataAttributeMap,
 } from '../private/buildDataAttributes';
-
-import * as buttonStyles from '../Button/Button.css';
-import { virtualTouchable } from '../private/touchable/virtualTouchable.css';
 
 export const tagSizes = ['small', 'standard'] as const;
 
@@ -35,7 +31,7 @@ interface AddableTag extends CommonProps {
   clearLabel?: never;
   onToggle?: never;
   toggleLabel?: never;
-  toggled?: never;
+  pressed?: never;
 }
 interface ClearableTag extends CommonProps {
   onClear: ButtonIconProps['onClick'];
@@ -44,12 +40,12 @@ interface ClearableTag extends CommonProps {
   addLabel?: never;
   onToggle?: never;
   toggleLabel?: never;
-  toggled?: never;
+  pressed?: never;
 }
 interface ToggleableTag extends CommonProps {
   onToggle: ButtonIconProps['onClick'];
   toggleLabel: string;
-  toggled: boolean;
+  pressed: boolean;
   onAdd?: never;
   addLabel?: never;
   onClear?: never;
@@ -62,7 +58,7 @@ interface BaseTag extends CommonProps {
   addLabel?: never;
   onToggle?: never;
   toggleLabel?: never;
-  toggled?: never;
+  pressed?: never;
 }
 
 export type TagProps = ClearableTag | AddableTag | ToggleableTag | BaseTag;
@@ -101,13 +97,6 @@ export const Tag: FC<TagProps> = ({
     "Icons cannot set the 'size' or 'tone' prop when passed to a Tag component",
   );
 
-  const colorContrast = useColorContrast();
-  // Matches the background of a solid, tone-less Button
-  const solidBackground = colorContrast({
-    light: 'neutral',
-    dark: 'neutralSoft',
-  });
-
   const clearable = 'onClear' in restProps && restProps.onClear;
   const addable = 'onAdd' in restProps && restProps.onAdd;
   const toggleable = 'onToggle' in restProps && restProps.onToggle;
@@ -129,15 +118,23 @@ export const Tag: FC<TagProps> = ({
       solid: false,
     };
   } else if (toggleable) {
-    const toggled = restProps.toggled === true;
+    const pressed = restProps.pressed;
 
     action = {
       label: restProps.toggleLabel,
       onClick: restProps.onToggle,
-      solid: toggled,
-      pressed: toggled,
+      solid: pressed,
+      pressed,
     };
   }
+
+  const variant = action?.solid ? 'solid' : 'transparent';
+  const { root, content } = useButtonStyles({
+    variant,
+    tone: 'neutral',
+    size,
+    radius: 'full',
+  });
 
   if (!action) {
     return (
@@ -169,37 +166,20 @@ export const Tag: FC<TagProps> = ({
           tabIndex={tabIndex}
           type="button"
           id={id}
-          display="flex"
-          borderRadius="full"
-          cursor="pointer"
           maxWidth="content"
           aria-label={action.label}
           aria-pressed={action.pressed}
           onClick={action.onClick}
-          className={[
-            buttonStyles.root,
-            size === 'small' ? virtualTouchable : undefined,
-          ]}
+          {...root}
           {...buildDataAttributes({ data, validateRestProps: restProps })}
         >
           <Box
-            component="span"
-            display="flex"
-            alignItems="center"
+            {...content}
             gap="xxsmall"
-            position="relative"
-            width="full"
-            background={action.solid ? solidBackground : undefined}
             paddingY="xxsmall"
             paddingX={paddingXForSize[size]}
-            borderRadius="full"
-            className={[buttonStyles.focusRing, buttonStyles.activeAnimation]}
           >
-            <ButtonOverlays
-              variant={action.solid ? 'solid' : 'transparent'}
-              tone="neutral"
-              radius="full"
-            />
+            <ButtonOverlays variant={variant} tone="neutral" radius="full" />
             {!action.solid && (
               <Box
                 component="span"

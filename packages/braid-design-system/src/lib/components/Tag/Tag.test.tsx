@@ -20,10 +20,10 @@ describe('Tag', () => {
           <Tag onClear={() => {}} clearLabel="Clear Tag" icon={<IconTag />}>
             Tag
           </Tag>
-          <Tag onToggle={() => {}} toggleLabel="Select Tag" toggled={false}>
+          <Tag onToggle={() => {}} toggleLabel="Select Tag" pressed={false}>
             Tag
           </Tag>
-          <Tag onToggle={() => {}} toggleLabel="Deselect Tag" toggled={true}>
+          <Tag onToggle={() => {}} toggleLabel="Deselect Tag" pressed={true}>
             Tag
           </Tag>
         </BraidTestProvider>,
@@ -87,7 +87,7 @@ describe('Tag', () => {
 
     const { getByRole, rerender } = render(
       <BraidTestProvider>
-        <Tag onToggle={onToggle} toggleLabel="Select Remote" toggled={false}>
+        <Tag onToggle={onToggle} toggleLabel="Select Remote" pressed={false}>
           Remote
         </Tag>
       </BraidTestProvider>,
@@ -102,14 +102,14 @@ describe('Tag', () => {
 
     rerender(
       <BraidTestProvider>
-        <Tag onToggle={onToggle} toggleLabel="Deselect Remote" toggled={true}>
+        <Tag onToggle={onToggle} toggleLabel="Deselect Remote" pressed={true}>
           Remote
         </Tag>
       </BraidTestProvider>,
     );
 
-    const toggledButton = getByRole('button', { name: 'Deselect Remote' });
-    expect(toggledButton).toHaveAttribute('aria-pressed', 'true');
+    const pressedButton = getByRole('button', { name: 'Deselect Remote' });
+    expect(pressedButton).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('should render a leading icon when provided', () => {
@@ -126,7 +126,7 @@ describe('Tag', () => {
     const { getByTitle, queryByTitle } = render(
       <BraidTestProvider>
         <Tag>Static Tag</Tag>
-        <Tag onToggle={() => {}} toggleLabel="Toggle Tag" toggled={false}>
+        <Tag onToggle={() => {}} toggleLabel="Toggle Tag" pressed={false}>
           Interactive Tag
         </Tag>
       </BraidTestProvider>,

@@ -54,7 +54,7 @@ const docs: ComponentDocs = {
         <TextLink href="/components/TooltipRenderer">TooltipRenderer</TextLink>.
       </Text>
       <Text>
-        For toggleable tags, the <Strong>toggled</Strong> prop is communicated
+        For toggleable tags, the <Strong>pressed</Strong> prop is communicated
         to assistive technologies via <Strong>aria-pressed</Strong>.
       </Text>
     </>
@@ -146,7 +146,7 @@ const docs: ComponentDocs = {
 
           <Text>
             Providing an <Strong>onToggle</Strong> handler,{' '}
-            <Strong>toggleLabel</Strong>, and <Strong>toggled</Strong> boolean
+            <Strong>toggleLabel</Strong>, and <Strong>pressed</Strong> boolean
             turns the tag into a toggle button that switches between an outlined
             and solid filled appearance.
           </Text>
@@ -163,7 +163,7 @@ const docs: ComponentDocs = {
         const { code, value } = source(
           <>
             {setDefaultState('selected', ['One', 'Two', 'Three'])}
-            {setDefaultState('toggled', ['One', 'Three'])}
+            {setDefaultState('pressed', ['One', 'Three'])}
 
             <Stack space="large">
               <Stack space="small">
@@ -215,24 +215,24 @@ const docs: ComponentDocs = {
                 </Text>
                 <Inline space="small" alignY="center">
                   {['One', 'Two', 'Three', 'Four', 'Five'].map((tag) => {
-                    const isToggled = getState('toggled').includes(tag);
+                    const isPressed = getState('pressed').includes(tag);
 
                     return (
                       <Tag
                         key={tag}
-                        toggled={isToggled}
+                        pressed={isPressed}
                         onToggle={() =>
                           setState(
-                            'toggled',
-                            isToggled
-                              ? getState('toggled').filter(
+                            'pressed',
+                            isPressed
+                              ? getState('pressed').filter(
                                   (item: string) => item !== tag,
                                 )
-                              : [...getState('toggled'), tag],
+                              : [...getState('pressed'), tag],
                           )
                         }
                         toggleLabel={`${
-                          isToggled ? 'Deselect' : 'Select'
+                          isPressed ? 'Deselect' : 'Select'
                         } "${tag}"`}
                       >
                         {tag}
@@ -287,16 +287,16 @@ const docs: ComponentDocs = {
                   'Remote',
                   'Hybrid',
                 ].map((filter) => {
-                  const isToggled = getState('activeFilters').includes(filter);
+                  const isPressed = getState('activeFilters').includes(filter);
 
                   return (
                     <Tag
                       key={filter}
-                      toggled={isToggled}
+                      pressed={isPressed}
                       onToggle={() =>
                         setState(
                           'activeFilters',
-                          isToggled
+                          isPressed
                             ? getState('activeFilters').filter(
                                 (active: string) => active !== filter,
                               )
@@ -304,7 +304,7 @@ const docs: ComponentDocs = {
                         )
                       }
                       toggleLabel={`${
-                        isToggled ? 'Remove' : 'Apply'
+                        isPressed ? 'Remove' : 'Apply'
                       } "${filter}" filter`}
                     >
                       {filter}

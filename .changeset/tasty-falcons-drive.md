@@ -7,16 +7,19 @@ updated:
   - Tag
 ---
 
-**Tag:** Add toggle interaction state to Tag
+**Tag:** Add toggle interaction state
+
+Adds `onToggle`, `toggleLabel`, and `pressed` props to support toggling a tag between an outlined and solid filled appearance.
 
 **EXAMPLE USAGE:**
+
 ```jsx
 <Tag
-  toggled={toggled}
+  pressed={pressed}
   onToggle={() => {
     ...
   }}
-  toggleLabel={toggled ? 'Deselect Tag' : 'Select Tag'}
+  toggleLabel={pressed ? 'Deselect Tag' : 'Select Tag'}
 >
   Tag
 </Tag>
