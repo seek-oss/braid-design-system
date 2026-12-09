@@ -17,7 +17,6 @@ import {
   Checkbox,
   Column,
   Columns,
-  ContentBlock,
   Disclosure,
   Divider,
   Dropdown,
@@ -30,7 +29,6 @@ import {
   MenuRenderer,
   MonthPicker,
   Notice,
-  PageBlock,
   Pagination,
   PasswordField,
   RadioGroup,
@@ -38,15 +36,12 @@ import {
   Rating,
   Skeleton,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableHeader,
   TableHeaderCell,
   TableRow,
-  Tabs,
-  TabsProvider,
   Tag,
   Text,
   TextDropdown,
@@ -58,7 +53,7 @@ import {
   Toggle,
   TooltipRenderer,
 } from '../';
-import { IconBookmark, IconHelp } from '../icons';
+import { IconBookmark, IconChevron, IconHelp } from '../icons';
 
 import * as typographyStyles from '../../css/typography.css';
 
@@ -91,30 +86,71 @@ const Reserve = ({
       position="absolute"
       inset={0}
       borderRadius={borderRadius}
-      overflow="hidden"
-    >
-      <Skeleton type="rectangle" height="full" />
-    </Box>
+      background="shimmer"
+    />
   </Box>
+);
+
+const touchableBone = (
+  <Box height="touchable" borderRadius="standard" background="shimmer" />
 );
 
 const fieldBone = (
   <Stack space="small">
-    <Skeleton type="text" width="xsmall" />
-    <Skeleton type="button" />
+    <Skeleton loading>
+      <Text size="small">Label</Text>
+    </Skeleton>
+    {touchableBone}
   </Stack>
 );
 
-const PaginationPageBone = () => (
-  <Box
-    width="touchable"
-    height="touchable"
-    overflow="hidden"
-    borderRadius="standard"
-  >
-    <Skeleton type="rectangle" height="full" />
-  </Box>
-);
+const PaginationPageBone = ({ current = false }: { current?: boolean }) =>
+  current ? (
+    <Reserve>
+      <Box width="touchable" height="touchable" />
+    </Reserve>
+  ) : (
+    <Box
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      width="touchable"
+      height="touchable"
+    >
+      <Reserve>
+        <Text baseline={false}>8</Text>
+      </Reserve>
+    </Box>
+  );
+
+const PaginationNavBone = ({ direction }: { direction: 'next' | 'prev' }) => {
+  const isNext = direction === 'next';
+
+  return (
+    <Reserve>
+      <Box
+        display="flex"
+        alignItems="center"
+        height="touchable"
+        paddingLeft={isNext ? 'small' : 'xsmall'}
+        paddingRight={isNext ? 'xsmall' : 'small'}
+      >
+        <Text>
+          {isNext ? null : <IconChevron direction="left" />}
+          <Box
+            component="span"
+            display={isNext ? undefined : ['none', 'inline']}
+            marginLeft={isNext ? undefined : 'xsmall'}
+            marginRight={isNext ? 'xsmall' : undefined}
+          >
+            {isNext ? 'Next' : 'Previous'}
+          </Box>
+          {isNext ? <IconChevron direction="right" /> : null}
+        </Text>
+      </Box>
+    </Reserve>
+  );
+};
 
 const coverageRows: CoverageRow[] = [
   {
@@ -122,11 +158,17 @@ const coverageRows: CoverageRow[] = [
     loading: (
       <Stack space="medium">
         <Divider />
-        <Skeleton type="text" size="large" />
+        <Skeleton loading>
+          <Text size="large">First item</Text>
+        </Skeleton>
         <Divider />
-        <Skeleton type="text" size="large" />
+        <Skeleton loading>
+          <Text size="large">Second item</Text>
+        </Skeleton>
         <Divider />
-        <Skeleton type="text" size="large" />
+        <Skeleton loading>
+          <Text size="large">Third item</Text>
+        </Skeleton>
         <Divider />
       </Stack>
     ),
@@ -141,12 +183,14 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'Actions',
     loading: (
-      <Reserve block>
-        <Actions>
+      <Actions>
+        <Reserve>
           <Button>Save</Button>
+        </Reserve>
+        <Reserve>
           <Button variant="transparent">Cancel</Button>
-        </Actions>
-      </Reserve>
+        </Reserve>
+      </Actions>
     ),
     loaded: (
       <Actions>
@@ -185,17 +229,29 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'Avatar',
-    loading: <Avatar loading aria-label="Loading avatar" />,
+    loading: (
+      <Skeleton loading>
+        <Avatar name="Jane Example" />
+      </Skeleton>
+    ),
     loaded: <Avatar name="Jane Example" />,
   },
   {
     name: 'Badge',
-    loading: <Skeleton type="badge" />,
+    loading: (
+      <Skeleton loading>
+        <Badge tone="positive">New</Badge>
+      </Skeleton>
+    ),
     loaded: <Badge tone="positive">New</Badge>,
   },
   {
     name: 'Button',
-    loading: <Skeleton type="button" width="small" />,
+    loading: (
+      <Skeleton loading>
+        <Button>Action</Button>
+      </Skeleton>
+    ),
     loaded: <Button>Action</Button>,
   },
   {
@@ -209,14 +265,16 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'ButtonLink',
-    loading: <Skeleton type="button" width="small" />,
+    loading: touchableBone,
     loaded: <ButtonLink href="#">Action</ButtonLink>,
   },
   {
     name: 'Card',
     loading: (
       <Card>
-        <Skeleton type="text" />
+        <Skeleton loading>
+          <Text>Card body</Text>
+        </Skeleton>
       </Card>
     ),
     loaded: (
@@ -228,9 +286,16 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'Checkbox',
     loading: (
-      <Reserve>
-        <Checkbox checked={false} onChange={noop} label="Label" />
-      </Reserve>
+      <Box position="relative">
+        <Box aria-hidden opacity={0} pointerEvents="none">
+          <Checkbox checked={false} onChange={noop} label="Label" />
+        </Box>
+        <Box position="absolute" inset={0} display="flex" alignItems="center">
+          <Skeleton loading>
+            <Text icon={<IconBookmark />}>Label</Text>
+          </Skeleton>
+        </Box>
+      </Box>
     ),
     loaded: <Checkbox checked={false} onChange={noop} label="Label" />,
   },
@@ -239,10 +304,14 @@ const coverageRows: CoverageRow[] = [
     loading: (
       <Columns space="small">
         <Column>
-          <Skeleton type="text" />
+          <Skeleton loading>
+            <Text>One</Text>
+          </Skeleton>
         </Column>
         <Column>
-          <Skeleton type="text" />
+          <Skeleton loading>
+            <Text>Two</Text>
+          </Skeleton>
         </Column>
       </Columns>
     ),
@@ -258,26 +327,12 @@ const coverageRows: CoverageRow[] = [
     ),
   },
   {
-    name: 'ContentBlock',
-    loading: (
-      <ContentBlock width="small">
-        <Skeleton type="text" />
-      </ContentBlock>
-    ),
-    loaded: (
-      <ContentBlock width="small">
-        <Text>Constrained</Text>
-      </ContentBlock>
-    ),
-  },
-  {
-    name: 'Dialog',
-    loading: <Skeleton type="button" width="small" />,
-    loaded: <Button>Open dialog</Button>,
-  },
-  {
     name: 'Disclosure',
-    loading: <Skeleton type="text" width="small" />,
+    loading: (
+      <Skeleton loading>
+        <Text>Show more</Text>
+      </Skeleton>
+    ),
     loaded: (
       <Disclosure
         expandLabel="Show more"
@@ -287,11 +342,6 @@ const coverageRows: CoverageRow[] = [
         Hidden
       </Disclosure>
     ),
-  },
-  {
-    name: 'Drawer',
-    loading: <Skeleton type="button" width="small" />,
-    loaded: <Button>Open drawer</Button>,
   },
   {
     name: 'Dropdown',
@@ -305,25 +355,41 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'FieldLabel',
-    loading: <Skeleton type="text" width="xsmall" />,
+    loading: (
+      <Skeleton loading>
+        <Text size="small">Label</Text>
+      </Skeleton>
+    ),
     loaded: <FieldLabel htmlFor={false} label="Label" />,
   },
   {
     name: 'FieldMessage',
-    loading: <Skeleton type="text" size="small" />,
+    loading: (
+      <Skeleton loading>
+        <Text size="small">Hint</Text>
+      </Skeleton>
+    ),
     loaded: <FieldMessage id="coverage-field-message" message="Hint" />,
   },
   {
     name: 'Heading',
-    loading: <Skeleton type="heading" level="4" width="small" />,
+    loading: (
+      <Skeleton loading>
+        <Heading level="4">Heading</Heading>
+      </Skeleton>
+    ),
     loaded: <Heading level="4">Heading</Heading>,
   },
   {
     name: 'Inline',
     loading: (
       <Inline space="small">
-        <Skeleton type="text" width="xsmall" />
-        <Skeleton type="text" width="xsmall" />
+        <Skeleton loading>
+          <Text>One</Text>
+        </Skeleton>
+        <Skeleton loading>
+          <Text>Two</Text>
+        </Skeleton>
       </Inline>
     ),
     loaded: (
@@ -336,10 +402,13 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'List',
     loading: (
-      <Stack space="small">
-        <Skeleton type="text" icon="circle" width="xxsmall" />
-        <Skeleton type="text" icon="circle" width="xxsmall" />
-      </Stack>
+      <Skeleton loading>
+        <List>
+          {[].map((item) => (
+            <Text key={item}>{item}</Text>
+          ))}
+        </List>
+      </Skeleton>
     ),
     loaded: (
       <List>
@@ -350,7 +419,11 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'MenuRenderer',
-    loading: <Skeleton type="text" width="xxsmall" />,
+    loading: (
+      <Skeleton loading>
+        <Text>Menu</Text>
+      </Skeleton>
+    ),
     loaded: (
       <MenuRenderer
         trigger={(triggerProps) => (
@@ -367,14 +440,12 @@ const coverageRows: CoverageRow[] = [
     name: 'MonthPicker',
     loading: (
       <Stack space="small">
-        <Skeleton type="text" width="xsmall" />
+        <Skeleton loading>
+          <Text size="small">Label</Text>
+        </Skeleton>
         <Columns space="small">
-          <Column>
-            <Skeleton type="button" />
-          </Column>
-          <Column>
-            <Skeleton type="button" />
-          </Column>
+          <Column>{touchableBone}</Column>
+          <Column>{touchableBone}</Column>
         </Columns>
       </Stack>
     ),
@@ -389,11 +460,9 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'Notice',
     loading: (
-      <Reserve block>
-        <Notice>
-          <Text>Short message</Text>
-        </Notice>
-      </Reserve>
+      <Skeleton loading>
+        <Text>Short message</Text>
+      </Skeleton>
     ),
     loaded: (
       <Notice>
@@ -402,30 +471,45 @@ const coverageRows: CoverageRow[] = [
     ),
   },
   {
-    name: 'PageBlock',
-    loading: (
-      <PageBlock width="small">
-        <Skeleton type="text" />
-      </PageBlock>
-    ),
-    loaded: (
-      <PageBlock width="small">
-        <Text>Page width</Text>
-      </PageBlock>
-    ),
-  },
-  {
     name: 'Pagination',
     loading: (
-      <Inline space="xxsmall" align="center" alignY="center">
-        <Skeleton type="button" width="xsmall" />
-        <PaginationPageBone />
-        <PaginationPageBone />
-        <PaginationPageBone />
-        <PaginationPageBone />
-        <PaginationPageBone />
-        <Skeleton type="button" width="xsmall" />
-      </Inline>
+      <Box display="flex" justifyContent="center" alignItems="center">
+        <Box
+          paddingRight={{ mobile: 'medium', tablet: 'xxsmall' }}
+          opacity={0}
+          pointerEvents="none"
+          aria-hidden
+        >
+          <PaginationNavBone direction="prev" />
+        </Box>
+        <Box paddingRight={{ tablet: 'xxsmall' }}>
+          <PaginationPageBone current />
+        </Box>
+        <Box
+          display={{ mobile: 'none', tablet: 'block' }}
+          paddingRight={{ tablet: 'xxsmall' }}
+        >
+          <PaginationPageBone />
+        </Box>
+        <Box
+          display={{ mobile: 'none', tablet: 'block' }}
+          paddingRight={{ tablet: 'xxsmall' }}
+        >
+          <PaginationPageBone />
+        </Box>
+        <Box
+          display={{ mobile: 'none', tablet: 'block' }}
+          paddingRight={{ tablet: 'xxsmall' }}
+        >
+          <PaginationPageBone />
+        </Box>
+        <Box display={{ mobile: 'none', tablet: 'block' }}>
+          <PaginationPageBone />
+        </Box>
+        <Box paddingLeft={{ mobile: 'medium', tablet: 'xxsmall' }}>
+          <PaginationNavBone direction="next" />
+        </Box>
+      </Box>
     ),
     loaded: (
       <Pagination
@@ -447,12 +531,27 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'RadioGroup',
     loading: (
-      <Reserve block>
-        <RadioGroup value="1" onChange={noop} label="Label">
-          <RadioItem label="One" value="1" />
-          <RadioItem label="Two" value="2" />
-        </RadioGroup>
-      </Reserve>
+      <Box position="relative">
+        <Box aria-hidden opacity={0} pointerEvents="none">
+          <RadioGroup value="1" onChange={noop} label="Label">
+            <RadioItem label="One" value="1" />
+            <RadioItem label="Two" value="2" />
+          </RadioGroup>
+        </Box>
+        <Box position="absolute" inset={0}>
+          <Stack space="small">
+            <Skeleton loading>
+              <Text size="small">Label</Text>
+            </Skeleton>
+            <Skeleton loading>
+              <Text>One</Text>
+            </Skeleton>
+            <Skeleton loading>
+              <Text>Two</Text>
+            </Skeleton>
+          </Stack>
+        </Box>
+      </Box>
     ),
     loaded: (
       <RadioGroup value="1" onChange={noop} label="Label">
@@ -464,9 +563,9 @@ const coverageRows: CoverageRow[] = [
   {
     name: 'Rating',
     loading: (
-      <Reserve>
+      <Skeleton loading>
         <Rating rating={4.5} />
-      </Reserve>
+      </Skeleton>
     ),
     loaded: <Rating rating={4.5} />,
   },
@@ -477,20 +576,28 @@ const coverageRows: CoverageRow[] = [
         <TableHeader>
           <TableRow>
             <TableHeaderCell>
-              <Skeleton type="text" width="small" />
+              <Skeleton loading>
+                <Text>Name</Text>
+              </Skeleton>
             </TableHeaderCell>
             <TableHeaderCell>
-              <Skeleton type="text" width="small" />
+              <Skeleton loading>
+                <Text>Role</Text>
+              </Skeleton>
             </TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
             <TableCell>
-              <Skeleton type="text" width="small" />
+              <Skeleton loading>
+                <Text>Alex</Text>
+              </Skeleton>
             </TableCell>
             <TableCell>
-              <Skeleton type="text" width="small" />
+              <Skeleton loading>
+                <Text>Design</Text>
+              </Skeleton>
             </TableCell>
           </TableRow>
         </TableBody>
@@ -522,27 +629,6 @@ const coverageRows: CoverageRow[] = [
     ),
   },
   {
-    name: 'Tabs',
-    loading: (
-      <Reserve block>
-        <TabsProvider>
-          <Tabs label="Coverage">
-            <Tab>One</Tab>
-            <Tab>Two</Tab>
-          </Tabs>
-        </TabsProvider>
-      </Reserve>
-    ),
-    loaded: (
-      <TabsProvider>
-        <Tabs label="Coverage">
-          <Tab>One</Tab>
-          <Tab>Two</Tab>
-        </Tabs>
-      </TabsProvider>
-    ),
-  },
-  {
     name: 'Tag',
     loading: (
       <Reserve borderRadius="full">
@@ -553,21 +639,38 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'Text',
-    loading: <Skeleton type="text" />,
-    loaded: <Text>Text</Text>,
+    loading: (
+      <Skeleton loading>
+        <Text>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Text>
+      </Skeleton>
+    ),
+    loaded: (
+      <Text>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Text>
+    ),
   },
   {
     name: 'Textarea',
     loading: (
-      <Reserve block>
-        <Textarea label="Label" onChange={noop} value="Value" />
-      </Reserve>
+      <Stack space="small">
+        <Skeleton loading>
+          <Text size="small">Label</Text>
+        </Skeleton>
+        <Box
+          background="shimmer"
+          borderRadius="standard"
+          style={{ height: 80 }}
+        />
+      </Stack>
     ),
     loaded: <Textarea label="Label" onChange={noop} value="Value" />,
   },
   {
     name: 'TextDropdown',
-    loading: <Skeleton type="text" width="xsmall" />,
+    loading: (
+      <Skeleton loading>
+        <Text>One</Text>
+      </Skeleton>
+    ),
     loaded: (
       <Text>
         <TextDropdown
@@ -586,7 +689,11 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'TextLink',
-    loading: <Skeleton type="text" width="xsmall" />,
+    loading: (
+      <Skeleton loading>
+        <Text>Text link</Text>
+      </Skeleton>
+    ),
     loaded: (
       <Text>
         <TextLink href="#">Text link</TextLink>
@@ -595,7 +702,11 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'TextLinkButton',
-    loading: <Skeleton type="text" width="xsmall" />,
+    loading: (
+      <Skeleton loading>
+        <Text>Text button</Text>
+      </Skeleton>
+    ),
     loaded: (
       <Text>
         <TextLinkButton>Text button</TextLinkButton>
@@ -606,8 +717,12 @@ const coverageRows: CoverageRow[] = [
     name: 'Tiles',
     loading: (
       <Tiles columns={2} space="small">
-        <Skeleton type="text" />
-        <Skeleton type="text" />
+        <Skeleton loading>
+          <Text>One</Text>
+        </Skeleton>
+        <Skeleton loading>
+          <Text>Two</Text>
+        </Skeleton>
       </Tiles>
     ),
     loaded: (
@@ -651,7 +766,11 @@ const coverageRows: CoverageRow[] = [
   },
   {
     name: 'useToast',
-    loading: <Skeleton type="button" />,
+    loading: (
+      <Skeleton loading>
+        <Button>Show toast</Button>
+      </Skeleton>
+    ),
     loaded: <Button>Show toast</Button>,
   },
 ];
@@ -689,34 +808,41 @@ export const coveragePlayroom = source(
       <Text size="xsmall" tone="secondary">
         Button
       </Text>
-      <Skeleton type="button" width="small" />
+      <Skeleton loading>
+        <Button>Action</Button>
+      </Skeleton>
     </Stack>
     <Stack space="xsmall">
       <Text size="xsmall" tone="secondary">
         Heading
       </Text>
-      <Skeleton type="heading" level="4" width="small" />
+      <Skeleton loading>
+        <Heading level="4">Heading</Heading>
+      </Skeleton>
     </Stack>
     <Stack space="xsmall">
       <Text size="xsmall" tone="secondary">
         Badge
       </Text>
-      <Skeleton type="badge" />
-    </Stack>
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        TextField
-      </Text>
-      <Stack space="small">
-        <Skeleton type="text" width="xsmall" />
-        <Skeleton type="button" />
-      </Stack>
+      <Skeleton loading>
+        <Badge tone="positive">New</Badge>
+      </Skeleton>
     </Stack>
     <Stack space="xsmall">
       <Text size="xsmall" tone="secondary">
         Avatar
       </Text>
-      <Avatar loading aria-label="Loading avatar" />
+      <Skeleton loading>
+        <Avatar name="Jane Example" />
+      </Skeleton>
+    </Stack>
+    <Stack space="xsmall">
+      <Text size="xsmall" tone="secondary">
+        Rating
+      </Text>
+      <Skeleton loading>
+        <Rating rating={4.5} />
+      </Skeleton>
     </Stack>
   </Stack>,
 );

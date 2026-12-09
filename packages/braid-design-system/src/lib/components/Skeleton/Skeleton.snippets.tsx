@@ -1,119 +1,56 @@
 import source from '@braid-design-system/source.macro';
 
 import {
+  Avatar,
+  Badge,
   Box,
-  Card,
-  Column,
-  Columns,
+  Button,
+  Heading,
   Inline,
+  Rating,
   Skeleton,
   Stack,
+  Text,
 } from '../../playroom/components';
 import type { Snippets } from '../private/Snippets';
 
 export const snippets: Snippets = [
   {
-    description: 'Text',
-    code: source(<Skeleton type="text" />),
-  },
-  {
-    description: 'Text with icon',
-    code: source(<Skeleton type="text" icon width="medium" />),
-  },
-  {
-    description: 'Heading',
-    code: source(<Skeleton type="heading" level="2" width="large" />),
-  },
-  {
-    description: 'Button',
-    code: source(<Skeleton type="button" width="small" />),
-  },
-  {
-    description: 'Small button',
-    code: source(<Skeleton type="button" size="small" width="small" />),
-  },
-  {
-    description: 'Rectangle',
-    code: source(<Skeleton type="rectangle" />),
-  },
-  {
-    description: 'Badge',
-    code: source(<Skeleton type="badge" />),
-  },
-  {
-    description: 'Paragraph',
-    code: source(<Skeleton type="text" lines={3} />),
-  },
-  {
-    description: 'List row',
+    description: 'Wrapper',
     code: source(
-      <Stack space="xsmall">
-        <Skeleton type="text" size="small" width="medium" />
-        <Skeleton type="text" size="xsmall" width="small" />
-      </Stack>,
-    ),
-  },
-  {
-    description: 'Form',
-    code: source(
-      <Card>
-        <Stack space="large">
-          <Stack space="small">
-            <Skeleton type="text" size="small" width="xsmall" />
-            <Skeleton type="button" />
-          </Stack>
-          <Stack space="small">
-            <Skeleton type="text" size="small" width="small" />
-            <Skeleton type="button" />
-          </Stack>
+      <Skeleton loading aria-label="Loading">
+        <Stack space="small">
+          <Badge>New</Badge>
+          <Heading level="4">Senior Product Builder</Heading>
+          <Text>Melbourne VIC, Australia</Text>
+          <Avatar name="Alex Example" />
+          <Rating rating={4.5} />
           <Inline space="small">
-            <Skeleton type="button" width="small" />
-            <Skeleton type="button" width="small" />
+            <Button>Apply</Button>
           </Inline>
         </Stack>
-      </Card>,
+      </Skeleton>,
     ),
   },
   {
-    description: 'Job card',
+    description: 'Custom box',
     code: source(
-      <Card>
-        <Stack space="large">
-          <Columns space="small">
-            <Column>
-              <Stack space="small">
-                <Skeleton type="badge" />
-                <Skeleton type="heading" level="4" width="large" />
-                <Inline space="small" alignY="center">
-                  <Skeleton type="text" width="large" />
-                  <Skeleton type="text" width="xsmall" />
-                </Inline>
-              </Stack>
-            </Column>
-            <Column width="content">
-              <Box width="touchable" height="touchable">
-                <Skeleton type="rectangle" height="full" />
-              </Box>
-            </Column>
-          </Columns>
-          <Stack space="small">
-            <Skeleton type="text" icon width="medium" />
-            <Skeleton type="text" icon width="large" />
-            <Skeleton type="text" icon width="small" />
-          </Stack>
-          <Skeleton type="text" lines={2} />
-          <Skeleton type="text" size="xsmall" width="small" />
-        </Stack>
-      </Card>,
+      <Box
+        background="shimmer"
+        borderRadius="standard"
+        style={{ height: 80 }}
+      />,
     ),
   },
   {
     description: 'Delayed region',
     code: source(
-      <Stack space="medium">
-        <Skeleton type="heading" level="3" width="large" delayVisibility />
-        <Skeleton type="text" lines={2} delayVisibility />
-      </Stack>,
+      <Skeleton loading delayVisibility aria-label="Loading">
+        <Stack space="medium">
+          <Heading level="3">Product Builder</Heading>
+          <Text>Melbourne</Text>
+        </Stack>
+      </Skeleton>,
     ),
   },
 ];
