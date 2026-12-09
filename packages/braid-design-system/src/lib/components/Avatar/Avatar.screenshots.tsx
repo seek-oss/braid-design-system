@@ -19,6 +19,10 @@ const meta = {
       control: 'radio',
       options: avatarSizes,
     },
+    shape: {
+      control: 'radio',
+      options: ['square', 'circle'],
+    },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -48,6 +52,27 @@ export const InitialsSizes: Story = {
         </Stack>
       ))}
     </Inline>
+  ),
+};
+
+export const CircleSizes: Story = {
+  name: 'Circle sizes',
+  render: () => (
+    <Inline space="medium" alignY="center">
+      {avatarSizes.map((size) => (
+        <Stack key={size} space="xsmall" align="center">
+          <Avatar name="Leia Organa" size={size} shape="circle" />
+          <Text size="small">{size}</Text>
+        </Stack>
+      ))}
+    </Inline>
+  ),
+};
+
+export const CircleImage: Story = {
+  name: 'Circle image',
+  render: () => (
+    <Avatar name="Leia Organa" shape="circle" imageUrl={photoPlaceholderUrl} />
   ),
 };
 
@@ -146,6 +171,7 @@ export const Contrast: Story = {
   render: () => (
     <Inline space="small" alignY="center">
       <Avatar name="Leia Organa" />
+      <Avatar name="Leia Organa" shape="circle" />
       <Avatar />
       <Avatar name="Leia Organa" loading />
     </Inline>

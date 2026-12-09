@@ -27,8 +27,12 @@ import * as styles from './Avatar.css';
 
 type AvatarSize = keyof typeof styles.size;
 
+export const avatarShapes = ['square', 'circle'] as const;
+export type AvatarShape = (typeof avatarShapes)[number];
+
 export interface AvatarProps {
   size?: AvatarSize;
+  shape?: AvatarShape;
   'aria-label'?: string;
   'aria-describedby'?: string;
   name?: string;
@@ -131,6 +135,12 @@ const isAvatarSize = (value: string): value is AvatarSize =>
 const resolveAvatarSize = (size: string): AvatarSize =>
   isAvatarSize(size) ? size : 'standard';
 
+const isAvatarShape = (value: string): value is AvatarShape =>
+  (avatarShapes as readonly string[]).includes(value);
+
+const resolveAvatarShape = (shape: string): AvatarShape =>
+  isAvatarShape(shape) ? shape : 'square';
+
 export const Avatar = forwardRef<HTMLElement, AvatarProps>(
   (
     {
@@ -138,6 +148,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
       'aria-label': ariaLabel,
       'aria-describedby': ariaDescribedBy,
       size: sizeProp = 'standard',
+      shape: shapeProp = 'square',
       loading = false,
       imageUrl,
       icon,
@@ -149,6 +160,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     ref,
   ) => {
     const size = resolveAvatarSize(sizeProp);
+    const shape = resolveAvatarShape(shapeProp);
     const focusable = tabIndex != null;
 
     assert(
@@ -225,7 +237,8 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
 
     const labelled = Boolean(ariaLabel);
     const clickable = Boolean(onClick);
-    const borderRadius = avatarSizeToBorderRadius[size];
+    const borderRadius =
+      shape === 'circle' ? 'full' : avatarSizeToBorderRadius[size];
 
     let a11yProps;
     if (clickable) {
