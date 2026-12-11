@@ -57,6 +57,22 @@ export const snippets: Snippets = [
     ),
   },
   {
+    description: 'Toggleable',
+    code: source(
+      <Inline space="small">
+        <Tag onToggle={() => {}} toggleLabel="Select" pressed={false}>
+          Tag
+        </Tag>
+        <Tag onToggle={() => {}} toggleLabel="Deselect" pressed={true}>
+          Tag
+        </Tag>
+        <Tag onToggle={() => {}} toggleLabel="Select" pressed={false}>
+          Tag
+        </Tag>
+      </Inline>,
+    ),
+  },
+  {
     description: 'With icon',
     code: source(
       <Inline space="small">
