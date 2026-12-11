@@ -7,9 +7,12 @@ import type { ComponentDocs } from 'site/types';
 import {
   Avatar,
   Box,
+  Button,
   ChatMessage,
   ChatMessageList,
   IconLanguage,
+  IconRefresh,
+  Inline,
   List,
   Notice,
   Stack,
@@ -114,6 +117,145 @@ const IncomingConversation = () => {
         ))}
       </ChatMessageList>
     </Box>
+  );
+};
+
+const streamingTurns: Array<{
+  prompt: string;
+  replyChunks: string[];
+}> = [
+  {
+    prompt: 'Can you summarise this role?',
+    replyChunks: [
+      'This is a senior product designer role ',
+      'working with the hiring team on candidate experience. ',
+      'You will partner closely with engineers, researchers, and product managers ',
+      'to simplify how candidates discover, evaluate, and apply for jobs.',
+    ],
+  },
+  {
+    prompt: 'What should I highlight in the job ad?',
+    replyChunks: [
+      'Lead with the impact on millions of job seekers, ',
+      'mention the close collaboration across product and engineering, ',
+      'and call out flexible working arrangements. ',
+      'Keep the requirements focused on core design craft, ',
+      'systems thinking, and experience shipping end-to-end flows ',
+      'rather than a long checklist of tools. ',
+      'You can also include a short note on the team culture ',
+      'and how the interview process works so candidates know what to expect ',
+      'before they apply.',
+    ],
+  },
+  {
+    prompt: 'Can you draft a short opening paragraph?',
+    replyChunks: [
+      'Join our candidate experience team to help millions of people ',
+      'find their next role with confidence. ',
+      'You will own end-to-end design across search and applications, ',
+      'working alongside researchers and engineers to turn complex workflows ',
+      'into clear, accessible experiences. ',
+      'We value thoughtful craft, curiosity, and collaborative problem solving ',
+      'over rigid processes, and offer flexible hybrid working ',
+      'so you can do your best work.',
+    ],
+  },
+];
+
+const StreamingConversation = () => {
+  const [runKey, setRunKey] = useState(0);
+  const [step, setStep] = useState(0);
+
+  // Build a flat timeline of states: for each turn, show the prompt, then
+  // stream the reply chunk by chunk, with a brief pause before the next turn.
+  const totalSteps = streamingTurns.reduce(
+    (sum, turn) => sum + 1 + turn.replyChunks.length + 3,
+    0,
+  );
+  const lastStep = totalSteps - 1;
+  const isFinished = step >= lastStep;
+
+  useEffect(() => {
+    if (isFinished) {
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      setStep((current) => Math.min(current + 1, lastStep));
+    }, 350);
+
+    return () => window.clearInterval(id);
+  }, [isFinished, lastStep, runKey]);
+
+  const messages: Array<{
+    sender: 'user' | 'assistant';
+    text: string;
+    streaming?: boolean;
+  }> = [];
+  let remaining = step;
+
+  for (const turn of streamingTurns) {
+    messages.push({ sender: 'user', text: turn.prompt });
+
+    if (remaining === 0) {
+      break;
+    }
+
+    remaining -= 1;
+
+    const visibleChunks = Math.min(remaining, turn.replyChunks.length);
+
+    if (visibleChunks > 0) {
+      messages.push({
+        sender: 'assistant',
+        text: turn.replyChunks.slice(0, visibleChunks).join(''),
+        streaming: visibleChunks < turn.replyChunks.length,
+      });
+    }
+
+    if (remaining < turn.replyChunks.length + 3) {
+      break;
+    }
+
+    remaining -= turn.replyChunks.length + 3;
+  }
+
+  return (
+    <Stack space="medium">
+      <Box style={{ height: 280 }}>
+        <ChatMessageList
+          key={runKey}
+          label="Assistant conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          {messages.map((message, index) => (
+            <ChatMessage
+              key={`${message.sender}-${index}`}
+              sender={message.sender}
+              name={message.sender === 'user' ? 'You' : 'Assistant'}
+              streaming={message.streaming}
+            >
+              <Text>{message.text}</Text>
+            </ChatMessage>
+          ))}
+        </ChatMessageList>
+      </Box>
+      <Inline space="small">
+        <Button
+          size="small"
+          variant="transparent"
+          bleed
+          icon={<IconRefresh />}
+          onClick={() => {
+            setStep(0);
+            setRunKey((current) => current + 1);
+          }}
+        >
+          Start over
+        </Button>
+      </Inline>
+    </Stack>
   );
 };
 
@@ -546,6 +688,62 @@ const docs: ComponentDocs = {
             </Box>
           `,
           value: <IncomingConversation />,
+        }),
+      },
+      {
+        label: 'Streaming',
+        description: (
+          <Stack space="large">
+            <Text>
+              Set <Strong>userMessageAnchor</Strong> to <Strong>top</Strong> on{' '}
+              <Strong>ChatMessageList</Strong> for conversations where replies
+              stream in, such as a direct chat with an assistant. By default it
+              is <Strong>bottom</Strong>, which pins new messages to the end of
+              the list.
+            </Text>
+            <Text>
+              With <Strong>userMessageAnchor</Strong> set to{' '}
+              <Strong>top</Strong>, the list aligns messages from the top and
+              scrolls each new user message to the top of the scroll container
+              so the reply can grow below without shifting the prompt out of
+              view. If a reply overflows the container, the jump to latest
+              button lets the reader scroll to the end.
+            </Text>
+            <Text>
+              Set <Strong>streaming</Strong> on an <Strong>assistant</Strong>{' '}
+              <Strong>ChatMessage</Strong> while its reply is still being
+              generated. Newly appended words fade in smoothly, and the log is
+              marked <Strong>aria-busy</Strong> so assistive technology waits
+              for the finished reply rather than announcing each chunk. Clear{' '}
+              <Strong>streaming</Strong> once the reply completes.
+            </Text>
+            <Text>
+              This example streams a three-turn direct conversation once, with a
+              button to replay it.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <ChatMessageList
+                label="Assistant conversation"
+                type="direct"
+                userMessageAnchor="top"
+              >
+                <ChatMessage sender="user" name="You">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant" streaming>
+                  <Text>
+                    This is a product designer role working with the hiring team
+                    on candidate experience.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Box>
+          `,
+          value: <StreamingConversation />,
         }),
       },
       {

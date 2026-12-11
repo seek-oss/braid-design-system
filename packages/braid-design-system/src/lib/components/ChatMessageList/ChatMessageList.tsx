@@ -33,6 +33,8 @@ import { usePinChatToEnd } from './pinChatToEnd';
 
 import * as styles from './ChatMessageList.css';
 
+const validUserMessageAnchors = ['top', 'bottom'] as const;
+
 export interface ChatMessageListProps {
   label: string;
   /**
@@ -63,6 +65,13 @@ export interface ChatMessageListProps {
    * Use it to match a time format shared across the app.
    */
   formatTime?: (date: Date) => string;
+  /**
+   * Where the reader's latest message sits. `bottom` (default) pins new
+   * messages to the end of the list. `top` aligns each new user message to the
+   * top of the scroll container, so an assistant reply can stream in below it
+   * without shifting the prompt.
+   */
+  userMessageAnchor?: 'top' | 'bottom';
   translations?: ChatMessageListTranslations;
   children: ReactNodeNoStrings;
   data?: DataAttributeMap;
@@ -108,6 +117,7 @@ export const ChatMessageList = ({
   size = 'small',
   formatDayStamp,
   formatTime,
+  userMessageAnchor = 'bottom',
   translations = chatMessageList,
   children,
   data,
@@ -115,12 +125,6 @@ export const ChatMessageList = ({
 }: ChatMessageListProps) => {
   const scrollerRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLElement>(null);
-
-  const { awayFromEnd, scrollToEnd } = usePinChatToEnd(
-    scrollerRef,
-    logRef,
-    children,
-  );
 
   assert(
     typeof label === 'string' && label.length > 0,
@@ -137,6 +141,11 @@ export const ChatMessageList = ({
     `ChatMessageList size of "${size}" is not valid. It must be "small" or "standard".`,
   );
 
+  assert(
+    validUserMessageAnchors.includes(userMessageAnchor),
+    `ChatMessageList userMessageAnchor of "${userMessageAnchor}" is not valid. It must be "top" or "bottom".`,
+  );
+
   const flattened = flattenChildren(children);
 
   assert(
@@ -145,6 +154,28 @@ export const ChatMessageList = ({
   );
 
   const groups = groupChatMessages(flattened as ChatMessageElement[]);
+  const isBusy = groups.some((group) =>
+    group.messages.some(
+      (message) =>
+        isValidElement<{ streaming?: boolean }>(message) &&
+        message.props.streaming === true,
+    ),
+  );
+  const lastIndex = groups.length - 1;
+  const anchorTurnIndex =
+    userMessageAnchor === 'top' && lastIndex >= 0
+      ? groups[lastIndex].sender === 'assistant' &&
+        groups[lastIndex - 1]?.sender === 'user'
+        ? lastIndex - 1
+        : lastIndex
+      : undefined;
+
+  const { awayFromEnd, scrollToEnd } = usePinChatToEnd(
+    scrollerRef,
+    logRef,
+    children,
+    anchorTurnIndex,
+  );
   const daysStarted = daysStartedByGroup(groups);
   const context = useMemo(
     () => ({
@@ -176,14 +207,15 @@ export const ChatMessageList = ({
           component="ol"
           display="flex"
           flexDirection="column"
-          justifyContent="flexEnd"
+          justifyContent={userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'}
           gap="large"
           overflow="hidden"
-          paddingBottom={styles.messageEndSpace}
+          padding={styles.preventOverflowClip}
           outline="focus"
           className={styles.messages}
           role="log"
           aria-label={label}
+          aria-busy={isBusy || undefined}
           tabIndex={0}
           data={data}
           {...restProps}

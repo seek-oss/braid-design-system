@@ -3,10 +3,9 @@ import { calc } from '@vanilla-extract/css-utils';
 
 import { vars } from '../../themes/vars.css';
 /**
- * How far the last message's actions bleed past the list.
- * Small icon buttons bleed by `xxsmall`.
+ * Provide additional space (negated by the frame) to prevent overflow clipping.
  */
-export const messageEndSpace = 'xxsmall';
+export const preventOverflowClip = 'xxsmall';
 
 /**
  * Wraps the scroll container and extends it by the list's end padding.
@@ -14,7 +13,7 @@ export const messageEndSpace = 'xxsmall';
  * so the padding bleeds out instead of opening a gap under the conversation.
  */
 export const frame = style({
-  marginBottom: calc.negate(vars.space[messageEndSpace]),
+  margin: calc.negate(vars.space[preventOverflowClip]),
   minHeight: 0,
 });
 

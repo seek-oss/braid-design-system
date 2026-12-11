@@ -1,6 +1,14 @@
 import assert from 'assert';
 
-import { type ReactNode, useContext } from 'react';
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { Box } from '../Box/Box';
 import buildDataAttributes, {
@@ -57,9 +65,78 @@ export interface ChatMessageProps {
   onCopy?: () => void | Promise<void>;
   /** Shows feedback buttons under an `assistant` turn. */
   onFeedback?: (feedback: ChatMessageFeedback) => void;
+  /**
+   * Marks an `assistant` reply that is still being generated. While it is set,
+   * the log is marked `aria-busy`, so assistive technology waits for the
+   * finished reply rather than announcing each chunk. Clear it when the reply
+   * completes.
+   */
+  streaming?: boolean;
   children: ReactNode;
   data?: DataAttributeMap;
 }
+
+const wordStaggerMs = 25;
+const maxWordStaggerMs = 250;
+
+const revealWords = (
+  node: ReactNode,
+  previousCount: number,
+  counter: { count: number },
+): ReactNode => {
+  if (typeof node === 'string') {
+    if (!node.trim()) {
+      return node;
+    }
+
+    const words = node.match(/\s*\S+\s*/g);
+
+    if (!words) {
+      return node;
+    }
+
+    return words.map((word, index) => {
+      const wordIndex = counter.count;
+      counter.count += 1;
+      const delay =
+        wordIndex >= previousCount
+          ? Math.min(
+              (wordIndex - previousCount) * wordStaggerMs,
+              maxWordStaggerMs,
+            )
+          : 0;
+
+      return (
+        <span
+          key={index}
+          className={styles.streamingWord}
+          style={delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
+        >
+          {word}
+        </span>
+      );
+    });
+  }
+
+  if (Array.isArray(node)) {
+    return Children.map(node, (child) =>
+      revealWords(child, previousCount, counter),
+    );
+  }
+
+  if (
+    isValidElement<{ children?: ReactNode }>(node) &&
+    node.props.children !== undefined
+  ) {
+    return cloneElement(
+      node,
+      undefined,
+      revealWords(node.props.children, previousCount, counter),
+    );
+  }
+
+  return node;
+};
 
 const backgroundForSender = {
   assistant: undefined,
@@ -70,12 +147,26 @@ const backgroundForSender = {
 export const ChatMessage = ({
   sender,
   variant = 'message',
+  streaming = false,
   children,
   data,
   ...restProps
 }: ChatMessageProps) => {
   const turn = useContext(ChatMessageTurnContext);
   const list = useContext(ChatMessageListContext);
+  const revealedWordsRef = useRef(0);
+  const isStreamingAssistant =
+    streaming && sender === 'assistant' && variant === 'message';
+  const wordCounter = { count: 0 };
+  const renderedChildren = isStreamingAssistant
+    ? revealWords(children, revealedWordsRef.current, wordCounter)
+    : children;
+
+  useEffect(() => {
+    if (isStreamingAssistant) {
+      revealedWordsRef.current = wordCounter.count;
+    }
+  });
 
   assert(
     turn,
@@ -85,6 +176,11 @@ export const ChatMessage = ({
   assert(
     validChatMessageVariants.includes(variant),
     `ChatMessage variant of "${variant}" is not valid. It must be "message" or "custom".`,
+  );
+
+  assert(
+    !streaming || sender === 'assistant',
+    'ChatMessage streaming is for assistant messages. It marks a reply that is still being generated.',
   );
 
   const { isFirst } = turn;
@@ -146,7 +242,7 @@ export const ChatMessage = ({
             sender === 'user' ? styles.text : undefined,
           ]}
         >
-          {children}
+          {renderedChildren}
         </Box>
       </Box>
     </Box>

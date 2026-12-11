@@ -1948,4 +1948,290 @@ describe('date stamps', () => {
     expect(items[0].querySelector(':scope > time')).toBeNull();
     expect(items[1].firstElementChild).toBe(stamps[0]);
   });
+
+  it('aligns turns to the start when userMessageAnchor is top', () => {
+    const { rerender } = render(
+      <BraidTestProvider>
+        <ChatMessageList label="Conversation" type="direct">
+          <ChatMessage sender="user" name="You">
+            Hello
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant">
+            How can I help?
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+
+    expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexEnd' }));
+
+    rerender(
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            Hello
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant">
+            How can I help?
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexStart' }));
+  });
+
+  it('only reserves trailing space with userMessageAnchor top after a new turn arrives in a constrained container', () => {
+    const conversation = (followUp?: string) => (
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            Hello
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant">
+            How can I help?
+          </ChatMessage>
+          {followUp ? (
+            <ChatMessage sender="user" name="You">
+              {followUp}
+            </ChatMessage>
+          ) : null}
+        </ChatMessageList>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation());
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const scroller = log.parentElement;
+
+    if (!scroller) {
+      throw new Error('ChatMessageList log has no scroll container');
+    }
+
+    Object.defineProperty(scroller, 'clientHeight', {
+      configurable: true,
+      get: () => 280,
+    });
+    Object.defineProperty(scroller, 'scrollHeight', {
+      configurable: true,
+      get: () => 280,
+    });
+
+    // Initial static render keeps its natural height (no trailing padding).
+    expect(log.style.paddingBottom).toBe('');
+
+    // A new turn arrives in a height-constrained container.
+    rerender(conversation('Tell me more'));
+    const turns = within(log).getAllByRole('listitem');
+    const latestTurn = turns[turns.length - 1];
+
+    Object.defineProperty(latestTurn, 'offsetTop', {
+      configurable: true,
+      get: () => 160,
+    });
+    Object.defineProperty(latestTurn, 'offsetHeight', {
+      configurable: true,
+      get: () => 40,
+    });
+
+    rerender(conversation('Tell me more'));
+
+    expect(log.style.paddingBottom).toBe('240px');
+  });
+
+  it('does not inflate an unconstrained container with trailing space with userMessageAnchor top', () => {
+    const conversation = (followUp?: string) => (
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            Hello
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant">
+            How can I help?
+          </ChatMessage>
+          {followUp ? (
+            <ChatMessage sender="user" name="You">
+              {followUp}
+            </ChatMessage>
+          ) : null}
+        </ChatMessageList>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation());
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const scroller = log.parentElement;
+
+    if (!scroller) {
+      throw new Error('ChatMessageList log has no scroll container');
+    }
+
+    // Simulate an unconstrained container whose clientHeight grows with paddingBottom.
+    Object.defineProperty(scroller, 'clientHeight', {
+      configurable: true,
+      get: () => 200 + (Number.parseFloat(log.style.paddingBottom) || 0),
+    });
+    Object.defineProperty(scroller, 'scrollHeight', {
+      configurable: true,
+      get: () => 200 + (Number.parseFloat(log.style.paddingBottom) || 0),
+    });
+
+    rerender(conversation('Tell me more'));
+
+    expect(log.style.paddingBottom).toBe('');
+  });
+
+  it('does not pin to end or re-attach scroll listeners while streaming chunks with userMessageAnchor top', () => {
+    const conversation = (reply: string) => (
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            Tell me more
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant">
+            {reply}
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation('First chunk'));
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const scroller = log.parentElement;
+
+    if (!scroller) {
+      throw new Error('ChatMessageList log has no scroll container');
+    }
+
+    const addListenerSpy = vi.spyOn(scroller, 'addEventListener');
+    const removeListenerSpy = vi.spyOn(scroller, 'removeEventListener');
+
+    let height = 280;
+    let top = 0;
+
+    Object.defineProperty(scroller, 'clientHeight', {
+      configurable: true,
+      get: () => 280,
+    });
+    Object.defineProperty(scroller, 'scrollHeight', {
+      configurable: true,
+      get: () => height,
+    });
+    Object.defineProperty(scroller, 'scrollTop', {
+      configurable: true,
+      get: () => top,
+      set: (value: number) => {
+        top = value;
+      },
+    });
+
+    height = 600;
+    rerender(conversation('First chunk, second chunk, third chunk'));
+
+    // Does not pin to end as streamed content overflows below.
+    expect(top).toBe(0);
+    // Does not tear down or re-attach the scroll listener on streamed updates.
+    expect(addListenerSpy).not.toHaveBeenCalled();
+    expect(removeListenerSpy).not.toHaveBeenCalled();
+  });
+
+  it('reveals assistant message words smoothly while streaming is enabled on the message', () => {
+    const { rerender } = render(
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            <Text>Hello there</Text>
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant" streaming>
+            <Text>Hi how can I help?</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const [userTurn, assistantTurn] = within(log).getAllByRole('listitem');
+
+    expect(userTurn.querySelectorAll(`.${styles.streamingWord}`)).toHaveLength(
+      0,
+    );
+    expect(
+      assistantTurn.querySelectorAll(`.${styles.streamingWord}`),
+    ).toHaveLength(5);
+
+    rerender(
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            <Text>Hello there</Text>
+          </ChatMessage>
+          <ChatMessage sender="assistant" name="Assistant" streaming={false}>
+            <Text>Hi how can I help?</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    expect(
+      assistantTurn.querySelectorAll(`.${styles.streamingWord}`),
+    ).toHaveLength(0);
+  });
+
+  it('marks the log aria-busy while an assistant reply is streaming', () => {
+    const conversation = (streaming: boolean) => (
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          userMessageAnchor="top"
+        >
+          <ChatMessage sender="user" name="You">
+            <Text>Hello</Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            streaming={streaming}
+          >
+            <Text>Hi</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation(true));
+    const log = screen.getByRole('log', { name: 'Conversation' });
+
+    expect(log).toHaveAttribute('aria-busy', 'true');
+
+    rerender(conversation(false));
+
+    expect(log).not.toHaveAttribute('aria-busy');
+  });
 });

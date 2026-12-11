@@ -220,7 +220,7 @@ export const ChatMessageTurn = ({
       <Inline space="small">
         {showCopy ? (
           <ButtonIcon
-            icon={copied ? <IconTick /> : <IconCopy />}
+            icon={copied ? <IconTick tone="positive" /> : <IconCopy />}
             label={copied ? translations.copySuccess : translations.copy}
             variant="transparent"
             size="small"

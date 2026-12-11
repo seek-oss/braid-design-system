@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 import { darkMode } from '../../css/atoms/sprinkles.css';
 import { tone } from '../../css/typography.css';
@@ -37,4 +37,15 @@ export const text = style({});
 
 globalStyle(`html${darkMode} ${text} ${tone.neutral}`, {
   color: vars.foregroundColor.brandAccentLight,
+});
+
+const fadeIn = keyframes({ from: { opacity: 0 } });
+
+export const streamingWord = style({
+  animation: `${fadeIn} 120ms linear backwards`,
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
+  },
 });

@@ -81,6 +81,7 @@ const setShift = (log: HTMLElement, y: number) => {
 };
 
 const endThreshold = 2;
+const jumpToLatestThreshold = 20;
 
 const distanceFromEnd = (scroller: HTMLElement) =>
   scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
@@ -91,6 +92,33 @@ const lastMessage = (log: HTMLElement) => {
 
   return message instanceof HTMLElement ? message : null;
 };
+
+const turnAt = (log: HTMLElement, index: number) => {
+  const turn = log.children[index];
+
+  return turn instanceof HTMLElement ? turn : null;
+};
+
+const targetForTurn = (turn: HTMLElement | null) => {
+  if (!turn || turn.offsetHeight > 0) {
+    return turn;
+  }
+
+  const message = turn.getElementsByClassName(messageClass)[0];
+
+  return message instanceof HTMLElement ? message : turn;
+};
+
+/**
+ * Extra trailing space needed below the last turn so the anchor turn can
+ * scroll to the top of the scrollport (below the top fade), even when the
+ * conversation is shorter than the scrollport.
+ */
+export const trailingSpaceForAnchor = (
+  anchorToEndHeight: number,
+  clientHeight: number,
+  topOffset = 0,
+) => Math.max(0, clientHeight - topOffset - anchorToEndHeight);
 
 /**
  * Layout position of a message in the scroller. offsetTop ignores a slide
@@ -119,11 +147,18 @@ const topFadeOffset = (scroller: HTMLElement) => {
   return Number.isFinite(size) ? size : 0;
 };
 
+const topPadding = (log: HTMLElement) => {
+  const size = Number.parseFloat(getComputedStyle(log).paddingTop);
+
+  return Number.isFinite(size) ? size : 0;
+};
+
 /**
  * Scroll offset that reveals the latest message. A message taller than the
- * scrollport opens below the top fade, so the mask does not cover its first
- * line. A message that fits, or one the reader has already followed to the
- * end, stays at the end.
+ * scrollport, or an anchor turn in top-aligned mode, opens below the top fade
+ * so the mask does not cover its first line. A message that fits in
+ * bottom-aligned mode, or one the reader has already followed to the end,
+ * stays at the end.
  */
 export const pinTarget = (
   messageTop: number,
@@ -132,10 +167,11 @@ export const pinTarget = (
   clientHeight: number,
   readerAtEnd: boolean,
   topOffset = 0,
+  alignToTop = false,
 ) => {
   const end = Math.max(0, scrollHeight - clientHeight);
 
-  if (readerAtEnd || messageHeight <= clientHeight) {
+  if (readerAtEnd || (!alignToTop && messageHeight <= clientHeight)) {
     return end;
   }
 
@@ -147,6 +183,9 @@ export const pinTarget = (
  * The first view jumps there. Later growth slides to reveal it, including
  * while the messages are still shorter than the list. A message taller than
  * the list opens below the top fade until the reader scrolls to its end.
+ * When `anchorTurnIndex` is set (assistant conversations), the anchor turn
+ * aligns to the top of the scrollport with dynamic trailing space below so
+ * streamed content grows downward without shifting the prompt.
  * Scrolling away leaves that position in place until the reader returns to
  * the end. `awayFromEnd` is that gap, so the list can offer a jump back.
  * `scrollToEnd` returns there and starts following again.
@@ -155,6 +194,7 @@ export const usePinChatToEnd = (
   scrollerRef: RefObject<HTMLElement | null>,
   logRef: RefObject<HTMLElement | null>,
   children: ReactNode,
+  anchorTurnIndex?: number,
 ) => {
   const pinnedScroll = useRef(-1);
   const pinnedContent = useRef(-1);
@@ -165,6 +205,13 @@ export const usePinChatToEnd = (
   const writingScroll = useRef(false);
   const ownedScroll = useRef<number | null>(null);
   const trackedMessage = useRef<HTMLElement | null>(null);
+  const trackedAnchor = useRef<HTMLElement | null>(null);
+  const hasTrailingAnchor = useRef(false);
+  const basePaddingBottom = useRef<number | null>(null);
+  const anchorTurnIndexRef = useRef(anchorTurnIndex);
+  const syncRef = useRef<() => void>(() => {});
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const observedItemsRef = useRef<Set<Element>>(new Set());
   // Set only when the reader scrolls to the end. Pinning there ourselves
   // leaves this clear, so a message that grows past the list still opens
   // at its top.
@@ -189,6 +236,58 @@ export const usePinChatToEnd = (
     // measure the gap, so a slide to reveal new content never starts.
     scroller.style.overflowAnchor = 'none';
 
+    const syncTrailingSpace = () => {
+      const currentAnchorIndex = anchorTurnIndexRef.current;
+
+      if (currentAnchorIndex === undefined || !hasTrailingAnchor.current) {
+        if (log.style.paddingBottom !== '') {
+          log.style.paddingBottom = '';
+        }
+        return;
+      }
+
+      const anchor = turnAt(log, currentAnchorIndex);
+      const lastTurn = turnAt(log, log.children.length - 1);
+
+      if (!anchor || !lastTurn) {
+        if (log.style.paddingBottom !== '') {
+          log.style.paddingBottom = '';
+        }
+        return;
+      }
+
+      const anchorToEndHeight =
+        lastTurn.offsetTop + lastTurn.offsetHeight - anchor.offsetTop;
+      const effectiveTopOffset = topFadeOffset(scroller) + topPadding(log);
+      const desiredPadding = trailingSpaceForAnchor(
+        anchorToEndHeight,
+        scroller.clientHeight,
+        Math.min(anchor.offsetTop, effectiveTopOffset),
+      );
+
+      if (basePaddingBottom.current === null) {
+        log.style.paddingBottom = '';
+        const computed = Number.parseFloat(getComputedStyle(log).paddingBottom);
+        basePaddingBottom.current = Number.isFinite(computed) ? computed : 0;
+      }
+
+      if (desiredPadding <= basePaddingBottom.current) {
+        if (log.style.paddingBottom !== '') {
+          log.style.paddingBottom = '';
+        }
+        return;
+      }
+
+      const heightBefore = scroller.clientHeight;
+      log.style.paddingBottom = `${desiredPadding}px`;
+
+      // If the scroll container itself grew with the padding, it has no fixed
+      // height constraint. Clear the padding so the list stays at its natural height.
+      if (scroller.clientHeight > heightBefore) {
+        log.style.paddingBottom = '';
+      }
+    };
+
     const moveTurns = (y: number) => {
       shift.current = y;
       setShift(log, y);
@@ -202,15 +301,20 @@ export const usePinChatToEnd = (
     };
 
     const readTarget = () => {
-      const message = lastMessage(log);
+      const currentAnchorIndex = anchorTurnIndexRef.current;
+      const alignToTop = currentAnchorIndex !== undefined;
+      const targetElement = alignToTop
+        ? targetForTurn(turnAt(log, currentAnchorIndex))
+        : lastMessage(log);
 
       return pinTarget(
-        message ? offsetWithin(message, scroller) : 0,
-        message ? message.offsetHeight : 0,
+        targetElement ? offsetWithin(targetElement, scroller) : 0,
+        targetElement ? targetElement.offsetHeight : 0,
         scroller.scrollHeight,
         scroller.clientHeight,
         readerAtEnd.current,
-        topFadeOffset(scroller),
+        topFadeOffset(scroller) + (alignToTop ? topPadding(log) : 0),
+        alignToTop,
       );
     };
 
@@ -222,7 +326,8 @@ export const usePinChatToEnd = (
     // entrance transition can run. Hiding is immediate, so the exit starts
     // from the current frame. Tests skip the wait.
     const syncAway = (sliding: boolean) => {
-      const away = !sliding && distanceFromEnd(scroller) > endThreshold;
+      const away =
+        !sliding && distanceFromEnd(scroller) > jumpToLatestThreshold;
 
       if (away === renderedAway.current && revealFrame.current === 0) {
         return;
@@ -240,7 +345,7 @@ export const usePinChatToEnd = (
       revealFrame.current = requestAnimationFrame(() => {
         revealFrame.current = 0;
 
-        if (distanceFromEnd(scroller) <= endThreshold) {
+        if (distanceFromEnd(scroller) <= jumpToLatestThreshold) {
           return;
         }
 
@@ -308,6 +413,51 @@ export const usePinChatToEnd = (
     };
 
     const pinToEnd = () => {
+      const currentAnchorIndex = anchorTurnIndexRef.current;
+      const alignToTop = currentAnchorIndex !== undefined;
+
+      // Streaming mode: align new turns to the top and do not pin to end as
+      // content streams in below.
+      if (alignToTop) {
+        const anchor = turnAt(log, currentAnchorIndex);
+        const anchorChanged = anchor !== trackedAnchor.current;
+
+        if (hasPinned.current && anchorChanged) {
+          hasTrailingAnchor.current = true;
+        }
+
+        syncTrailingSpace();
+
+        pinnedScroll.current = scroller.scrollHeight;
+        pinnedContent.current = measureContent(log);
+
+        if (!hasPinned.current) {
+          hasPinned.current = true;
+          trackedAnchor.current = anchor;
+          released.current = false;
+          stopSlide();
+          jumpToTarget();
+          syncAway(false);
+          return;
+        }
+
+        if (anchorChanged) {
+          trackedAnchor.current = anchor;
+          readerAtEnd.current = false;
+          released.current = false;
+          slideToTarget(0);
+          syncAway(slideFrame.current !== 0);
+          return;
+        }
+
+        syncAway(slideFrame.current !== 0);
+        return;
+      }
+
+      hasTrailingAnchor.current = false;
+      trackedAnchor.current = null;
+      syncTrailingSpace();
+
       const nextScroll = scroller.scrollHeight;
       const nextContent = measureContent(log);
 
@@ -370,6 +520,8 @@ export const usePinChatToEnd = (
       syncAway(slideFrame.current !== 0);
     };
 
+    syncRef.current = pinToEnd;
+
     scrollToEnd.current = () => {
       stopSlide();
       released.current = false;
@@ -402,34 +554,52 @@ export const usePinChatToEnd = (
       syncAway(false);
     };
 
-    pinToEnd();
-
     scroller.addEventListener('scroll', onScroll);
 
     const observer = new ResizeObserver(pinToEnd);
-
-    for (const item of Array.from(log.children)) {
-      observer.observe(item);
-    }
+    observerRef.current = observer;
 
     return () => {
       scroller.removeEventListener('scroll', onScroll);
       observer.disconnect();
+      observerRef.current = null;
+      observedItemsRef.current.clear();
+      syncRef.current = () => {};
       cancelAnimationFrame(revealFrame.current);
       revealFrame.current = 0;
-    };
-  }, [children, logRef, scrollerRef]);
-
-  useIsomorphicLayoutEffect(
-    () => () => {
       cancelAnimationFrame(slideFrame.current);
+      slideFrame.current = 0;
+      setShift(log, 0);
+      log.style.paddingBottom = '';
+    };
+  }, [logRef, scrollerRef]);
 
-      if (logRef.current) {
-        setShift(logRef.current, 0);
+  useIsomorphicLayoutEffect(() => {
+    anchorTurnIndexRef.current = anchorTurnIndex;
+
+    const log = logRef.current;
+    const observer = observerRef.current;
+
+    if (log && observer) {
+      const currentItems = new Set(Array.from(log.children));
+
+      for (const item of observedItemsRef.current) {
+        if (!currentItems.has(item)) {
+          observer.unobserve(item);
+          observedItemsRef.current.delete(item);
+        }
       }
-    },
-    [logRef],
-  );
+
+      for (const item of currentItems) {
+        if (!observedItemsRef.current.has(item)) {
+          observer.observe(item);
+          observedItemsRef.current.add(item);
+        }
+      }
+    }
+
+    syncRef.current();
+  }, [anchorTurnIndex, children, logRef]);
 
   return {
     awayFromEnd,

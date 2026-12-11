@@ -1,4 +1,8 @@
-import { pinTarget, slackBeyondScroll } from './pinChatToEnd';
+import {
+  pinTarget,
+  slackBeyondScroll,
+  trailingSpaceForAnchor,
+} from './pinChatToEnd';
 
 describe('slackBeyondScroll', () => {
   it('moves the whole growth when the list is not scrolling yet', () => {
@@ -37,5 +41,32 @@ describe('pinTarget', () => {
 
   it('does not scroll past the end when the message top is already in view', () => {
     expect(pinTarget(0, 500, 800, 280, false)).toBe(0);
+  });
+
+  it('aligns a short turn to the top fade when alignToTop is set', () => {
+    expect(pinTarget(200, 80, 440, 280, false, 40, true)).toBe(160);
+  });
+
+  it('stays at the top of the anchor turn while streamed content overflows', () => {
+    expect(pinTarget(200, 400, 600, 280, false, 40, true)).toBe(160);
+  });
+
+  it('follows the end in top-aligned mode once the reader scrolls to the end', () => {
+    expect(pinTarget(200, 400, 600, 280, true, 40, true)).toBe(320);
+  });
+});
+
+describe('trailingSpaceForAnchor', () => {
+  it('fills the remaining viewport below a short anchor turn', () => {
+    expect(trailingSpaceForAnchor(80, 280, 40)).toBe(160);
+  });
+
+  it('shrinks as streamed content grows below the anchor turn', () => {
+    expect(trailingSpaceForAnchor(200, 280, 40)).toBe(40);
+  });
+
+  it('returns zero once the anchor and streamed content fill the viewport', () => {
+    expect(trailingSpaceForAnchor(240, 280, 40)).toBe(0);
+    expect(trailingSpaceForAnchor(400, 280, 40)).toBe(0);
   });
 });

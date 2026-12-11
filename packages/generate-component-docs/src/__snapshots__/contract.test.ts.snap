@@ -2871,6 +2871,7 @@ exports[`ChatMessage 1`] = `
         | Date
         | number
         | string
+    streaming?: boolean
     variant?: 
         | "custom"
         | "message"
@@ -2891,6 +2892,7 @@ exports[`ChatMessageList 1`] = `
     size?: 
         | "small"
         | "standard"
+    streaming?: boolean
     translations?: {
         copy: string
         copySuccess: string
