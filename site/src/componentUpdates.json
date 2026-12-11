@@ -5860,5 +5860,34 @@
   {
     "version": "34.11.1",
     "updates": []
+  },
+  {
+    "version": "34.12.0",
+    "updates": [
+      {
+        "updated": [
+          "Tag"
+        ],
+        "summary": "**Tag:** Update visual design for actionable tags\n\nTags using `onAdd` or `onClear` now use a neutral keylined style and render the entire tag as a single interactive button."
+      },
+      {
+        "updated": [
+          "Tabs"
+        ],
+        "summary": "**Tabs:** Migrate scroll affordance to ScrollContainer"
+      },
+      {
+        "new": [
+          "ScrollContainer"
+        ],
+        "summary": "**ScrollContainer:** Add component\n\nProvides scroll affordance for content that overflows its container.\n\n**EXAMPLE USAGE:**\n\n```jsx\n<ScrollContainer>\n  <Inline space=\"small\" noWrap>\n    ...\n  </Inline>\n</ScrollContainer>\n```"
+      },
+      {
+        "updated": [
+          "Tag"
+        ],
+        "summary": "**Tag:** Add toggle interaction state\n\nAdds `onToggle`, `toggleLabel`, and `pressed` props to support toggling a tag between an outlined and solid filled appearance.\n\n**EXAMPLE USAGE:**\n\n```jsx\n<Tag\n  pressed={pressed}\n  onToggle={() => {\n    ...\n  }}\n  toggleLabel={pressed ? 'Deselect Tag' : 'Select Tag'}\n>\n  Tag\n</Tag>\n```"
+      }
+    ]
   }
 ]
