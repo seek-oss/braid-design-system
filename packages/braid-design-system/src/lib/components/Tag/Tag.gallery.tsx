@@ -31,5 +31,19 @@ export const galleryItems: GalleryComponent = {
           </Inline>,
         ),
     },
+    {
+      label: 'Toggleable',
+      Example: () =>
+        source(
+          <Inline space="small" alignY="center">
+            <Tag toggleLabel="Select" onToggle={() => {}} pressed={false}>
+              Unpressed
+            </Tag>
+            <Tag toggleLabel="Deselect" onToggle={() => {}} pressed={true}>
+              Pressed
+            </Tag>
+          </Inline>,
+        ),
+    },
   ],
 };
