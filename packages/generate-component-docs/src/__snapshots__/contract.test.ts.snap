@@ -8639,9 +8639,12 @@ exports[`Tag 1`] = `
     id?: string
     onAdd?: MouseEventHandler<HTMLButtonElement>
     onClear?: MouseEventHandler<HTMLButtonElement>
+    onToggle?: MouseEventHandler<HTMLButtonElement>
+    pressed?: boolean
     size?: 
         | "small"
         | "standard"
+    toggleLabel?: string
 },
 }
 `;
