@@ -59,9 +59,9 @@ const getActiveTabLinePosition = (
 
   const computedStyle = getComputedStyle(button);
   const elWidth = button.getBoundingClientRect().width;
-  const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
-  const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
-  const width = Math.max(0, elWidth - paddingLeft - paddingRight);
+  const paddingLeft = parseFloat(computedStyle.paddingLeft);
+  const paddingRight = parseFloat(computedStyle.paddingRight);
+  const width = elWidth - paddingLeft - paddingRight;
 
   return { left: button.offsetLeft + paddingLeft, width };
 };

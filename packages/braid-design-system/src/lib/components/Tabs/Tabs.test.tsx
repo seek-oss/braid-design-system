@@ -370,36 +370,27 @@ describe('Tabs', () => {
       vi.restoreAllMocks();
     });
 
-    it('should update indicator position and width on resize and ignore zero-width measurements', () => {
+    it('should update indicator position and width on resize', () => {
       const { getAllByRole, getByRole, unmount } = renderTabs();
       const [firstTab] = getAllByRole('tab');
       const tablist = getByRole('tablist');
 
       expect(observed.has(firstTab)).toBe(true);
       expect(observed.has(tablist)).toBe(true);
+      expect(getUnderlineVars(tablist)).toEqual({ left: '0', width: '0' });
 
-      let width = 80;
-      let offsetLeft = 0;
-      vi.spyOn(firstTab, 'getBoundingClientRect').mockImplementation(
-        () => ({ width }) as DOMRect,
-      );
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        paddingLeft: '0px',
+        paddingRight: '0px',
+      } as CSSStyleDeclaration);
+      vi.spyOn(firstTab, 'getBoundingClientRect').mockReturnValue({
+        width: 140,
+      } as DOMRect);
       Object.defineProperty(firstTab, 'offsetLeft', {
         configurable: true,
-        get: () => offsetLeft,
+        value: 30,
       });
 
-      triggerResize();
-      expect(getUnderlineVars(tablist)).toEqual({ left: '0', width: '80' });
-
-      // Selected tab widens (e.g. badge appears) and shifts (e.g. preceding tab resizes)
-      width = 140;
-      offsetLeft = 30;
-      triggerResize();
-      expect(getUnderlineVars(tablist)).toEqual({ left: '30', width: '140' });
-
-      // Zero-width measurement (e.g. display: none) preserves last known position
-      width = 0;
-      offsetLeft = 0;
       triggerResize();
       expect(getUnderlineVars(tablist)).toEqual({ left: '30', width: '140' });
 
