@@ -1,5 +1,6 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { useState, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -13,6 +14,8 @@ import {
   IconHome,
 } from '..';
 import { BraidTestProvider } from '../../../test';
+
+import * as styles from './Tabs.css';
 
 const TestPanel = ({ children }: { children: string }) => {
   const [checked, setChecked] = useState(false);
@@ -68,8 +71,14 @@ function renderTabs({
       </TabsProvider>
     </BraidTestProvider>
   );
-  const { getAllByRole, getByRole, getByLabelText, rerender, getByTestId } =
-    render(<TestCase value={selectedItem} />);
+  const {
+    getAllByRole,
+    getByRole,
+    getByLabelText,
+    rerender,
+    getByTestId,
+    unmount,
+  } = render(<TestCase value={selectedItem} />);
 
   return {
     getAllByRole,
@@ -80,6 +89,7 @@ function renderTabs({
     },
     changeHandler,
     getByTestId,
+    unmount,
   };
 }
 
@@ -306,6 +316,86 @@ describe('Tabs', () => {
 
       expect(secondTab).toHaveFocus();
       expect(secondTab.getAttribute('aria-selected')).toBe('true');
+    });
+  });
+
+  describe('Selected tab indicator', () => {
+    const originalResizeObserver = window.ResizeObserver;
+    const [leftVar, widthVar] = Object.keys(
+      assignInlineVars({
+        [styles.underlineLeft]: '',
+        [styles.underlineWidth]: '',
+      }),
+    );
+
+    let observed: Set<Element>;
+    let disconnectSpy: ReturnType<typeof vi.fn<() => void>>;
+    let triggerResize: () => void;
+
+    const getUnderlineVars = (tablist: HTMLElement) => {
+      const underline = tablist.querySelector<HTMLElement>(
+        `.${styles.tabUnderline}`,
+      );
+      return {
+        left: underline?.style.getPropertyValue(leftVar),
+        width: underline?.style.getPropertyValue(widthVar),
+      };
+    };
+
+    beforeEach(() => {
+      observed = new Set();
+      disconnectSpy = vi.fn();
+      let callback: ResizeObserverCallback | null = null;
+
+      window.ResizeObserver = class {
+        constructor(cb: ResizeObserverCallback) {
+          callback = cb;
+        }
+        observe = (el: Element) => observed.add(el);
+        unobserve = (el: Element) => observed.delete(el);
+        disconnect = () => {
+          disconnectSpy();
+          observed.clear();
+          callback = null;
+        };
+      } as unknown as typeof ResizeObserver;
+
+      triggerResize = () => {
+        act(() => callback?.([], {} as ResizeObserver));
+      };
+    });
+
+    afterEach(() => {
+      window.ResizeObserver = originalResizeObserver;
+      vi.restoreAllMocks();
+    });
+
+    it('should update indicator position and width on resize', () => {
+      const { getAllByRole, getByRole, unmount } = renderTabs();
+      const [firstTab] = getAllByRole('tab');
+      const tablist = getByRole('tablist');
+
+      expect(observed.has(firstTab)).toBe(true);
+      expect(observed.has(tablist)).toBe(true);
+      expect(getUnderlineVars(tablist)).toEqual({ left: '0', width: '0' });
+
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        paddingLeft: '0px',
+        paddingRight: '0px',
+      } as CSSStyleDeclaration);
+      vi.spyOn(firstTab, 'getBoundingClientRect').mockReturnValue({
+        width: 140,
+      } as DOMRect);
+      Object.defineProperty(firstTab, 'offsetLeft', {
+        configurable: true,
+        value: 30,
+      });
+
+      triggerResize();
+      expect(getUnderlineVars(tablist)).toEqual({ left: '30', width: '140' });
+
+      unmount();
+      expect(disconnectSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
