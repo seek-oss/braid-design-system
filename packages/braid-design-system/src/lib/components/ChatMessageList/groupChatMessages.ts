@@ -24,7 +24,7 @@ export interface ChatMessageGroup {
   sender: ChatMessageSender;
   name?: string;
   avatar?: ReactNode;
-  imageUrl?: string;
+  avatarUrl?: string;
   sentDate?: ChatMessageSentDate;
   onCopy?: ChatMessageProps['onCopy'];
   onFeedback?: ChatMessageProps['onFeedback'];
@@ -43,7 +43,7 @@ const senderList = validChatMessageSenders
  * Groups messages into turns. A turn ends when `sender` or `name` changes, or
  * when a dated message falls on a different local day from the turn's dated
  * messages. A message without a `sentDate` joins the current turn.
- * The turn keeps the first `name`, and the last `avatar`, `imageUrl`,
+ * The turn keeps the first `name`, and the last `avatar`, `avatarUrl`,
  * `sentDate`, `onCopy` and `onFeedback` that were set.
  */
 export const groupChatMessages = (
@@ -53,8 +53,15 @@ export const groupChatMessages = (
   let groupDay: string | undefined;
 
   for (const message of messages) {
-    const { sender, name, avatar, imageUrl, sentDate, onCopy, onFeedback } =
-      message.props;
+    const {
+      sender,
+      name,
+      avatar,
+      avatarUrl,
+      sentDate,
+      onCopy,
+      onFeedback,
+    } = message.props;
 
     assert(
       isSender(sender),
@@ -91,8 +98,8 @@ export const groupChatMessages = (
       group.avatar = avatar;
     }
 
-    if (imageUrl !== undefined) {
-      group.imageUrl = imageUrl;
+    if (avatarUrl !== undefined) {
+      group.avatarUrl = avatarUrl;
     }
 
     if (sentDate !== undefined) {

@@ -2856,9 +2856,9 @@ exports[`ChatMessage 1`] = `
   exportType: component,
   props: {
     avatar?: ReactNode
+    avatarUrl?: string
     children: ReactNode
     data?: DataAttributeMap
-    imageUrl?: string
     name?: string
     onCopy?: () => void | Promise<void>
     onFeedback?: (feedback: ChatMessageFeedback | undefined) => void

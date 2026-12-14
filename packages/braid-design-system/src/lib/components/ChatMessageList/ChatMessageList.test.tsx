@@ -765,7 +765,7 @@ describe('turns', () => {
     ).toThrow(/showAvatars/);
   });
 
-  it('rejects an imageUrl when the list does not show avatars', () => {
+  it('rejects an avatarUrl when the list does not show avatars', () => {
     expect(() =>
       render(
         <BraidTestProvider>
@@ -773,7 +773,7 @@ describe('turns', () => {
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              imageUrl="alex.png"
+              avatarUrl="alex.png"
             >
               Hello
             </ChatMessage>
@@ -783,7 +783,7 @@ describe('turns', () => {
     ).toThrow(/showAvatars/);
   });
 
-  it('rejects an avatar and an imageUrl together', () => {
+  it('rejects an avatar and an avatarUrl together', () => {
     expect(() =>
       render(
         <BraidTestProvider>
@@ -792,24 +792,24 @@ describe('turns', () => {
               sender="participant"
               name="Alex Nguyen"
               avatar={<Avatar name="Alex Nguyen" />}
-              imageUrl="alex.png"
+              avatarUrl="alex.png"
             >
               Hello
             </ChatMessage>
           </ChatMessageList>
         </BraidTestProvider>,
       ),
-    ).toThrow(/imageUrl would be ignored/);
+    ).toThrow(/avatarUrl would be ignored/);
   });
 
-  it('passes the name and imageUrl to the Avatar the list shows', () => {
+  it('passes the name and avatarUrl to the Avatar the list shows', () => {
     render(
       <BraidTestProvider>
         <ChatMessageList label="Conversation" type="direct" showAvatars>
           <ChatMessage
             sender="participant"
             name="Alex Nguyen"
-            imageUrl="alex.png"
+            avatarUrl="alex.png"
           >
             Hello
           </ChatMessage>
@@ -1267,21 +1267,21 @@ describe('grouping', () => {
     expect(turnSizes()).toEqual([3]);
   });
 
-  it('takes the imageUrl from the last message that has one', () => {
+  it('takes the avatarUrl from the last message that has one', () => {
     render(
       <BraidTestProvider>
         <ChatMessageList label="Conversation" type="direct" showAvatars>
           <ChatMessage
             sender="participant"
             name="Alex Nguyen"
-            imageUrl="first.png"
+            avatarUrl="first.png"
           >
             One
           </ChatMessage>
           <ChatMessage
             sender="participant"
             name="Alex Nguyen"
-            imageUrl="second.png"
+            avatarUrl="second.png"
           >
             Two
           </ChatMessage>

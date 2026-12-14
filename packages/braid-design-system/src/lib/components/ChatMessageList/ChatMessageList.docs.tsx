@@ -8,8 +8,10 @@ import {
   Avatar,
   Box,
   Button,
+  Card,
   ChatMessage,
   ChatMessageList,
+  Heading,
   IconLanguage,
   IconRefresh,
   Inline,
@@ -449,22 +451,27 @@ const docs: ComponentDocs = {
         Example: () =>
           source(
             <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage sender="assistant" name="Assistant">
-                <Text>Here are the roles I found.</Text>
+              <ChatMessage sender="participant" name="Alex Nguyen">
+                <Text>Take a look at this role I found.</Text>
               </ChatMessage>
               <ChatMessage
-                sender="assistant"
-                name="Assistant"
+                sender="participant"
+                name="Alex Nguyen"
                 variant="custom"
-                onCopy={() => undefined}
               >
-                <Box
-                  background="neutralLight"
-                  borderRadius="large"
-                  padding="small"
-                >
-                  <Text size="xsmall">Sources: SEEK, LinkedIn</Text>
-                </Box>
+                <Card>
+                  <Stack space="small">
+                    <Heading level="4">Senior Product Designer</Heading>
+                    <Text tone="secondary">Braid Design · Melbourne VIC</Text>
+                  </Stack>
+                </Card>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                sentDate={new Date('2026-10-23T09:41:00')}
+              >
+                <Text>Let me know if you want an introduction.</Text>
               </ChatMessage>
             </ChatMessageList>,
           ),
@@ -485,7 +492,7 @@ const docs: ComponentDocs = {
               include a <Strong>sentDate</Strong>. Messages without a{' '}
               <Strong>sentDate</Strong> stay in the current turn. The turn uses
               the first <Strong>name</Strong>, and the last{' '}
-              <Strong>avatar</Strong>, <Strong>imageUrl</Strong>,{' '}
+              <Strong>avatar</Strong>, <Strong>avatarUrl</Strong>,{' '}
               <Strong>sentDate</Strong>, <Strong>onCopy</Strong> and{' '}
               <Strong>onFeedback</Strong>.
             </Text>
@@ -774,11 +781,11 @@ const docs: ComponentDocs = {
             </Text>
             <Text>
               The <Strong>Avatar</Strong> uses the turn&rsquo;s{' '}
-              <Strong>name</Strong>, and its <Strong>imageUrl</Strong> when you
+              <Strong>name</Strong>, and its <Strong>avatarUrl</Strong> when you
               pass one. Without an image it shows the initial of the name. To
               use your own component, pass <Strong>avatar</Strong> to a message
               instead. It replaces the <Strong>Avatar</Strong>, and cannot be
-              used together with <Strong>imageUrl</Strong>.{' '}
+              used together with <Strong>avatarUrl</Strong>.{' '}
               <Strong>user</Strong> and <Strong>system</Strong> turns have no
               avatar.
             </Text>
@@ -795,7 +802,7 @@ const docs: ComponentDocs = {
               <ChatMessage
                 sender="participant"
                 name="Alex Nguyen"
-                imageUrl={photoExampleUrl}
+                avatarUrl={photoExampleUrl}
                 sentDate={new Date('2026-10-23T09:41:00')}
               >
                 <Text>Can you summarise this role?</Text>
@@ -827,7 +834,7 @@ const docs: ComponentDocs = {
               <ChatMessage
                 sender="participant"
                 name="Alex Nguyen"
-                imageUrl="https://example.com/photo.jpg"
+                avatarUrl="https://example.com/photo.jpg"
                 sentDate={new Date('2026-10-23T09:41:00')}
               >
                 <Text>Can you summarise this role?</Text>

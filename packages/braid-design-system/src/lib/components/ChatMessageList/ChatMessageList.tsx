@@ -48,7 +48,7 @@ export interface ChatMessageListProps {
   type: ChatMessageListType;
   /**
    * Shows an `Avatar` beside each `participant` and `assistant` turn, made from
-   * the turn's `name` and `imageUrl`. A message can replace it with `avatar`.
+   * the turn's `name` and `avatarUrl`. A message can replace it with `avatar`.
    */
   showAvatars?: boolean;
   /**
@@ -212,7 +212,7 @@ export const ChatMessageList = ({
           display="flex"
           flexDirection="column"
           justifyContent={userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'}
-          gap="large"
+          gap={size === 'small' ? 'large' : 'xlarge'}
           overflow="hidden"
           padding={styles.preventOverflowClip}
           outline="focus"
@@ -233,7 +233,7 @@ export const ChatMessageList = ({
                   sender={group.sender}
                   name={group.name}
                   avatar={group.avatar}
-                  imageUrl={group.imageUrl}
+                  avatarUrl={group.avatarUrl}
                   sentDate={group.sentDate}
                   onCopy={group.onCopy}
                   onFeedback={group.onFeedback}

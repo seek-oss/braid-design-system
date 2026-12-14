@@ -37,7 +37,7 @@ export const ChatMessage: FC<
     | 'variant'
     | 'name'
     | 'avatar'
-    | 'imageUrl'
+    | 'avatarUrl'
     | 'sentDate'
     | 'onCopy'
     | 'onFeedback'
@@ -47,7 +47,7 @@ export const ChatMessage: FC<
     variant?: string | boolean;
     name?: string | boolean;
     avatar?: ChatMessageProps['avatar'] | boolean;
-    imageUrl?: string | boolean;
+    avatarUrl?: string | boolean;
     sentDate?: ChatMessageProps['sentDate'] | boolean;
     onCopy?: ChatMessageProps['onCopy'] | boolean;
     onFeedback?: ChatMessageProps['onFeedback'] | boolean;
@@ -57,7 +57,7 @@ export const ChatMessage: FC<
   variant,
   name,
   avatar,
-  imageUrl,
+  avatarUrl,
   sentDate,
   onCopy,
   onFeedback,
@@ -80,9 +80,9 @@ export const ChatMessage: FC<
         typeof name === 'string' && name.length > 0 ? name : placeholderName
       }
       avatar={isValidElement(avatar) ? avatar : undefined}
-      imageUrl={
-        typeof imageUrl === 'string' && imageUrl.length > 0
-          ? imageUrl
+      avatarUrl={
+        typeof avatarUrl === 'string' && avatarUrl.length > 0
+          ? avatarUrl
           : undefined
       }
       sentDate={isSentDate(sentDate) ? sentDate : undefined}

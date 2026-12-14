@@ -47,14 +47,14 @@ export interface ChatMessageProps {
   name?: string;
   /**
    * Replaces the `Avatar` the turn shows when the list has `showAvatars`. Only
-   * for `participant` and `assistant` turns. Cannot be used with `imageUrl`.
+   * for `participant` and `assistant` turns. Cannot be used with `avatarUrl`.
    */
   avatar?: ReactNode;
   /**
    * The image for the `Avatar` the turn shows when the list has `showAvatars`.
    * Only for `participant` and `assistant` turns. Cannot be used with `avatar`.
    */
-  imageUrl?: string;
+  avatarUrl?: string;
   /** Shown under a `user` or `participant` turn. Also sets the day stamp. */
   sentDate?: ChatMessageSentDate;
   /**

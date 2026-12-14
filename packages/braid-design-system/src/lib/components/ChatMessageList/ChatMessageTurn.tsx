@@ -48,7 +48,7 @@ interface ChatMessageTurnProps {
   sender: ChatMessageSender;
   name?: string;
   avatar?: ReactNode;
-  imageUrl?: string;
+  avatarUrl?: string;
   sentDate?: ChatMessageSentDate;
   onCopy?: () => void | Promise<void>;
   onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
@@ -91,7 +91,7 @@ export const ChatMessageTurn = ({
   sender,
   name,
   avatar,
-  imageUrl,
+  avatarUrl,
   sentDate,
   onCopy,
   onFeedback,
@@ -141,29 +141,29 @@ export const ChatMessageTurn = ({
   const date = parseSentDate(sentDate);
 
   assert(
-    showAvatars || (avatar === undefined && imageUrl === undefined),
-    'ChatMessage avatar and imageUrl are only available when ChatMessageList showAvatars is set.',
+    showAvatars || (avatar === undefined && avatarUrl === undefined),
+    'ChatMessage avatar and avatarUrl are only available when ChatMessageList showAvatars is set.',
   );
 
   assert(
-    sender !== 'user' || (avatar === undefined && imageUrl === undefined),
-    'ChatMessage avatar and imageUrl are for participant and assistant messages. User turns stay end-aligned.',
+    sender !== 'user' || (avatar === undefined && avatarUrl === undefined),
+    'ChatMessage avatar and avatarUrl are for participant and assistant messages. User turns stay end-aligned.',
   );
 
   assert(
-    sender !== 'system' || (avatar === undefined && imageUrl === undefined),
-    'ChatMessage avatar and imageUrl are for participant and assistant messages. System turns are centered text.',
+    sender !== 'system' || (avatar === undefined && avatarUrl === undefined),
+    'ChatMessage avatar and avatarUrl are for participant and assistant messages. System turns are centered text.',
   );
 
   assert(
-    avatar === undefined || imageUrl === undefined,
-    'ChatMessage avatar replaces the Avatar, so imageUrl would be ignored. Pass one or the other.',
+    avatar === undefined || avatarUrl === undefined,
+    'ChatMessage avatar replaces the Avatar, so avatarUrl would be ignored. Pass one or the other.',
   );
 
   const showsIdentity = sender === 'participant' || sender === 'assistant';
   const resolvedAvatar =
     showAvatars && showsIdentity && name !== undefined
-      ? (avatar ?? <Avatar name={name} imageUrl={imageUrl} />)
+      ? (avatar ?? <Avatar name={name} imageUrl={avatarUrl} />)
       : undefined;
   const showName = type === 'group' && showsIdentity;
   // Assistant and system text have no bubble padding, so they use the `small`
@@ -355,12 +355,7 @@ export const ChatMessageTurn = ({
               {nameHeading}
             </Box>
           ) : null}
-          <Box
-            className={[
-              styles.avatarSlot,
-              showName ? styles.avatarSlotWithName : undefined,
-            ]}
-          >
+          <Box className={styles.avatarSlot}>
             {avatarForTurn(resolvedAvatar)}
           </Box>
           {messages}
@@ -374,13 +369,14 @@ export const ChatMessageTurn = ({
       )}
     </>
   );
+  const messageStackSize = size === 'small' ? 'large' : 'xlarge';
 
   return (
     <Box
       component="li"
       display="flex"
       flexDirection="column"
-      gap={dayStarted ? 'large' : listGap}
+      gap={dayStarted ? messageStackSize : listGap}
     >
       {dayStarted ? (
         <Box

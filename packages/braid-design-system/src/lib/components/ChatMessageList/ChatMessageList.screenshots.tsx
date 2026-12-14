@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import { setChromatic } from 'braid-storybook/chromatic';
 
-import { Avatar, Box, ChatMessage, ChatMessageList, Text } from '../';
+import {
+  Box,
+  Card,
+  ChatMessage,
+  ChatMessageList,
+  Heading,
+  Stack,
+  Text,
+} from '../';
+import { Placeholder } from '../../playroom/components';
 import { BackgroundContrastTest } from '../../utils/BackgroundContrastTest';
 
 import { photoPlaceholderUrl } from '../Avatar/photoPlaceholder.css';
@@ -24,7 +33,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof ChatMessageList>;
 
-export const Direct: Story = {
+export const DirectWithDates: Story = {
+  name: 'Direct with dates',
   render: () => (
     <ChatMessageList label="Direct conversation" type="direct">
       <ChatMessage
@@ -46,6 +56,33 @@ export const Direct: Story = {
         name="You"
         sentDate={new Date('2026-10-23T09:42:00')}
       >
+        <Text>Sure, give me a minute.</Text>
+      </ChatMessage>
+      <ChatMessage
+        sender="user"
+        name="You"
+        sentDate={new Date('2026-10-23T09:43:00')}
+      >
+        <Text>I will send it through shortly.</Text>
+      </ChatMessage>
+    </ChatMessageList>
+  ),
+};
+
+export const DirectWithoutDates: Story = {
+  name: 'Direct without dates',
+  render: () => (
+    <ChatMessageList label="Direct conversation" type="direct">
+      <ChatMessage sender="participant" name="Alex Nguyen">
+        <Text>Can you summarise this role?</Text>
+      </ChatMessage>
+      <ChatMessage sender="participant" name="Alex Nguyen">
+        <Text>The hiring manager wants a short version.</Text>
+      </ChatMessage>
+      <ChatMessage sender="system">
+        <Text>Alex Nguyen shared role-brief.pdf.</Text>
+      </ChatMessage>
+      <ChatMessage sender="user" name="You">
         <Text>Sure, give me a minute.</Text>
       </ChatMessage>
       <ChatMessage sender="user" name="You">
@@ -104,7 +141,7 @@ export const WithAvatars: Story = {
       <ChatMessage
         sender="participant"
         name="Alex Nguyen"
-        imageUrl={photoPlaceholderUrl}
+        avatarUrl={photoPlaceholderUrl}
         sentDate={new Date('2026-10-23T09:40:00')}
       >
         <Text>Can you summarise this role?</Text>
@@ -119,7 +156,7 @@ export const WithAvatars: Story = {
       <ChatMessage
         sender="assistant"
         name="Assistant"
-        avatar={<Avatar name="Assistant" imageUrl={photoPlaceholderUrl} />}
+        avatar={<Placeholder width={32} height={32} shape="round" />}
         onCopy={() => undefined}
         onFeedback={() => undefined}
       >
@@ -176,30 +213,106 @@ export const SmallSize: Story = {
   ),
 };
 
-export const CustomContent: Story = {
-  name: 'Custom content',
-  render: () => (
-    <ChatMessageList label="Custom content conversation" type="direct">
+const CustomCard = ({
+  small,
+  title,
+  detail,
+}: {
+  small?: boolean;
+  title: string;
+  detail: string;
+}) => (
+  <Card>
+    <Stack space={small ? 'xsmall' : 'small'}>
+      {small ? (
+        <Text weight="strong" component="h5">
+          {title}
+        </Text>
+      ) : (
+        <Heading level="4">{title}</Heading>
+      )}
+      <Text size={small ? 'xsmall' : undefined} tone="secondary">
+        {detail}
+      </Text>
+    </Stack>
+  </Card>
+);
+
+const CustomContentExample = ({ size }: { size?: 'standard' | 'small' }) => {
+  const small = size === 'small';
+
+  return (
+    <ChatMessageList
+      label="Custom content conversation"
+      type="group"
+      size={size}
+    >
+      <ChatMessage sender="participant" name="Alex Nguyen">
+        <Text>Take a look at this role I found.</Text>
+      </ChatMessage>
+      <ChatMessage sender="participant" name="Alex Nguyen" variant="custom">
+        <CustomCard
+          small={small}
+          title="Senior Product Designer"
+          detail="Braid Design · Melbourne VIC"
+        />
+      </ChatMessage>
+      <ChatMessage
+        sender="participant"
+        name="Alex Nguyen"
+        sentDate={new Date('2026-10-23T09:41:00')}
+      >
+        <Text>Let me know if you want an introduction.</Text>
+      </ChatMessage>
       <ChatMessage sender="assistant" name="Assistant">
-        <Text>Here are the roles I found.</Text>
+        <Text>Here is a similar role you might like.</Text>
+      </ChatMessage>
+      <ChatMessage sender="assistant" name="Assistant" variant="custom">
+        <CustomCard
+          small={small}
+          title="Staff Product Designer"
+          detail="SEEK · Sydney NSW"
+        />
       </ChatMessage>
       <ChatMessage
         sender="assistant"
         name="Assistant"
-        variant="custom"
         onCopy={() => undefined}
+        onFeedback={() => undefined}
       >
-        <Box background="neutralLight" borderRadius="large" padding="small">
-          <Text size="xsmall">Sources: SEEK, LinkedIn</Text>
-        </Box>
+        <Text>
+          Both roles focus on design systems and candidate experience.
+        </Text>
+      </ChatMessage>
+      <ChatMessage sender="user" name="You">
+        <Text>I was also looking at this one.</Text>
       </ChatMessage>
       <ChatMessage sender="user" name="You" variant="custom">
-        <Box background="neutralLight" borderRadius="large" padding="small">
-          <Text size="xsmall">Attached: role-brief.pdf</Text>
-        </Box>
+        <CustomCard
+          small={small}
+          title="Lead Product Designer"
+          detail="Design Systems · Remote"
+        />
+      </ChatMessage>
+      <ChatMessage
+        sender="user"
+        name="You"
+        sentDate={new Date('2026-10-23T09:43:00')}
+      >
+        <Text>What do you think of this one?</Text>
       </ChatMessage>
     </ChatMessageList>
-  ),
+  );
+};
+
+export const CustomContent: Story = {
+  name: 'Custom content',
+  render: () => <CustomContentExample />,
+};
+
+export const CustomContentSmall: Story = {
+  name: 'Custom content (small)',
+  render: () => <CustomContentExample size="small" />,
 };
 
 export const Contrast: Story = {
