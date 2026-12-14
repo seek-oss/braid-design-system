@@ -129,6 +129,15 @@ export const ChatMessageTurn = ({
   const chatMessages = flattenChildren(children).filter(
     isValidElement,
   ) as ChatMessageElement[];
+  const isStreaming = chatMessages.some(
+    (message) => message.props.streaming === true,
+  );
+  const [hasStreamed, setHasStreamed] = useState(isStreaming);
+
+  if (isStreaming && !hasStreamed) {
+    setHasStreamed(true);
+  }
+
   const date = parseSentDate(sentDate);
 
   assert(
@@ -164,8 +173,10 @@ export const ChatMessageTurn = ({
   const openStackGap = size === 'small' ? 'small' : 'medium';
   const showSent =
     (sender === 'user' || sender === 'participant') && Boolean(date);
-  const showCopy = sender === 'assistant' && Boolean(onCopy);
-  const showFeedback = sender === 'assistant' && Boolean(onFeedback);
+  const showCopy = sender === 'assistant' && Boolean(onCopy) && !isStreaming;
+  const showFeedback =
+    sender === 'assistant' && Boolean(onFeedback) && !isStreaming;
+  const animateActions = !isStreaming && hasStreamed;
   const align = sender === 'user' ? 'right' : 'left';
   const showCopied = () => {
     // The turn can unmount while an async copy is still pending.
@@ -219,39 +230,45 @@ export const ChatMessageTurn = ({
     showCopy || showFeedback ? (
       <Inline space="small">
         {showCopy ? (
-          <ButtonIcon
-            icon={copied ? <IconTick tone="positive" /> : <IconCopy />}
-            label={copied ? translations.copySuccess : translations.copy}
-            variant="transparent"
-            size="small"
-            type="button"
-            // Does nothing while the success state shows, so it can't be repeated.
-            onClick={copied ? undefined : copy}
-          />
+          <Box className={animateActions ? styles.action : undefined}>
+            <ButtonIcon
+              icon={copied ? <IconTick tone="positive" /> : <IconCopy />}
+              label={copied ? translations.copySuccess : translations.copy}
+              variant="transparent"
+              size="small"
+              type="button"
+              // Does nothing while the success state shows, so it can't be repeated.
+              onClick={copied ? undefined : copy}
+            />
+          </Box>
         ) : null}
         {showFeedback ? (
-          <ButtonIcon
-            icon={<IconThumb />}
-            label={translations.feedbackPositive}
-            variant={feedback === 'positive' ? 'solid' : 'transparent'}
-            bleed
-            size="small"
-            type="button"
-            aria-pressed={feedback === 'positive'}
-            onClick={() => selectFeedback('positive')}
-          />
+          <Box className={animateActions ? styles.action : undefined}>
+            <ButtonIcon
+              icon={<IconThumb />}
+              label={translations.feedbackPositive}
+              variant={feedback === 'positive' ? 'solid' : 'transparent'}
+              bleed
+              size="small"
+              type="button"
+              aria-pressed={feedback === 'positive'}
+              onClick={() => selectFeedback('positive')}
+            />
+          </Box>
         ) : null}
         {showFeedback ? (
-          <ButtonIcon
-            icon={<IconThumb direction="down" />}
-            label={translations.feedbackNegative}
-            variant={feedback === 'negative' ? 'solid' : 'transparent'}
-            bleed
-            size="small"
-            type="button"
-            aria-pressed={feedback === 'negative'}
-            onClick={() => selectFeedback('negative')}
-          />
+          <Box className={animateActions ? styles.action : undefined}>
+            <ButtonIcon
+              icon={<IconThumb direction="down" />}
+              label={translations.feedbackNegative}
+              variant={feedback === 'negative' ? 'solid' : 'transparent'}
+              bleed
+              size="small"
+              type="button"
+              aria-pressed={feedback === 'negative'}
+              onClick={() => selectFeedback('negative')}
+            />
+          </Box>
         ) : null}
       </Inline>
     ) : null;

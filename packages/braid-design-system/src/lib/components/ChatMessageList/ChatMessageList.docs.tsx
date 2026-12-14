@@ -31,8 +31,13 @@ const incomingMessages: Array<{
 }> = [
   {
     sender: 'participant',
+    name: 'Frank Smith',
+    text: 'I sent you the new role.',
+  },
+  {
+    sender: 'participant',
     name: 'Alex Nguyen',
-    text: 'Can you summarise this role?',
+    text: 'Can you summarise it?',
   },
   {
     sender: 'system',
@@ -111,6 +116,8 @@ const IncomingConversation = () => {
             key={`${message.sender}-${index}`}
             sender={message.sender}
             name={message.name}
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
           >
             <Text>{message.text}</Text>
           </ChatMessage>
@@ -235,6 +242,8 @@ const StreamingConversation = () => {
               sender={message.sender}
               name={message.sender === 'user' ? 'You' : 'Assistant'}
               streaming={message.streaming}
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
             >
               <Text>{message.text}</Text>
             </ChatMessage>

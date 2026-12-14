@@ -450,6 +450,13 @@ export const usePinChatToEnd = (
           return;
         }
 
+        // If content below the anchor shrank (e.g. a thinking indicator
+        // swapping to a shorter first line), the browser may have clamped
+        // scrollTop before syncTrailingSpace restored scrollHeight.
+        if (!released.current && slideFrame.current === 0) {
+          jumpToTarget();
+        }
+
         syncAway(slideFrame.current !== 0);
         return;
       }

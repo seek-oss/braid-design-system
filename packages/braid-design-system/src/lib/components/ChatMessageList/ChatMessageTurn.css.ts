@@ -1,6 +1,7 @@
 import {
   createVar,
   globalStyle,
+  keyframes,
   style,
   styleVariants,
 } from '@vanilla-extract/css';
@@ -95,4 +96,29 @@ export const avatarSlot = style({
 
 export const avatarSlotWithName = style({
   gridRow: `2 / span ${chatMessageCount}`,
+});
+
+const actionReveal = keyframes({
+  from: {
+    opacity: 0,
+    transform: `translateY(${vars.grid})`,
+  },
+});
+
+export const action = style({
+  animation: `${actionReveal} 180ms ease-out backwards`,
+  animationDelay: '250ms',
+  selectors: {
+    '&:nth-child(2)': {
+      animationDelay: '300ms',
+    },
+    '&:nth-child(3)': {
+      animationDelay: '350ms',
+    },
+  },
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
+  },
 });

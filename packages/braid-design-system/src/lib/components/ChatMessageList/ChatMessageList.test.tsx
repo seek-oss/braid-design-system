@@ -21,6 +21,7 @@ import {
   messages,
 } from './ChatMessageList.css';
 import {
+  action,
   avatarGrid,
   avatarGridRowGap,
   avatarSlot,
@@ -2233,5 +2234,64 @@ describe('date stamps', () => {
     rerender(conversation(false));
 
     expect(log).not.toHaveAttribute('aria-busy');
+  });
+
+  it('hides copy and feedback actions while streaming and animates them in once complete', () => {
+    const conversation = (streaming: boolean) => (
+      <BraidTestProvider>
+        <ChatMessageList label="Conversation" type="direct">
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            streaming={streaming}
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>Hi</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation(true));
+    const [assistantTurn] = screen.getAllByRole('listitem');
+
+    expect(
+      within(assistantTurn).queryByRole('button', { name: 'Copy' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(assistantTurn).queryByRole('button', { name: 'Helpful' }),
+    ).not.toBeInTheDocument();
+
+    rerender(conversation(false));
+
+    expect(
+      within(assistantTurn).getByRole('button', { name: 'Copy' }),
+    ).toBeInTheDocument();
+    expect(assistantTurn.querySelectorAll(`.${action}`)).toHaveLength(3);
+  });
+
+  it('does not animate copy and feedback actions when the turn was not streaming', () => {
+    render(
+      <BraidTestProvider>
+        <ChatMessageList label="Conversation" type="direct">
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>Hi</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    const [assistantTurn] = screen.getAllByRole('listitem');
+
+    expect(
+      within(assistantTurn).getByRole('button', { name: 'Copy' }),
+    ).toBeInTheDocument();
+    expect(assistantTurn.querySelectorAll(`.${action}`)).toHaveLength(0);
   });
 });

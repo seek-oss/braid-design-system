@@ -162,13 +162,15 @@ export const ChatMessageList = ({
     ),
   );
   const lastIndex = groups.length - 1;
-  const anchorTurnIndex =
-    userMessageAnchor === 'top' && lastIndex >= 0
-      ? groups[lastIndex].sender === 'assistant' &&
-        groups[lastIndex - 1]?.sender === 'user'
+  let anchorTurnIndex: number | undefined;
+
+  if (userMessageAnchor === 'top' && lastIndex >= 0) {
+    anchorTurnIndex =
+      groups[lastIndex].sender === 'assistant' &&
+      groups[lastIndex - 1]?.sender === 'user'
         ? lastIndex - 1
-        : lastIndex
-      : undefined;
+        : lastIndex;
+  }
 
   const { awayFromEnd, scrollToEnd } = usePinChatToEnd(
     scrollerRef,
