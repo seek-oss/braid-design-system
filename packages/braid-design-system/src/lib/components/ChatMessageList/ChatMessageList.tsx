@@ -12,7 +12,9 @@ import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
 import { ScrollContainer } from '../ScrollContainer/ScrollContainer';
 import { IconArrow } from '../icons';
 import type { ReactNodeNoStrings } from '../private/ReactNodeNoStrings';
-import type { DataAttributeMap } from '../private/buildDataAttributes';
+import buildDataAttributes, {
+  type DataAttributeMap,
+} from '../private/buildDataAttributes';
 
 import {
   type ChatMessageListSize,
@@ -51,8 +53,8 @@ export interface ChatMessageListProps {
   showAvatars?: boolean;
   /**
    * Sets the default text size and the padding of messages.
-   * `small` uses `small` text and `small` padding. `standard` uses `standard`
-   * text and `medium` padding.
+   * `standard` (default) uses `standard` text and `medium` padding. `small`
+   * uses `small` text and `small` padding.
    */
   size?: ChatMessageListSize;
   /**
@@ -114,7 +116,7 @@ export const ChatMessageList = ({
   label,
   type,
   showAvatars = false,
-  size = 'small',
+  size = 'standard',
   formatDayStamp,
   formatTime,
   userMessageAnchor = 'bottom',
@@ -219,8 +221,7 @@ export const ChatMessageList = ({
           aria-label={label}
           aria-busy={isBusy || undefined}
           tabIndex={0}
-          data={data}
-          {...restProps}
+          {...buildDataAttributes({ data, validateRestProps: restProps })}
         >
           <ChatMessageListContext.Provider value={context}>
             {groups.map((group, index) => (

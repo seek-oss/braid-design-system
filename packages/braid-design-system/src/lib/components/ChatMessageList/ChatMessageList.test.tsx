@@ -614,8 +614,8 @@ describe('turns', () => {
     expect(screen.getByText('Alex Nguyen')).toHaveClass(hiddenVisually);
   });
 
-  it('uses the small row gap for assistant text in the avatar grid', () => {
-    render(
+  it('matches the assistant row gap in the avatar grid to the list size', () => {
+    const { rerender } = render(
       <BraidTestProvider>
         <ChatMessageList label="Conversation" type="direct" showAvatars>
           <ChatMessage
@@ -639,12 +639,43 @@ describe('turns', () => {
 
     const grid = document.querySelector(`.${CSS.escape(avatarGrid)}`);
 
-    expect(grid).toHaveClass(avatarGridRowGap.open);
+    expect(grid).toHaveClass(avatarGridRowGap.openStandard);
     expect(grid).not.toHaveClass(avatarGridRowGap.tight);
     expect(
       screen.getByRole('button', { name: 'Copy' }).closest(`.${styles.root}`),
     ).toBeNull();
     expect(grid).toContainElement(screen.getByRole('button', { name: 'Copy' }));
+
+    rerender(
+      <BraidTestProvider>
+        <ChatMessageList
+          label="Conversation"
+          type="direct"
+          size="small"
+          showAvatars
+        >
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            avatar={<Avatar name="Assistant" />}
+          >
+            First
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            Second
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    expect(document.querySelector(`.${CSS.escape(avatarGrid)}`)).toHaveClass(
+      avatarGridRowGap.openSmall,
+    );
   });
 
   it('renders a custom avatar unchanged', () => {
@@ -852,7 +883,7 @@ describe('turns', () => {
 
     const message = screen.getByText('Alex Nguyen joined the conversation.');
 
-    expect(message).toHaveClass(tone.secondary, textSizeTrimmed.xsmall);
+    expect(message).toHaveClass(tone.secondary, textSizeTrimmed.small);
     expect(message.parentElement).toHaveClass(
       ...classNamesFor({ textAlign: 'center' }),
     );
@@ -870,10 +901,10 @@ describe('turns', () => {
     );
   });
 
-  it('scales the name, sent time and system text up to small in the standard size', () => {
+  it('keeps the name, sent time and system text at small in the default size', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group" size="standard">
+        <ChatMessageList label="Conversation" type="group">
           <ChatMessage
             sender="participant"
             name="Alex Nguyen"
@@ -897,16 +928,19 @@ describe('turns', () => {
     ).toHaveClass(textSizeTrimmed.small);
   });
 
-  it('keeps the name, sent time and system text at xsmall in the default size', () => {
+  it('scales the name, sent time and system text down to xsmall in the small size', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
+        <ChatMessageList label="Conversation" type="group" size="small">
           <ChatMessage
             sender="participant"
             name="Alex Nguyen"
             sentDate={new Date('2026-10-23T09:42:00')}
           >
             <Text>Can you summarise this role?</Text>
+          </ChatMessage>
+          <ChatMessage sender="system">
+            <Text>Alex Nguyen joined the conversation.</Text>
           </ChatMessage>
         </ChatMessageList>
       </BraidTestProvider>,
@@ -915,6 +949,9 @@ describe('turns', () => {
     expect(screen.getByText('Alex Nguyen')).toHaveClass(textSizeTrimmed.xsmall);
     expect(
       document.querySelector(`.${CSS.escape(sentRow)}`)?.firstElementChild,
+    ).toHaveClass(textSizeTrimmed.xsmall);
+    expect(
+      screen.getByText('Alex Nguyen joined the conversation.'),
     ).toHaveClass(textSizeTrimmed.xsmall);
   });
 
@@ -1345,6 +1382,8 @@ describe('grouping', () => {
 
 describe('ChatMessage', () => {
   it('shows copy and feedback after an assistant turn', () => {
+    const onFeedback = vi.fn();
+
     render(
       <BraidTestProvider>
         <ChatMessageList label="Conversation" type="group">
@@ -1355,7 +1394,7 @@ describe('ChatMessage', () => {
             sender="assistant"
             name="Assistant"
             onCopy={() => undefined}
-            onFeedback={() => undefined}
+            onFeedback={onFeedback}
           >
             Second
           </ChatMessage>
@@ -1380,6 +1419,12 @@ describe('ChatMessage', () => {
 
     expect(good).toHaveAttribute('aria-pressed', 'true');
     expect(bad).toHaveAttribute('aria-pressed', 'false');
+    expect(onFeedback).toHaveBeenLastCalledWith('positive');
+
+    fireEvent.click(good);
+
+    expect(good).toHaveAttribute('aria-pressed', 'false');
+    expect(onFeedback).toHaveBeenLastCalledWith(undefined);
   });
 
   it('does not render text for the message', () => {
@@ -1400,14 +1445,26 @@ describe('ChatMessage', () => {
     expect(screen.getByText('Plain')).toHaveClass(styles.bubble);
     expect(screen.getByText('Custom').parentElement).toHaveClass(styles.bubble);
     expect(
-      document.querySelector(`.${CSS.escape(textSizeTrimmed.small)}`),
+      document.querySelector(`.${CSS.escape(textSizeTrimmed.standard)}`),
     ).toBeNull();
   });
 
   it('sets the default text size for text in a message', () => {
-    render(
+    const { rerender } = render(
       <BraidTestProvider>
         <ChatMessageList label="Conversation" type="group">
+          <ChatMessage sender="assistant" name="Assistant">
+            <Text>Reply</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </BraidTestProvider>,
+    );
+
+    expect(screen.getByText('Reply')).toHaveClass(textSizeTrimmed.standard);
+
+    rerender(
+      <BraidTestProvider>
+        <ChatMessageList label="Conversation" type="group" size="small">
           <ChatMessage sender="assistant" name="Assistant">
             <Text>Reply</Text>
           </ChatMessage>

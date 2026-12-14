@@ -60,9 +60,12 @@ export const avatarGridRowGap = styleVariants({
   tight: {
     rowGap: vars.grid,
   },
-  // assistant text has no bubble padding, so it uses the `small` space
-  open: {
+  // assistant text has no bubble padding, matching `openStackGap` for each size
+  openSmall: {
     rowGap: vars.space.small,
+  },
+  openStandard: {
+    rowGap: vars.space.medium,
   },
 });
 

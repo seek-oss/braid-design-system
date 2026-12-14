@@ -51,7 +51,7 @@ interface ChatMessageTurnProps {
   imageUrl?: string;
   sentDate?: ChatMessageSentDate;
   onCopy?: () => void | Promise<void>;
-  onFeedback?: (feedback: ChatMessageFeedback) => void;
+  onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
   children: ReactNode;
 }
 
@@ -122,8 +122,8 @@ export const ChatMessageTurn = ({
 
   const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
     list;
-  // Names, sent times and system text are `xsmall` in the default size. The
-  // standard size scales them up to `small`.
+  // Names, sent times and system text are `small` in the default size. The
+  // `small` size scales them down to `xsmall`.
   const captionSize = size === 'standard' ? 'small' : 'xsmall';
 
   const chatMessages = flattenChildren(children).filter(
@@ -216,8 +216,10 @@ export const ChatMessageTurn = ({
     );
   };
   const selectFeedback = (value: ChatMessageFeedback) => {
-    setFeedback((current) => (current === value ? undefined : value));
-    onFeedback?.(value);
+    const nextFeedback = feedback === value ? undefined : value;
+
+    setFeedback(nextFeedback);
+    onFeedback?.(nextFeedback);
   };
 
   const sentTime =
@@ -236,7 +238,6 @@ export const ChatMessageTurn = ({
               label={copied ? translations.copySuccess : translations.copy}
               variant="transparent"
               size="small"
-              type="button"
               // Does nothing while the success state shows, so it can't be repeated.
               onClick={copied ? undefined : copy}
             />
@@ -250,7 +251,6 @@ export const ChatMessageTurn = ({
               variant={feedback === 'positive' ? 'solid' : 'transparent'}
               bleed
               size="small"
-              type="button"
               aria-pressed={feedback === 'positive'}
               onClick={() => selectFeedback('positive')}
             />
@@ -264,7 +264,6 @@ export const ChatMessageTurn = ({
               variant={feedback === 'negative' ? 'solid' : 'transparent'}
               bleed
               size="small"
-              type="button"
               aria-pressed={feedback === 'negative'}
               onClick={() => selectFeedback('negative')}
             />
@@ -341,7 +340,11 @@ export const ChatMessageTurn = ({
         <Box
           className={[
             styles.avatarGrid,
-            open ? styles.avatarGridRowGap.open : styles.avatarGridRowGap.tight,
+            open
+              ? styles.avatarGridRowGap[
+                  size === 'small' ? 'openSmall' : 'openStandard'
+                ]
+              : styles.avatarGridRowGap.tight,
           ]}
           style={assignInlineVars({
             [styles.chatMessageCount]: String(Math.max(chatMessages.length, 1)),
@@ -377,7 +380,7 @@ export const ChatMessageTurn = ({
       component="li"
       display="flex"
       flexDirection="column"
-      gap={dayStarted ? 'large' : 'small'}
+      gap={dayStarted ? 'large' : listGap}
     >
       {dayStarted ? (
         <Box

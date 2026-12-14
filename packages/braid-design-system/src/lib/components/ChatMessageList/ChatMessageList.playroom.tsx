@@ -53,7 +53,7 @@ export const ChatMessageList: FC<
     }
     type={isType(type) ? type : 'group'}
     showAvatars={showAvatars === true}
-    size={isSize(size) ? size : 'small'}
+    size={isSize(size) ? size : undefined}
     userMessageAnchor={
       isUserMessageAnchor(userMessageAnchor) ? userMessageAnchor : 'bottom'
     }

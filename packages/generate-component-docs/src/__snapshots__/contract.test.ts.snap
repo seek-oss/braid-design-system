@@ -2861,7 +2861,7 @@ exports[`ChatMessage 1`] = `
     imageUrl?: string
     name?: string
     onCopy?: () => void | Promise<void>
-    onFeedback?: (feedback: ChatMessageFeedback) => void
+    onFeedback?: (feedback: ChatMessageFeedback | undefined) => void
     sender: 
         | "assistant"
         | "participant"
@@ -2892,7 +2892,6 @@ exports[`ChatMessageList 1`] = `
     size?: 
         | "small"
         | "standard"
-    streaming?: boolean
     translations?: {
         copy: string
         copySuccess: string
@@ -2903,6 +2902,9 @@ exports[`ChatMessageList 1`] = `
     type: 
         | "direct"
         | "group"
+    userMessageAnchor?: 
+        | "bottom"
+        | "top"
 },
 }
 `;

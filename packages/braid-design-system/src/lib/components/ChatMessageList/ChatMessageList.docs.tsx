@@ -44,7 +44,7 @@ const incomingMessages: Array<{
     text: 'Assistant joined the conversation.',
   },
   {
-    sender: 'participant',
+    sender: 'assistant',
     name: 'Assistant',
     text: 'This is a product designer role, working with the hiring team on candidate experience.',
   },
@@ -319,7 +319,10 @@ const docs: ComponentDocs = {
       <Text>
         Messages already on the page are not announced. Messages added after
         that are announced politely. Keep the list mounted and add to it, so the
-        conversation is announced once.
+        conversation is announced once. While an assistant message has{' '}
+        <Strong>streaming</Strong> set, the log is marked{' '}
+        <Strong>aria-busy</Strong> so assistive technology waits for the
+        finished reply rather than announcing each chunk.
       </Text>
       <Text>
         Each turn of messages from the same sender is one list item. Provide a{' '}
@@ -404,13 +407,15 @@ const docs: ComponentDocs = {
         label: 'Message content',
         description: (
           <Text>
-            Pass <Strong>Text</Strong> as the child of{' '}
-            <Strong>ChatMessage</Strong>, as you would in a{' '}
+            Pass <TextLink href="/components/Text">Text</TextLink> as the child
+            of <Strong>ChatMessage</Strong>, as you would in a{' '}
             <TextLink href="/components/Table">TableCell</TextLink>. A message
-            can also hold other content, such as a <Strong>Stack</Strong> or a{' '}
-            <Strong>List</Strong>. <Strong>Text</Strong> uses the list{' '}
-            <Strong>size</Strong>. In a <Strong>system</Strong> message it is
-            secondary. Set <Strong>size</Strong> or <Strong>tone</Strong> on{' '}
+            can also hold other content, such as a{' '}
+            <TextLink href="/components/Stack">Stack</TextLink> or a{' '}
+            <TextLink href="/components/List">List</TextLink>.{' '}
+            <Strong>Text</Strong> uses the list <Strong>size</Strong>. In a{' '}
+            <Strong>system</Strong> message it is secondary. Set{' '}
+            <Strong>size</Strong> or <Strong>tone</Strong> on{' '}
             <Strong>Text</Strong> to choose them yourself.
           </Text>
         ),
@@ -458,7 +463,7 @@ const docs: ComponentDocs = {
                   borderRadius="large"
                   padding="small"
                 >
-                  <Text size="xsmall">Sources: Seek, LinkedIn</Text>
+                  <Text size="xsmall">Sources: SEEK, LinkedIn</Text>
                 </Box>
               </ChatMessage>
             </ChatMessageList>,
@@ -635,14 +640,14 @@ const docs: ComponentDocs = {
         description: (
           <Text>
             Set <Strong>size</Strong> on <Strong>ChatMessageList</Strong> to{' '}
-            <Strong>small</Strong> or <Strong>standard</Strong>. The default is{' '}
-            <Strong>small</Strong>. This sets the text size and the padding of{' '}
-            <Strong>user</Strong> and <Strong>participant</Strong> messages.
+            <Strong>standard</Strong> or <Strong>small</Strong>. The default is{' '}
+            <Strong>standard</Strong>. This sets the text size and the padding
+            of <Strong>user</Strong> and <Strong>participant</Strong> messages.
           </Text>
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="group" size="standard">
+            <ChatMessageList label="Conversation" type="group" size="small">
               <ChatMessage sender="participant" name="Alex Nguyen">
                 <Text>Can you summarise this role?</Text>
               </ChatMessage>
@@ -784,8 +789,8 @@ const docs: ComponentDocs = {
             </Text>
           </Stack>
         ),
-        Example: () =>
-          source(
+        Example: () => {
+          const { value } = source(
             <ChatMessageList label="Conversation" type="direct" showAvatars>
               <ChatMessage
                 sender="participant"
@@ -815,7 +820,47 @@ const docs: ComponentDocs = {
                 </Text>
               </ChatMessage>
             </ChatMessageList>,
-          ),
+          );
+
+          const { code } = source(
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                imageUrl="https://example.com/photo.jpg"
+                sentDate={new Date('2026-10-23T09:41:00')}
+              >
+                <Text>Can you summarise this role?</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                sentDate={new Date('2026-10-23T09:41:00')}
+              >
+                <Text>The hiring manager wants a short version.</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="assistant"
+                name="Assistant"
+                avatar={
+                  <Avatar
+                    name="Assistant"
+                    imageUrl="https://example.com/photo.jpg"
+                  />
+                }
+                onCopy={() => undefined}
+                onFeedback={() => undefined}
+              >
+                <Text>
+                  This is a product designer role, working with the hiring team
+                  on candidate experience.
+                </Text>
+              </ChatMessage>
+            </ChatMessageList>,
+          );
+
+          return { code, value };
+        },
       },
     ],
     interaction: [
@@ -853,7 +898,8 @@ const docs: ComponentDocs = {
             message to show positive and negative buttons. Choosing a response
             calls <Strong>onFeedback</Strong> with <Strong>positive</Strong> or{' '}
             <Strong>negative</Strong>. Choosing the same response again clears
-            it.
+            it and calls <Strong>onFeedback</Strong> with{' '}
+            <Strong>undefined</Strong>.
           </Text>
         ),
         Example: () =>
@@ -962,13 +1008,13 @@ const docs: ComponentDocs = {
               <Text>Don&rsquo;t use ChatMessageList:</Text>
               <List space="large">
                 <Text>
-                  for a status outside the conversation. Use{' '}
+                  for a status outside the conversation (use{' '}
                   <TextLink href="/components/Notice">Notice</TextLink> or{' '}
-                  <TextLink href="/components/Alert">Alert</TextLink>
+                  <TextLink href="/components/Alert">Alert</TextLink> instead)
                 </Text>
                 <Text>
                   for a comment or review that is not part of a back-and-forth
-                  conversation
+                  conversation.
                 </Text>
               </List>
             </Stack>
@@ -983,7 +1029,14 @@ const docs: ComponentDocs = {
             data={{ testid: 'conversation' }}
             // => data-testid="conversation"
           >
-            ...
+            <ChatMessage
+              sender="user"
+              name="You"
+              data={{ testid: 'message-1' }}
+              // => data-testid="message-1"
+            >
+              ...
+            </ChatMessage>
           </ChatMessageList>
         `,
         supportsNativeSyntax: false,

@@ -64,7 +64,7 @@ export interface ChatMessageProps {
    */
   onCopy?: () => void | Promise<void>;
   /** Shows feedback buttons under an `assistant` turn. */
-  onFeedback?: (feedback: ChatMessageFeedback) => void;
+  onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
   /**
    * Marks an `assistant` reply that is still being generated. While it is set,
    * the log is marked `aria-busy`, so assistive technology waits for the
