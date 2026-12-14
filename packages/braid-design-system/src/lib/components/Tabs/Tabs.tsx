@@ -69,6 +69,7 @@ const getActiveTabLinePosition = (
 export const Tabs: FC<TabsProps> = (props) => {
   const tabsContext = useContext(TabsContext);
   const tabsContentRef = useRef<HTMLElement>(null);
+  const tabListRef = useRef<HTMLElement>(null);
   const [activeTabPosition, setActiveTabPosition] = useState(
     tabLinePositionDefault,
   );
@@ -138,7 +139,31 @@ export const Tabs: FC<TabsProps> = (props) => {
     tabsContext.tabButtonElements[selectedTabIndex.toString()];
 
   useIsomorphicLayoutEffect(() => {
-    setActiveTabPosition(getActiveTabLinePosition(selectedTabButtonEl));
+    if (!selectedTabButtonEl) {
+      setActiveTabPosition(tabLinePositionDefault);
+      return;
+    }
+
+    const updatePosition = () => {
+      const next = getActiveTabLinePosition(selectedTabButtonEl);
+
+      if (next.width > 0) {
+        setActiveTabPosition((prev) =>
+          prev.left === next.left && prev.width === next.width ? prev : next,
+        );
+      }
+    };
+
+    updatePosition();
+
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(selectedTabButtonEl);
+
+    if (tabListRef.current) {
+      observer.observe(tabListRef.current);
+    }
+
+    return () => observer.disconnect();
   }, [selectedTabButtonEl, size]);
 
   return (
@@ -178,6 +203,7 @@ export const Tabs: FC<TabsProps> = (props) => {
                 zIndex={1}
               >
                 <Box
+                  ref={tabListRef}
                   {...a11y.tabListProps({ label })}
                   display="flex"
                   {...buildDataAttributes({

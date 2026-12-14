@@ -1,5 +1,50 @@
 # braid-design-system
 
+## 34.12.0
+
+### Minor Changes
+
+- **ScrollContainer:** Add component ([#2209](https://github.com/seek-oss/braid-design-system/pull/2209))
+  
+  Provides scroll affordance for content that overflows its container.
+  
+  **EXAMPLE USAGE:**
+  
+  ```jsx
+  <ScrollContainer>
+    <Inline space="small" noWrap>
+      ...
+    </Inline>
+  </ScrollContainer>
+  ```
+- **Tag:** Add toggle interaction state ([#2226](https://github.com/seek-oss/braid-design-system/pull/2226))
+  
+  Adds `onToggle`, `toggleLabel`, and `pressed` props to support toggling a tag between an outlined and solid filled appearance.
+  
+  **EXAMPLE USAGE:**
+  
+  ```jsx
+  <Tag
+    pressed={pressed}
+    onToggle={() => {
+      ...
+    }}
+    toggleLabel={pressed ? 'Deselect Tag' : 'Select Tag'}
+  >
+    Tag
+  </Tag>
+  ```
+
+### Patch Changes
+
+- **Tag:** Update visual design for actionable tags ([#2226](https://github.com/seek-oss/braid-design-system/pull/2226))
+  
+  Tags using `onAdd` or `onClear` now use a neutral keylined style and render the entire tag as a single interactive button.
+- **Tabs:** Migrate scroll affordance to ScrollContainer ([#2209](https://github.com/seek-oss/braid-design-system/pull/2209))
+- **Tabs:** Update selected indicator width when tab size changes ([#2230](https://github.com/seek-oss/braid-design-system/pull/2230))
+  
+  Fixes an issue where the selected tab indicator would not resize or reposition when a tab's dimensions changed after initial render (e.g. an async `Badge` appearing on a tab).
+
 ## 34.11.1
 
 ### Patch Changes
