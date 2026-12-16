@@ -70,7 +70,7 @@ export const searchItems: SearchItem[] = [
       name: doc.name,
       path: `/components/${doc.name}`,
       category: 'Components' as const,
-      hasProps: true,
+      hasProps: doc.name !== 'Icon',
     })),
 
   // Patterns

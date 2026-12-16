@@ -125,6 +125,7 @@ const routes: SkuConfig['routes'] = [
   patternCatalog.map((entry) => ({ route: `/patterns/${entry.slug}` })),
   { route: '/patterns/revealing-secondary-information' },
   { route: '/components', name: 'components' }, // Pre-rendering this route for url backwards compatibility.
+  { route: '/components/Icon' },
   [...componentNames, ...testNames].flatMap((name) =>
     [
       { route: `/components/${name}` },

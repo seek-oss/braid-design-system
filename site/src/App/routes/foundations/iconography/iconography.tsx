@@ -1,43 +1,56 @@
-import { Stack, Heading } from 'braid-design-system';
-import { Outlet, Route } from 'react-router';
+import { Stack, Heading, Text, TextLink } from 'braid-design-system';
+import { Navigate, Outlet, Route, useLocation } from 'react-router';
 
 import type { Page } from '../../../../types';
-import {
-  DocNavigationBar,
-  DocNavigationItem,
-} from '../../../DocNavigation/DocNavigation';
 import { PageTitle } from '../../../Seo/PageTitle';
+import { iconographyPath, legacyIconographyHashMap } from '../iconDocs';
 
 import { IconsBrowse } from './IconsBrowse';
-import { IconsDetails } from './IconsDetails';
 
-const Iconography = () => (
-  <Stack space="xlarge">
-    <Heading component="h1" level="2">
-      <PageTitle title="Iconography Foundation" />
-      Iconography
-    </Heading>
+const RedirectToIconography = () => {
+  const { state } = useLocation();
 
-    <DocNavigationBar title="Subnavigation">
-      <DocNavigationItem href="/foundations/iconography">
-        Details
-      </DocNavigationItem>
-      <DocNavigationItem href="/foundations/iconography/browse">
-        Browse
-      </DocNavigationItem>
-    </DocNavigationBar>
+  return <Navigate to={iconographyPath} replace={true} state={state} />;
+};
 
-    <Outlet />
-  </Stack>
-);
+const Iconography = () => {
+  const { hash } = useLocation();
+
+  if (hash && hash in legacyIconographyHashMap) {
+    return (
+      <Navigate
+        to={`/components/Icon${legacyIconographyHashMap[hash]}`}
+        replace={true}
+      />
+    );
+  }
+
+  return (
+    <Stack space="xlarge">
+      <Stack space="medium">
+        <Heading component="h1" level="2">
+          <PageTitle title="Iconography Foundation" />
+          Iconography
+        </Heading>
+        <Text>
+          Browse the full set of Braid icons. For usage guidance on sizing,
+          tones, accessibility, and custom icons, see{' '}
+          <TextLink href="/components/Icon">Icon</TextLink>.
+        </Text>
+      </Stack>
+
+      <Outlet />
+    </Stack>
+  );
+};
 
 const page: Page = {
   title: 'Iconography',
   element: <Iconography />,
   children: (
     <>
-      <Route path="" element={<IconsDetails />} />
-      <Route path="browse" element={<IconsBrowse />} />
+      <Route path="" element={<IconsBrowse />} />
+      <Route path="browse" element={<RedirectToIconography />} />
     </>
   ),
 };

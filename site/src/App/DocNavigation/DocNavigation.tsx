@@ -72,7 +72,7 @@ interface DocNavigationItemProps {
   badgeTitle?: string;
   children: ReactNode;
 }
-export const DocNavigationItem = ({
+const DocNavigationItem = ({
   href,
   badge,
   children,
@@ -160,10 +160,7 @@ interface DocNavigationBarProps {
   title: string;
   children: ReactNode;
 }
-export const DocNavigationBar = ({
-  title,
-  children,
-}: DocNavigationBarProps) => {
+const DocNavigationBar = ({ title, children }: DocNavigationBarProps) => {
   const navigationItems = flattenChildren(children);
 
   assert(
@@ -222,6 +219,7 @@ export const DocNavigation = () => {
   let docs: DocsProviderContextValue['docs'];
   const isPatternDocs = docsType === 'patterns';
   const isFoundationPage = isFoundationPageDoc(docsType, docsName);
+  const isIconsOverview = docsType === 'components' && docsName === 'Icon';
   let docsTitle = docsName;
   if (isPatternDocs) {
     docsTitle = getPatternEntry(docsName).title;
@@ -238,6 +236,8 @@ export const DocNavigation = () => {
   } else if (isCssDoc(docsType, docsName)) {
     history = getHistory(getCssDocFileName(docsName));
     docs = getCssDoc(docsName);
+  } else if (isIconsOverview) {
+    docs = getComponentDocs(docsName);
   } else {
     snippets = getComponentSnippets(docsName) || [];
 
@@ -268,7 +268,7 @@ export const DocNavigation = () => {
               icon={<IconChevron direction="left" />}
               onClick={(e) => {
                 e.preventDefault();
-                navigate('/foundations/iconography/browse', {
+                navigate(iconographyPath, {
                   state: { iconBrowseSearch },
                 });
               }}
@@ -276,7 +276,7 @@ export const DocNavigation = () => {
           ) : null}
           <Heading level="1">{docsTitle}</Heading>
         </Inline>
-        {isPatternDocs || isFoundationPage ? null : (
+        {isPatternDocs || isFoundationPage || isIconsOverview ? null : (
           <DocNavigationBar title="Subnavigation">
             <DocNavigationItem href={docsPath}>Details</DocNavigationItem>
             {showComponentProps ? (

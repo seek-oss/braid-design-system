@@ -12,6 +12,7 @@ import type {
 } from '../types';
 import undocumentedExports from '../undocumentedExports.json';
 
+import iconDocs from './routes/components/icon/Icon.docs';
 import {
   cssFoundationDocs,
   getCssDocFileName,
@@ -57,6 +58,10 @@ const templateDocsContext = import.meta.glob<TemplateDocs>(
 );
 
 export const getComponentDocs = (componentName: string) => {
+  if (componentName === 'Icon') {
+    return iconDocs;
+  }
+
   const normalizedComponentRoute = /^icon/i.test(componentName)
     ? `./icons/${componentName}/${componentName}.docs.tsx`
     : `./${componentName}/${componentName}.docs.tsx`;
@@ -120,11 +125,13 @@ export const documentedCss = documentedCssNames.map((name) => {
   return { name, ...docs };
 });
 
-export const documentedComponents = documentedComponentNames.map((name) => {
-  const docs = getComponentDocs(name);
+export const documentedComponents = [...documentedComponentNames, 'Icon']
+  .sort()
+  .map((name) => {
+    const docs = getComponentDocs(name);
 
-  return { name, ...docs };
-});
+    return { name, ...docs };
+  });
 
 export const categorisedComponents = documentedComponents.reduce(
   (acc, component) => ({
