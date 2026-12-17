@@ -11,7 +11,7 @@
     "noUnusedLocals": true,
     "strict": true,
     "jsx": "preserve",
-    "lib": ["dom", "ES2022"],
+    "lib": ["dom", "dom.iterable", "ES2022"],
     "target": "ES2022",
     "paths": {
       "site/*": ["./site/src/*"],
