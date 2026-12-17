@@ -6,11 +6,15 @@ on:
       - master
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   chromatic:
     name: Run Chromatic
     if: github.head_ref == 'changeset-release/master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       CI: true
     steps:
@@ -21,6 +25,7 @@ jobs:
           # Filter by `blob:none` to avoid downloading unnecessary file contents.
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
