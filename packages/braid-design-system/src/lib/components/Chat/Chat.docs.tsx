@@ -12,7 +12,6 @@ import {
   Chat,
   ChatMessage,
   ChatMessageList,
-  ContentBlock,
   Heading,
   IconLanguage,
   IconRefresh,
@@ -166,10 +165,21 @@ const constrainedMessages = [
   },
 ];
 
-const ConstrainedConversation = () => (
-  <Box style={{ height: 280 }}>
-    <Chat>
-      <ContentBlock width="small">
+const FooterConversation = () => {
+  const [draft, setDraft] = useState('');
+
+  return (
+    <Box style={{ height: 280 }}>
+      <Chat
+        footer={
+          <Textarea
+            aria-label="Message"
+            placeholder="Type a message"
+            value={draft}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+          />
+        }
+      >
         <ChatMessageList label="Conversation" type="group">
           {constrainedMessages.map((message, index) => (
             <ChatMessage
@@ -187,47 +197,6 @@ const ConstrainedConversation = () => (
             </ChatMessage>
           ))}
         </ChatMessageList>
-      </ContentBlock>
-    </Chat>
-  </Box>
-);
-
-const FooterConversation = () => {
-  const [draft, setDraft] = useState('');
-
-  return (
-    <Box style={{ height: 280 }}>
-      <Chat
-        footer={
-          <ContentBlock width="small">
-            <Textarea
-              aria-label="Message"
-              placeholder="Type a message"
-              value={draft}
-              onChange={(event) => setDraft(event.currentTarget.value)}
-            />
-          </ContentBlock>
-        }
-      >
-        <ContentBlock width="small">
-          <ChatMessageList label="Conversation" type="group">
-            {constrainedMessages.map((message, index) => (
-              <ChatMessage
-                key={index}
-                sender={message.sender}
-                name={message.name}
-                onCopy={
-                  message.sender === 'assistant' ? () => undefined : undefined
-                }
-                onFeedback={
-                  message.sender === 'assistant' ? () => undefined : undefined
-                }
-              >
-                <Text>{message.text}</Text>
-              </ChatMessage>
-            ))}
-          </ChatMessageList>
-        </ContentBlock>
       </Chat>
     </Box>
   );
@@ -941,50 +910,6 @@ const docs: ComponentDocs = {
         }),
       },
       {
-        label: 'Constrained width',
-        description: (
-          <Stack space="large">
-            <Text>
-              To limit the width of a conversation on a wider page, wrap{' '}
-              <Strong>ChatMessageList</Strong> (and any <Strong>footer</Strong>)
-              in a{' '}
-              <TextLink href="/components/ContentBlock">ContentBlock</TextLink>.
-              The scroll area still spans the full width, so the reader can
-              scroll with the mouse over the space around the list. You can also
-              wrap the content in a{' '}
-              <TextLink href="/components/Box">Box</TextLink> with padding to
-              offset the conversation beside a side panel while keeping the
-              scrollbar at the edge.
-            </Text>
-          </Stack>
-        ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat>
-                <ContentBlock width="small">
-                  <ChatMessageList label="Conversation" type="group">
-                    <ChatMessage sender="participant" name="Frank Smith">
-                      <Text>I sent you the new role.</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="user" name="You">
-                      <Text>Can you summarise the responsibilities?</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="assistant" name="Assistant">
-                      <Text>
-                        You will own end-to-end design across search and
-                        applications.
-                      </Text>
-                    </ChatMessage>
-                  </ChatMessageList>
-                </ContentBlock>
-              </Chat>
-            </Box>
-          `,
-          value: <ConstrainedConversation />,
-        }),
-      },
-      {
         label: 'Footer',
         description: (
           <Stack space="large">
@@ -992,13 +917,7 @@ const docs: ComponentDocs = {
               Pass <Strong>footer</Strong> to <Strong>Chat</Strong> to render
               content below the conversation, such as a prompt composer. The
               footer stays fixed while the list scrolls, and it is not part of
-              the scroll area.
-            </Text>
-            <Text>
-              Wrap the footer in a{' '}
-              <TextLink href="/components/ContentBlock">ContentBlock</TextLink>{' '}
-              or <TextLink href="/components/Box">Box</TextLink> to match the
-              width and offset of the conversation above it, so the two line up.
+              the scroll area or the message list.
             </Text>
           </Stack>
         ),
@@ -1007,24 +926,20 @@ const docs: ComponentDocs = {
             <Box style={{ height: 280 }}>
               <Chat
                 footer={
-                  <ContentBlock width="small">
-                    <Textarea
-                      aria-label="Message"
-                      placeholder="Type a message"
-                    />
-                  </ContentBlock>
+                  <Textarea
+                    aria-label="Message"
+                    placeholder="Type a message"
+                  />
                 }
               >
-                <ContentBlock width="small">
-                  <ChatMessageList label="Conversation" type="group">
-                    <ChatMessage sender="participant" name="Frank Smith">
-                      <Text>I sent you the new role.</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="user" name="You">
-                      <Text>Can you summarise the responsibilities?</Text>
-                    </ChatMessage>
-                  </ChatMessageList>
-                </ContentBlock>
+                <ChatMessageList label="Conversation" type="group">
+                  <ChatMessage sender="participant" name="Frank Smith">
+                    <Text>I sent you the new role.</Text>
+                  </ChatMessage>
+                  <ChatMessage sender="user" name="You">
+                    <Text>Can you summarise the responsibilities?</Text>
+                  </ChatMessage>
+                </ChatMessageList>
               </Chat>
             </Box>
           `,
