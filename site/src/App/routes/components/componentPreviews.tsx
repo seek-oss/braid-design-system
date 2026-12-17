@@ -14,6 +14,7 @@ import {
   ButtonLink,
   Card,
   ChatMessage,
+  Chat,
   ChatMessageList,
   Checkbox,
   Column,
@@ -466,34 +467,36 @@ export const componentPreviews: Partial<
         </Card>,
       ),
   },
-  ChatMessageList: {
+  Chat: {
     stageWidth: 400,
     Example: () =>
       source(
-        <ChatMessageList
-          label="Chat Message List"
-          type="direct"
-          size="small"
-          showAvatars
-        >
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            imageUrl={photoExampleUrl}
+        <Chat>
+          <ChatMessageList
+            label="Chat Message List"
+            type="direct"
+            size="small"
+            showAvatars
           >
-            <Text>I sent you the new role.</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            imageUrl={photoExampleUrl}
-          >
-            <Text>Have a look when you have time.</Text>
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            <Text>Looks good to me.</Text>
-          </ChatMessage>
-        </ChatMessageList>,
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              imageUrl={photoExampleUrl}
+            >
+              <Text>I sent you the new role.</Text>
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              imageUrl={photoExampleUrl}
+            >
+              <Text>Have a look when you have time.</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              <Text>Looks good to me.</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>,
       ),
   },
   Checkbox: {

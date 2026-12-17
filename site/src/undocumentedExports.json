@@ -2,6 +2,7 @@
   "components": [
     "AccordionItem",
     "ChatMessage",
+    "ChatMessageList",
     "Bullet",
     "BoxRenderer",
     "Column",

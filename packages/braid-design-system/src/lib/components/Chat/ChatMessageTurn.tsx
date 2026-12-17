@@ -249,7 +249,6 @@ export const ChatMessageTurn = ({
               icon={<IconThumb />}
               label={translations.feedbackPositive}
               variant={feedback === 'positive' ? 'solid' : 'transparent'}
-              bleed
               size="small"
               aria-pressed={feedback === 'positive'}
               onClick={() => selectFeedback('positive')}
@@ -262,7 +261,6 @@ export const ChatMessageTurn = ({
               icon={<IconThumb direction="down" />}
               label={translations.feedbackNegative}
               variant={feedback === 'negative' ? 'solid' : 'transparent'}
-              bleed
               size="small"
               aria-pressed={feedback === 'negative'}
               onClick={() => selectFeedback('negative')}
@@ -355,7 +353,12 @@ export const ChatMessageTurn = ({
               {nameHeading}
             </Box>
           ) : null}
-          <Box className={styles.avatarSlot}>
+          <Box
+            className={[
+              styles.avatarSlot,
+              nameHeading ? styles.avatarSlotWithName : undefined,
+            ]}
+          >
             {avatarForTurn(resolvedAvatar)}
           </Box>
           {messages}

@@ -2,7 +2,7 @@ import {
   pinTarget,
   slackBeyondScroll,
   trailingSpaceForAnchor,
-} from './pinChatToEnd';
+} from './anchorChatMessage';
 
 describe('slackBeyondScroll', () => {
   it('moves the whole growth when the list is not scrolling yet', () => {

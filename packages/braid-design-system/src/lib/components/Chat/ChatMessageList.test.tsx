@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
-import { ChatMessage, ChatMessageList } from '..';
+import { Box, Chat, ChatMessage, ChatMessageList, ContentBlock } from '..';
 import { BraidTestProvider } from '../../../test';
 import { atoms } from '../../css/atoms/atoms';
 import { Avatar } from '../Avatar/Avatar';
@@ -14,17 +14,15 @@ import { textSizeTrimmed, tone } from '../../css/typography.css';
 import { size as avatarSizes } from '../Avatar/Avatar.css';
 import { root as hiddenVisually } from '../HiddenVisually/HiddenVisually.css';
 import { direction as scrollDirection } from '../ScrollContainer/ScrollContainer.css';
+import { jumpToLatest, jumpToLatestHidden } from './Chat.css';
 import * as styles from './ChatMessage.css';
-import {
-  jumpToLatest,
-  jumpToLatestHidden,
-  messages,
-} from './ChatMessageList.css';
+import { messages, messagesWithFooter } from './ChatMessageList.css';
 import {
   action,
   avatarGrid,
   avatarGridRowGap,
   avatarSlot,
+  avatarSlotWithName,
   chatMessageCount,
   sentRow,
   tight,
@@ -42,6 +40,9 @@ const chatMessageCountOf = (grid: Element | null) => {
 const classNamesFor = (value: Parameters<typeof atoms>[0]) =>
   atoms(value).split(' ').filter(Boolean);
 
+const scrollerFor = (log: HTMLElement) =>
+  log.closest<HTMLElement>(`.${scrollDirection.vertical}`);
+
 const bubbleFor = (text: string) => {
   const message = screen.getByText(text);
   const bubble = message.parentElement;
@@ -57,14 +58,16 @@ describe('ChatMessageList', () => {
   it('renders a named log around an ordered list of turns', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            Hi
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              Hi
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -74,15 +77,13 @@ describe('ChatMessageList', () => {
     expect(log).toHaveClass(
       ...classNamesFor({
         gap: 'large',
-        overflow: 'hidden',
-        paddingBottom: 'xxsmall',
         outline: 'focus',
       }),
       messages,
     );
     expect(log).toHaveAttribute('tabindex', '0');
     expect(within(log).getAllByRole('listitem')).toHaveLength(2);
-    expect(log.parentElement).toHaveClass(
+    expect(scrollerFor(log)).toHaveClass(
       ...classNamesFor({ height: 'full' }),
       scrollDirection.vertical,
     );
@@ -91,15 +92,17 @@ describe('ChatMessageList', () => {
   it('puts data attributes on the log', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="group"
-          data={{ testid: 'conversation' }}
-        >
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="group"
+            data={{ testid: 'conversation' }}
+          >
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -112,24 +115,28 @@ describe('ChatMessageList', () => {
   it('opens on the latest message and follows growth only from the end', () => {
     const conversation = (count: number) => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          {Array.from({ length: count }, (_, index) => (
-            <ChatMessage
-              key={index}
-              sender={index % 2 === 0 ? 'participant' : 'user'}
-              name={index % 2 === 0 ? 'Alex Nguyen' : 'You'}
-            >
-              Message {index}
-            </ChatMessage>
-          ))}
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            {Array.from({ length: count }, (_, index) => (
+              <ChatMessage
+                key={index}
+                sender={index % 2 === 0 ? 'participant' : 'user'}
+                name={index % 2 === 0 ? 'Alex Nguyen' : 'You'}
+              >
+                Message {index}
+              </ChatMessage>
+            ))}
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation(1));
-    const scroller = screen.getByRole('log', {
-      name: 'Conversation',
-    }).parentElement;
+    const scroller = scrollerFor(
+      screen.getByRole('log', {
+        name: 'Conversation',
+      }),
+    );
 
     if (!scroller) {
       throw new Error('ChatMessageList log has no scroll container');
@@ -179,20 +186,22 @@ describe('ChatMessageList', () => {
   it('opens a message taller than the list at its top', () => {
     const conversation = (text: string) => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            {text}
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              {text}
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation('Short'));
     const log = screen.getByRole('log', { name: 'Conversation' });
-    const scroller = log.parentElement;
+    const scroller = scrollerFor(log);
     const latest = log.querySelectorAll(`.${styles.root}`).item(1);
 
     if (!scroller || !(latest instanceof HTMLElement)) {
@@ -258,22 +267,24 @@ describe('ChatMessageList', () => {
   it('leaves a reader at the top of a tall message when a later one arrives', () => {
     const conversation = (followUp?: string) => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="assistant" name="Assistant">
-            A long answer
-          </ChatMessage>
-          {followUp ? (
-            <ChatMessage sender="user" name="You">
-              {followUp}
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="assistant" name="Assistant">
+              A long answer
             </ChatMessage>
-          ) : null}
-        </ChatMessageList>
+            {followUp ? (
+              <ChatMessage sender="user" name="You">
+                {followUp}
+              </ChatMessage>
+            ) : null}
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation());
     const log = screen.getByRole('log', { name: 'Conversation' });
-    const scroller = log.parentElement;
+    const scroller = scrollerFor(log);
     const latest = log.querySelector(`.${styles.root}`);
 
     if (!scroller || !(latest instanceof HTMLElement)) {
@@ -324,24 +335,28 @@ describe('ChatMessageList', () => {
   it('shows a jump to latest button while the reader is away from the end', () => {
     const conversation = (count: number) => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          {Array.from({ length: count }, (_, index) => (
-            <ChatMessage
-              key={index}
-              sender={index % 2 === 0 ? 'participant' : 'user'}
-              name={index % 2 === 0 ? 'Alex Nguyen' : 'You'}
-            >
-              Message {index}
-            </ChatMessage>
-          ))}
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            {Array.from({ length: count }, (_, index) => (
+              <ChatMessage
+                key={index}
+                sender={index % 2 === 0 ? 'participant' : 'user'}
+                name={index % 2 === 0 ? 'Alex Nguyen' : 'You'}
+              >
+                Message {index}
+              </ChatMessage>
+            ))}
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation(2));
-    const scroller = screen.getByRole('log', {
-      name: 'Conversation',
-    }).parentElement;
+    const scroller = scrollerFor(
+      screen.getByRole('log', {
+        name: 'Conversation',
+      }),
+    );
 
     if (!scroller) {
       throw new Error('ChatMessageList log has no scroll container');
@@ -418,9 +433,11 @@ describe('ChatMessageList', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <span>Nope</span>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <span>Nope</span>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/Only ChatMessage elements/);
@@ -430,11 +447,13 @@ describe('ChatMessageList', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="" type="group">
-            <ChatMessage sender="user" name="You">
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="" type="group">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/requires a label/);
@@ -444,12 +463,14 @@ describe('ChatMessageList', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          {/* @ts-expect-error type is required */}
-          <ChatMessageList label="Conversation">
-            <ChatMessage sender="user" name="You">
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            {/* @ts-expect-error type is required */}
+            <ChatMessageList label="Conversation">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/type of "undefined" is not valid/);
@@ -459,15 +480,17 @@ describe('ChatMessageList', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList
-            label="Conversation"
-            // @ts-expect-error not a valid type
-            type="name"
-          >
-            <ChatMessage sender="user" name="You">
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList
+              label="Conversation"
+              // @ts-expect-error not a valid type
+              type="name"
+            >
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/must be "direct" or "group"/);
@@ -478,22 +501,24 @@ describe('turns', () => {
   it('shows the name once and the time after the messages', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={sentAt}
-          >
-            <Text>First</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={sentAt}
-          >
-            <Text>Second</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={sentAt}
+            >
+              <Text>First</Text>
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={sentAt}
+            >
+              <Text>Second</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -511,11 +536,13 @@ describe('turns', () => {
   it('keeps the user name for assistive technology only', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -525,14 +552,16 @@ describe('turns', () => {
   it('squares the user corner and joins later messages in the run', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="user" name="You">
-            <Text>First</Text>
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            <Text>Second</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You">
+              <Text>First</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              <Text>Second</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -564,22 +593,24 @@ describe('turns', () => {
   it('shows the avatar in its own column, beside the end of the bubbles', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            avatar={<Avatar name="Alex Nguyen" />}
-          >
-            First
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={sentAt}
-          >
-            Second
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatar={<Avatar name="Alex Nguyen" />}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={sentAt}
+            >
+              Second
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -600,6 +631,7 @@ describe('turns', () => {
     );
     // The grid holds the count, and the avatar slot spans that many rows.
     expect(chatMessageCountOf(grid)).toBe('2');
+    expect(slots[0]).not.toHaveClass(avatarSlotWithName);
     expect(slots[0]).not.toHaveAttribute('style');
     expect(slots[0]).toHaveStyle({ gridColumn: '1' });
     expect(first).toHaveStyle({ gridColumn: '2' });
@@ -617,23 +649,25 @@ describe('turns', () => {
   it('matches the assistant row gap in the avatar grid to the list size', () => {
     const { rerender } = render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            avatar={<Avatar name="Assistant" />}
-          >
-            First
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            Second
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              avatar={<Avatar name="Assistant" />}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              Second
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -648,28 +682,30 @@ describe('turns', () => {
 
     rerender(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          size="small"
-          showAvatars
-        >
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            avatar={<Avatar name="Assistant" />}
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="direct"
+            size="small"
+            showAvatars
           >
-            First
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            Second
-          </ChatMessage>
-        </ChatMessageList>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              avatar={<Avatar name="Assistant" />}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              Second
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -681,15 +717,17 @@ describe('turns', () => {
   it('renders a custom avatar unchanged', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            avatar={<span>Agent</span>}
-          >
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              avatar={<span>Agent</span>}
+            >
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -700,15 +738,17 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="direct" showAvatars>
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              avatar={<Avatar name="Alex Nguyen" size="large" />}
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                avatar={<Avatar name="Alex Nguyen" size="large" />}
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/size/);
@@ -717,17 +757,19 @@ describe('turns', () => {
   it('reserves the avatar column and uses the name initial when a run has no avatar', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            First
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Second
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            Reply
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              First
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Second
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              Reply
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -751,15 +793,17 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              avatar={<Avatar name="Alex Nguyen" />}
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                avatar={<Avatar name="Alex Nguyen" />}
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/showAvatars/);
@@ -769,15 +813,17 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              avatarUrl="alex.png"
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                avatarUrl="alex.png"
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/showAvatars/);
@@ -787,16 +833,18 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="direct" showAvatars>
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              avatar={<Avatar name="Alex Nguyen" />}
-              avatarUrl="alex.png"
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage
+                sender="participant"
+                name="Alex Nguyen"
+                avatar={<Avatar name="Alex Nguyen" />}
+                avatarUrl="alex.png"
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/avatarUrl would be ignored/);
@@ -805,15 +853,17 @@ describe('turns', () => {
   it('passes the name and avatarUrl to the Avatar the list shows', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            avatarUrl="alex.png"
-          >
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatarUrl="alex.png"
+            >
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -826,11 +876,13 @@ describe('turns', () => {
   it('aligns the name with the message column when avatars are shown in a group', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group" showAvatars>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group" showAvatars>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -841,6 +893,7 @@ describe('turns', () => {
     expect(
       document.querySelectorAll(`.${CSS.escape(avatarSlot)}`),
     ).toHaveLength(1);
+    expect(slot).toHaveClass(avatarSlotWithName);
     expect(name).not.toHaveClass(hiddenVisually);
     expect(grid).toContainElement(name);
     expect(name.parentElement).toHaveStyle({ gridColumn: '2' });
@@ -849,14 +902,16 @@ describe('turns', () => {
   it('keeps a participant name for assistive technology only in a direct list', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            Hi
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              Hi
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -868,16 +923,18 @@ describe('turns', () => {
   it('renders a system message as centered secondary text', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="system"
-            sentDate={sentAt}
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>Alex Nguyen joined the conversation.</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="system"
+              sentDate={sentAt}
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>Alex Nguyen joined the conversation.</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -904,18 +961,20 @@ describe('turns', () => {
   it('keeps the name, sent time and system text at small in the default size', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date('2026-10-23T09:42:00')}
-          >
-            <Text>Can you summarise this role?</Text>
-          </ChatMessage>
-          <ChatMessage sender="system">
-            <Text>Alex Nguyen joined the conversation.</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date('2026-10-23T09:42:00')}
+            >
+              <Text>Can you summarise this role?</Text>
+            </ChatMessage>
+            <ChatMessage sender="system">
+              <Text>Alex Nguyen joined the conversation.</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -931,18 +990,20 @@ describe('turns', () => {
   it('scales the name, sent time and system text down to xsmall in the small size', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group" size="small">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date('2026-10-23T09:42:00')}
-          >
-            <Text>Can you summarise this role?</Text>
-          </ChatMessage>
-          <ChatMessage sender="system">
-            <Text>Alex Nguyen joined the conversation.</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group" size="small">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date('2026-10-23T09:42:00')}
+            >
+              <Text>Can you summarise this role?</Text>
+            </ChatMessage>
+            <ChatMessage sender="system">
+              <Text>Alex Nguyen joined the conversation.</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -959,11 +1020,13 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage sender="system">
-              Alex Nguyen joined the conversation.
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="system">
+                Alex Nguyen joined the conversation.
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).not.toThrow();
@@ -973,9 +1036,11 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage sender="participant">Hello</ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="participant">Hello</ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/name/);
@@ -985,11 +1050,13 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="direct" showAvatars>
-            <ChatMessage sender="system" avatar={<Avatar name="System" />}>
-              Alex Nguyen joined the conversation.
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage sender="system" avatar={<Avatar name="System" />}>
+                Alex Nguyen joined the conversation.
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/centered text/);
@@ -999,15 +1066,17 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="direct" showAvatars>
-            <ChatMessage
-              sender="user"
-              name="You"
-              avatar={<Avatar name="You" />}
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessage
+                sender="user"
+                name="You"
+                avatar={<Avatar name="You" />}
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/end-aligned/);
@@ -1016,30 +1085,36 @@ describe('turns', () => {
   it('shows the sent time and actions after other content in the turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={sentAt}
-          >
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen" variant="custom">
-            <span>Card</span>
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            Reply
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            variant="custom"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <span>Sources</span>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={sentAt}
+            >
+              Hello
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              variant="custom"
+            >
+              <span>Card</span>
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              Reply
+            </ChatMessage>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              variant="custom"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <span>Sources</span>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1074,11 +1149,13 @@ describe('turns', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage sender="user" name="You" sentDate="nope">
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="user" name="You" sentDate="nope">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/not a valid date/);
@@ -1106,26 +1183,28 @@ describe('grouping', () => {
   it('joins a run of the same sender into one turn, and starts a new turn when the sender changes', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            1
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            2
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            3
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            4
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            5
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            6
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              1
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              2
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              3
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              4
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              5
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              6
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1135,14 +1214,16 @@ describe('grouping', () => {
   it('starts a new turn when the name changes, even for the same sender', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Sam Taylor">
-            Hi
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Sam Taylor">
+              Hi
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1154,22 +1235,24 @@ describe('grouping', () => {
   it('starts a new turn at local midnight for the same sender', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 23, 50)}
-          >
-            Before midnight
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 24, 0, 10)}
-          >
-            After midnight
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 23, 50)}
+            >
+              Before midnight
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 24, 0, 10)}
+            >
+              After midnight
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1180,22 +1263,24 @@ describe('grouping', () => {
   it('keeps a turn together across the same local day', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 0)}
-          >
-            Morning
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 23, 59)}
-          >
-            Late
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              Morning
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 23, 59)}
+            >
+              Late
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1205,29 +1290,31 @@ describe('grouping', () => {
   it('starts a new turn when the day returns to an earlier day, without reordering', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 0)}
-          >
-            One
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 24, 9, 0)}
-          >
-            Two
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 0)}
-          >
-            Three
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              One
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 24, 9, 0)}
+            >
+              Two
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              Three
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1242,25 +1329,27 @@ describe('grouping', () => {
   it('lets a message with no sentDate join the current turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 0)}
-          >
-            One
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Two
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 5)}
-          >
-            Three
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              One
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Two
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 5)}
+            >
+              Three
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1270,25 +1359,27 @@ describe('grouping', () => {
   it('takes the avatarUrl from the last message that has one', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct" showAvatars>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            avatarUrl="first.png"
-          >
-            One
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            avatarUrl="second.png"
-          >
-            Two
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Three
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatarUrl="first.png"
+            >
+              One
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatarUrl="second.png"
+            >
+              Two
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Three
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1301,22 +1392,24 @@ describe('grouping', () => {
   it('shows the sent time of the last dated message in a turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 0)}
-          >
-            <Text>One</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date(2026, 9, 23, 9, 5)}
-          >
-            <Text>Two</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              <Text>One</Text>
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 5)}
+            >
+              <Text>Two</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1332,10 +1425,12 @@ describe('grouping', () => {
   it('allows system messages without a name to share a turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="system">Alex joined</ChatMessage>
-          <ChatMessage sender="system">Sam joined</ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="system">Alex joined</ChatMessage>
+            <ChatMessage sender="system">Sam joined</ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1346,15 +1441,17 @@ describe('grouping', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              // @ts-expect-error not a valid sender
-              sender="bot"
-              name="Bot"
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage
+                // @ts-expect-error not a valid sender
+                sender="bot"
+                name="Bot"
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/sender/);
@@ -1364,16 +1461,18 @@ describe('grouping', () => {
     expect(() =>
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              sender="assistant"
-              name="Assistant"
-              // @ts-expect-error not a valid variant
-              variant="card"
-            >
-              Hello
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage
+                sender="assistant"
+                name="Assistant"
+                // @ts-expect-error not a valid variant
+                variant="card"
+              >
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       ),
     ).toThrow(/variant of "card"/);
@@ -1386,19 +1485,21 @@ describe('ChatMessage', () => {
 
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="assistant" name="Assistant" sentDate={sentAt}>
-            First
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={onFeedback}
-          >
-            Second
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="assistant" name="Assistant" sentDate={sentAt}>
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={onFeedback}
+            >
+              Second
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1430,14 +1531,16 @@ describe('ChatMessage', () => {
   it('does not render text for the message', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Plain
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            <span>Custom</span>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Plain
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              <span>Custom</span>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1452,11 +1555,13 @@ describe('ChatMessage', () => {
   it('sets the default text size for text in a message', () => {
     const { rerender } = render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="assistant" name="Assistant">
-            <Text>Reply</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="assistant" name="Assistant">
+              <Text>Reply</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1464,11 +1569,13 @@ describe('ChatMessage', () => {
 
     rerender(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group" size="small">
-          <ChatMessage sender="assistant" name="Assistant">
-            <Text>Reply</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group" size="small">
+            <ChatMessage sender="assistant" name="Assistant">
+              <Text>Reply</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1478,17 +1585,23 @@ describe('ChatMessage', () => {
   it('joins bubbles after custom content within the same turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen" variant="custom">
-            <span>Attachment</span>
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            <Text>First</Text>
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            <Text>Second</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              variant="custom"
+            >
+              <span>Attachment</span>
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              <Text>First</Text>
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              <Text>Second</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1503,11 +1616,13 @@ describe('ChatMessage', () => {
   it('aligns custom user content to the end with the message max width', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage sender="user" name="You" variant="custom">
-            <span>Shared card</span>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You" variant="custom">
+              <span>Shared card</span>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1541,16 +1656,18 @@ describe('ChatMessage', () => {
 
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              sender="assistant"
-              name="Assistant"
-              onCopy={onCopy}
-              {...props}
-            >
-              <Text>Reply</Text>
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage
+                sender="assistant"
+                name="Assistant"
+                onCopy={onCopy}
+                {...props}
+              >
+                <Text>Reply</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       );
 
@@ -1692,11 +1809,13 @@ describe('ChatMessage', () => {
     it('renders no announcement when the turn cannot copy', () => {
       render(
         <BraidTestProvider>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage sender="assistant" name="Assistant">
-              <Text>Reply</Text>
-            </ChatMessage>
-          </ChatMessageList>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="assistant" name="Assistant">
+                <Text>Reply</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         </BraidTestProvider>,
       );
 
@@ -1730,9 +1849,7 @@ describe('ChatMessage', () => {
   it('uses translated button labels', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="group"
+        <Chat
           translations={{
             copy: 'Copiar',
             copySuccess: 'Copiado',
@@ -1741,15 +1858,17 @@ describe('ChatMessage', () => {
             jumpToLatest: 'Ir al último',
           }}
         >
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>Reply</Text>
-          </ChatMessage>
-        </ChatMessageList>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>Reply</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1774,16 +1893,18 @@ describe('ChatMessage', () => {
   it('does not show copy or feedback on a user turn', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="user"
-            name="You"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            Hello
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="user"
+              name="You"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1802,25 +1923,27 @@ describe('date stamps', () => {
   it('shows one stamp on the first turn of each local day', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={monday(9)}
-          >
-            First
-          </ChatMessage>
-          <ChatMessage sender="user" name="You" sentDate={monday(9, 5)}>
-            Second
-          </ChatMessage>
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={tuesday(8)}
-          >
-            Third
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={monday(9)}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage sender="user" name="You" sentDate={monday(9, 5)}>
+              Second
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={tuesday(8)}
+            >
+              Third
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1840,15 +1963,17 @@ describe('date stamps', () => {
   it('adds a large space between the stamp and the turn on a dated item', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={monday(9)}
-          >
-            First
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={monday(9)}
+            >
+              First
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1868,14 +1993,16 @@ describe('date stamps', () => {
 
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen" sentDate={now}>
-            Now
-          </ChatMessage>
-          <ChatMessage sender="user" name="You" sentDate={yesterday}>
-            Before
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen" sentDate={now}>
+              Now
+            </ChatMessage>
+            <ChatMessage sender="user" name="You" sentDate={yesterday}>
+              Before
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1895,15 +2022,17 @@ describe('date stamps', () => {
 
     render(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="group"
-          formatTime={formatTime}
-        >
-          <ChatMessage sender="user" name="You" sentDate={sentAt}>
-            <Text>Hello</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="group"
+            formatTime={formatTime}
+          >
+            <ChatMessage sender="user" name="You" sentDate={sentAt}>
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1920,11 +2049,13 @@ describe('date stamps', () => {
   it('shows the sent time on a 12-hour clock by default', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="user" name="You" sentDate={sentAt}>
-            <Text>Hello</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You" sentDate={sentAt}>
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1938,18 +2069,20 @@ describe('date stamps', () => {
 
     render(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="group"
-          formatDayStamp={formatDayStamp}
-        >
-          <ChatMessage sender="user" name="You" sentDate={monday(9)}>
-            <Text>First</Text>
-          </ChatMessage>
-          <ChatMessage sender="user" name="You" sentDate={new Date()}>
-            <Text>Now</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="group"
+            formatDayStamp={formatDayStamp}
+          >
+            <ChatMessage sender="user" name="You" sentDate={monday(9)}>
+              <Text>First</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You" sentDate={new Date()}>
+              <Text>Now</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1968,15 +2101,17 @@ describe('date stamps', () => {
         <Badge tone="neutral" weight="regular">
           Reference
         </Badge>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={monday(9)}
-          >
-            First
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={monday(9)}
+            >
+              First
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -1988,14 +2123,16 @@ describe('date stamps', () => {
   it('shows no stamp for a turn with no dated message', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            Undated
-          </ChatMessage>
-          <ChatMessage sender="user" name="You" sentDate={monday(9)}>
-            Dated
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              Undated
+            </ChatMessage>
+            <ChatMessage sender="user" name="You" sentDate={monday(9)}>
+              Dated
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -2008,39 +2145,28 @@ describe('date stamps', () => {
   });
 
   it('aligns turns to the start when userMessageAnchor is top', () => {
-    const { rerender } = render(
+    const conversation = (anchor: 'top' | 'bottom') => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            How can I help?
-          </ChatMessage>
-        </ChatMessageList>
-      </BraidTestProvider>,
+        <Chat userMessageAnchor={anchor}>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              How can I help?
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>
     );
+
+    const { rerender } = render(conversation('bottom'));
 
     const log = screen.getByRole('log', { name: 'Conversation' });
 
     expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexEnd' }));
 
-    rerender(
-      <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            How can I help?
-          </ChatMessage>
-        </ChatMessageList>
-      </BraidTestProvider>,
-    );
+    rerender(conversation('top'));
 
     expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexStart' }));
   });
@@ -2048,29 +2174,27 @@ describe('date stamps', () => {
   it('only reserves trailing space with userMessageAnchor top after a new turn arrives in a constrained container', () => {
     const conversation = (followUp?: string) => (
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            How can I help?
-          </ChatMessage>
-          {followUp ? (
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
             <ChatMessage sender="user" name="You">
-              {followUp}
+              Hello
             </ChatMessage>
-          ) : null}
-        </ChatMessageList>
+            <ChatMessage sender="assistant" name="Assistant">
+              How can I help?
+            </ChatMessage>
+            {followUp ? (
+              <ChatMessage sender="user" name="You">
+                {followUp}
+              </ChatMessage>
+            ) : null}
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation());
     const log = screen.getByRole('log', { name: 'Conversation' });
-    const scroller = log.parentElement;
+    const scroller = scrollerFor(log);
 
     if (!scroller) {
       throw new Error('ChatMessageList log has no scroll container');
@@ -2110,29 +2234,27 @@ describe('date stamps', () => {
   it('does not inflate an unconstrained container with trailing space with userMessageAnchor top', () => {
     const conversation = (followUp?: string) => (
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            Hello
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            How can I help?
-          </ChatMessage>
-          {followUp ? (
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
             <ChatMessage sender="user" name="You">
-              {followUp}
+              Hello
             </ChatMessage>
-          ) : null}
-        </ChatMessageList>
+            <ChatMessage sender="assistant" name="Assistant">
+              How can I help?
+            </ChatMessage>
+            {followUp ? (
+              <ChatMessage sender="user" name="You">
+                {followUp}
+              </ChatMessage>
+            ) : null}
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation());
     const log = screen.getByRole('log', { name: 'Conversation' });
-    const scroller = log.parentElement;
+    const scroller = scrollerFor(log);
 
     if (!scroller) {
       throw new Error('ChatMessageList log has no scroll container');
@@ -2156,24 +2278,22 @@ describe('date stamps', () => {
   it('does not pin to end or re-attach scroll listeners while streaming chunks with userMessageAnchor top', () => {
     const conversation = (reply: string) => (
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            Tell me more
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant">
-            {reply}
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              Tell me more
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              {reply}
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
     const { rerender } = render(conversation('First chunk'));
     const log = screen.getByRole('log', { name: 'Conversation' });
-    const scroller = log.parentElement;
+    const scroller = scrollerFor(log);
 
     if (!scroller) {
       throw new Error('ChatMessageList log has no scroll container');
@@ -2214,18 +2334,16 @@ describe('date stamps', () => {
   it('reveals assistant message words smoothly while streaming is enabled on the message', () => {
     const { rerender } = render(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            <Text>Hello there</Text>
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant" streaming>
-            <Text>Hi how can I help?</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              <Text>Hello there</Text>
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant" streaming>
+              <Text>Hi how can I help?</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -2241,18 +2359,16 @@ describe('date stamps', () => {
 
     rerender(
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            <Text>Hello there</Text>
-          </ChatMessage>
-          <ChatMessage sender="assistant" name="Assistant" streaming={false}>
-            <Text>Hi how can I help?</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              <Text>Hello there</Text>
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant" streaming={false}>
+              <Text>Hi how can I help?</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -2264,22 +2380,20 @@ describe('date stamps', () => {
   it('marks the log aria-busy while an assistant reply is streaming', () => {
     const conversation = (streaming: boolean) => (
       <BraidTestProvider>
-        <ChatMessageList
-          label="Conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          <ChatMessage sender="user" name="You">
-            <Text>Hello</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            streaming={streaming}
-          >
-            <Text>Hi</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              <Text>Hello</Text>
+            </ChatMessage>
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              streaming={streaming}
+            >
+              <Text>Hi</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
@@ -2296,17 +2410,19 @@ describe('date stamps', () => {
   it('hides copy and feedback actions while streaming and animates them in once complete', () => {
     const conversation = (streaming: boolean) => (
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            streaming={streaming}
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>Hi</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              streaming={streaming}
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>Hi</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>
     );
 
@@ -2331,16 +2447,18 @@ describe('date stamps', () => {
   it('does not animate copy and feedback actions when the turn was not streaming', () => {
     render(
       <BraidTestProvider>
-        <ChatMessageList label="Conversation" type="direct">
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>Hi</Text>
-          </ChatMessage>
-        </ChatMessageList>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>Hi</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
       </BraidTestProvider>,
     );
 
@@ -2350,5 +2468,187 @@ describe('date stamps', () => {
       within(assistantTurn).getByRole('button', { name: 'Copy' }),
     ).toBeInTheDocument();
     expect(assistantTurn.querySelectorAll(`.${action}`)).toHaveLength(0);
+  });
+});
+
+describe('Chat', () => {
+  it('rejects a list outside a Chat', () => {
+    expect(() =>
+      render(
+        <BraidTestProvider>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </BraidTestProvider>,
+      ),
+    ).toThrow(/inside a Chat/);
+  });
+
+  it('puts data attributes on the scroller', () => {
+    render(
+      <BraidTestProvider>
+        <Chat data={{ testid: 'scroller' }}>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(screen.getByTestId('scroller')).toContainElement(
+      screen.getByRole('log'),
+    );
+  });
+
+  it('rejects a userMessageAnchor that is not top or bottom', () => {
+    expect(() =>
+      render(
+        <BraidTestProvider>
+          <Chat
+            // @ts-expect-error not a valid anchor
+            userMessageAnchor="middle"
+          >
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      ),
+    ).toThrow(/userMessageAnchor of "middle" is not valid/);
+  });
+
+  it('follows the end when wrapped in ContentBlock and offset Box', () => {
+    const conversation = (count: number) => (
+      <BraidTestProvider>
+        <Chat>
+          <Box paddingRight="xlarge">
+            <ContentBlock width="medium">
+              <ChatMessageList label="Conversation" type="group">
+                {Array.from({ length: count }, (_, index) => (
+                  <ChatMessage key={index} sender="user" name="You">
+                    Message {index}
+                  </ChatMessage>
+                ))}
+              </ChatMessageList>
+            </ContentBlock>
+          </Box>
+        </Chat>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation(1));
+    const log = screen.getByRole('log');
+    const scroller = log.closest(`.${scrollDirection.vertical}`)!;
+
+    let height = 0;
+    let top = 0;
+
+    Object.defineProperty(scroller, 'scrollHeight', {
+      configurable: true,
+      get: () => height,
+    });
+    Object.defineProperty(scroller, 'scrollTop', {
+      configurable: true,
+      get: () => top,
+      set: (value: number) => {
+        top = value;
+      },
+    });
+
+    height = 200;
+    rerender(conversation(2));
+
+    expect(top).toBe(200);
+
+    top = 40;
+    fireEvent.scroll(scroller);
+    height = 360;
+    rerender(conversation(3));
+
+    expect(top).toBe(40);
+    // Jump to latest sits outside the scroll container so it is not faded.
+    const jump = screen.getByRole('button', {
+      name: 'Jump to latest',
+      hidden: true,
+    });
+    expect(scroller).not.toContainElement(jump);
+  });
+
+  it('renders footer below the conversation', () => {
+    render(
+      <BraidTestProvider>
+        <Chat
+          footer={
+            <ContentBlock width="medium">
+              <button type="button">Send</button>
+            </ContentBlock>
+          }
+        >
+          <ContentBlock width="medium">
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </ContentBlock>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log');
+    expect(log).toBeInTheDocument();
+    expect(log).toHaveClass(messagesWithFooter.standard);
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  it('does not apply footer spacing when footer is omitted', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(screen.getByRole('log')).not.toHaveClass(
+      messagesWithFooter.standard,
+    );
+    expect(screen.getByRole('log')).not.toHaveClass(messagesWithFooter.small);
+  });
+
+  it('reduces footer spacing to large in a small list', () => {
+    render(
+      <BraidTestProvider>
+        <Chat
+          footer={
+            <ContentBlock width="medium">
+              <button type="button">Send</button>
+            </ContentBlock>
+          }
+        >
+          <ContentBlock width="medium">
+            <ChatMessageList label="Conversation" type="group" size="small">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </ContentBlock>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log');
+    expect(log).toHaveClass(messagesWithFooter.small);
+    expect(log).not.toHaveClass(messagesWithFooter.standard);
   });
 });

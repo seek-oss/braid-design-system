@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-import type { ChatMessageListTranslations } from '../../translations/en';
+import type { ChatTranslations } from '../../translations/en';
 
 export const validChatMessageListTypes = ['direct', 'group'] as const;
 
@@ -14,7 +14,7 @@ export interface ChatMessageListContextValue {
   type: ChatMessageListType;
   showAvatars: boolean;
   size: ChatMessageListSize;
-  translations: ChatMessageListTranslations;
+  translations: ChatTranslations;
   formatTime: ((date: Date) => string) | undefined;
   formatDayStamp: ((date: Date) => string) | undefined;
 }

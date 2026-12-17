@@ -2851,6 +2851,27 @@ exports[`Card 1`] = `
 }
 `;
 
+exports[`Chat 1`] = `
+{
+  exportType: component,
+  props: {
+    children: ReactNode
+    data?: DataAttributeMap
+    footer?: ReactNode
+    translations?: {
+        copy: string
+        copySuccess: string
+        feedbackNegative: string
+        feedbackPositive: string
+        jumpToLatest: string
+    }
+    userMessageAnchor?: 
+        | "bottom"
+        | "top"
+},
+}
+`;
+
 exports[`ChatMessage 1`] = `
 {
   exportType: component,
@@ -2892,19 +2913,9 @@ exports[`ChatMessageList 1`] = `
     size?: 
         | "small"
         | "standard"
-    translations?: {
-        copy: string
-        copySuccess: string
-        feedbackNegative: string
-        feedbackPositive: string
-        jumpToLatest: string
-    }
     type: 
         | "direct"
         | "group"
-    userMessageAnchor?: 
-        | "bottom"
-        | "top"
 },
 }
 `;

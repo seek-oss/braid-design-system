@@ -11,6 +11,7 @@ import { snippets as Button } from './snippets/Button';
 import { snippets as ButtonIcon } from './snippets/ButtonIcon';
 import { snippets as Card } from './snippets/Card';
 import { snippets as CardList } from './snippets/CardList';
+import { snippets as Chat } from './snippets/Chat';
 import { snippets as ChatMessageList } from './snippets/ChatMessageList';
 import { snippets as Checkbox } from './snippets/Checkbox';
 import { snippets as Columns } from './snippets/Columns';
@@ -94,6 +95,7 @@ const snippetsMap = {
   Button,
   ButtonIcon,
   Card,
+  Chat,
   ChatMessageList,
   Checkbox,
   Columns,

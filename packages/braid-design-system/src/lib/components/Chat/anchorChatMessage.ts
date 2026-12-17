@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { type RefObject, useCallback, useRef, useState } from 'react';
 
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 
@@ -147,12 +147,6 @@ const topFadeOffset = (scroller: HTMLElement) => {
   return Number.isFinite(size) ? size : 0;
 };
 
-const topPadding = (log: HTMLElement) => {
-  const size = Number.parseFloat(getComputedStyle(log).paddingTop);
-
-  return Number.isFinite(size) ? size : 0;
-};
-
 /**
  * Scroll offset that reveals the latest message. A message taller than the
  * scrollport, or an anchor turn in top-aligned mode, opens below the top fade
@@ -189,13 +183,16 @@ export const pinTarget = (
  * Scrolling away leaves that position in place until the reader returns to
  * the end. `awayFromEnd` is that gap, so the list can offer a jump back.
  * `scrollToEnd` returns there and starts following again.
+ *
+ * The log is registered with `setLog` and its turns with `updateTurns`, both
+ * called by ChatMessageList. Registering state is held here, so pinning starts
+ * when the log mounts, even if it mounts after the scroller.
  */
-export const usePinChatToEnd = (
+export const useAnchorChatMessage = (
   scrollerRef: RefObject<HTMLElement | null>,
-  logRef: RefObject<HTMLElement | null>,
-  children: ReactNode,
-  anchorTurnIndex?: number,
 ) => {
+  const [log, setLogState] = useState<HTMLElement | null>(null);
+  const observeItemsRef = useRef<() => void>(() => {});
   const pinnedScroll = useRef(-1);
   const pinnedContent = useRef(-1);
   const hasPinned = useRef(false);
@@ -208,7 +205,7 @@ export const usePinChatToEnd = (
   const trackedAnchor = useRef<HTMLElement | null>(null);
   const hasTrailingAnchor = useRef(false);
   const basePaddingBottom = useRef<number | null>(null);
-  const anchorTurnIndexRef = useRef(anchorTurnIndex);
+  const anchorTurnIndexRef = useRef<number | undefined>(undefined);
   const syncRef = useRef<() => void>(() => {});
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedItemsRef = useRef<Set<Element>>(new Set());
@@ -225,7 +222,6 @@ export const usePinChatToEnd = (
 
   useIsomorphicLayoutEffect(() => {
     const scroller = scrollerRef.current;
-    const log = logRef.current;
 
     if (!scroller || !log) {
       return;
@@ -256,13 +252,18 @@ export const usePinChatToEnd = (
         return;
       }
 
+      const lastTurnMarginBottom =
+        Number.parseFloat(getComputedStyle(lastTurn).marginBottom) || 0;
       const anchorToEndHeight =
-        lastTurn.offsetTop + lastTurn.offsetHeight - anchor.offsetTop;
-      const effectiveTopOffset = topFadeOffset(scroller) + topPadding(log);
+        lastTurn.offsetTop +
+        lastTurn.offsetHeight +
+        lastTurnMarginBottom -
+        anchor.offsetTop;
+      const anchorTop = offsetWithin(anchor, scroller);
       const desiredPadding = trailingSpaceForAnchor(
         anchorToEndHeight,
         scroller.clientHeight,
-        Math.min(anchor.offsetTop, effectiveTopOffset),
+        Math.min(anchorTop, topFadeOffset(scroller)),
       );
 
       if (basePaddingBottom.current === null) {
@@ -313,7 +314,7 @@ export const usePinChatToEnd = (
         scroller.scrollHeight,
         scroller.clientHeight,
         readerAtEnd.current,
-        topFadeOffset(scroller) + (alignToTop ? topPadding(log) : 0),
+        topFadeOffset(scroller),
         alignToTop,
       );
     };
@@ -566,28 +567,9 @@ export const usePinChatToEnd = (
     const observer = new ResizeObserver(pinToEnd);
     observerRef.current = observer;
 
-    return () => {
-      scroller.removeEventListener('scroll', onScroll);
-      observer.disconnect();
-      observerRef.current = null;
-      observedItemsRef.current.clear();
-      syncRef.current = () => {};
-      cancelAnimationFrame(revealFrame.current);
-      revealFrame.current = 0;
-      cancelAnimationFrame(slideFrame.current);
-      slideFrame.current = 0;
-      setShift(log, 0);
-      log.style.paddingBottom = '';
-    };
-  }, [logRef, scrollerRef]);
-
-  useIsomorphicLayoutEffect(() => {
-    anchorTurnIndexRef.current = anchorTurnIndex;
-
-    const log = logRef.current;
-    const observer = observerRef.current;
-
-    if (log && observer) {
+    // Observes the turns the list rendered before this effect ran. A list
+    // registers its turns in its own layout effect, which runs first.
+    const observeItems = () => {
       const currentItems = new Set(Array.from(log.children));
 
       for (const item of observedItemsRef.current) {
@@ -603,15 +585,45 @@ export const usePinChatToEnd = (
           observedItemsRef.current.add(item);
         }
       }
-    }
+    };
 
+    observeItemsRef.current = observeItems;
+    observeItems();
+    pinToEnd();
+
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+      observerRef.current = null;
+      observeItemsRef.current = () => {};
+      observedItemsRef.current.clear();
+      syncRef.current = () => {};
+      cancelAnimationFrame(revealFrame.current);
+      revealFrame.current = 0;
+      cancelAnimationFrame(slideFrame.current);
+      slideFrame.current = 0;
+      setShift(log, 0);
+      log.style.paddingBottom = '';
+    };
+  }, [log, scrollerRef]);
+
+  const setLog = useCallback((node: HTMLElement | null) => {
+    setLogState(node);
+  }, []);
+
+  const updateTurns = useCallback((nextAnchorTurnIndex?: number) => {
+    anchorTurnIndexRef.current = nextAnchorTurnIndex;
+    observeItemsRef.current();
     syncRef.current();
-  }, [anchorTurnIndex, children, logRef]);
+  }, []);
 
   return {
     awayFromEnd,
+    log,
     scrollToEnd: () => {
       scrollToEnd.current();
     },
+    setLog,
+    updateTurns,
   };
 };

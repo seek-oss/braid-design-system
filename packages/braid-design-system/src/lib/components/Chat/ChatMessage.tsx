@@ -169,8 +169,8 @@ export const ChatMessage = ({
   });
 
   assert(
-    turn,
-    'ChatMessage must be rendered inside a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
+    list && turn,
+    'ChatMessage must be rendered inside a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/Chat',
   );
 
   assert(

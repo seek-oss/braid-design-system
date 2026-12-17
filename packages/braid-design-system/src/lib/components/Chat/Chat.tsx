@@ -1,0 +1,191 @@
+import assert from 'assert';
+
+import { assignInlineVars } from '@vanilla-extract/dynamic';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
+
+import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
+import {
+  type ChatTranslations,
+  chat as defaultChatTranslations,
+} from '../../translations/en';
+import { Box } from '../Box/Box';
+import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
+import { ScrollContainer } from '../ScrollContainer/ScrollContainer';
+import { IconArrow } from '../icons';
+import buildDataAttributes, {
+  type DataAttributeMap,
+} from '../private/buildDataAttributes';
+
+import {
+  ChatContext,
+  type ChatContextValue,
+  type UserMessageAnchor,
+  validUserMessageAnchors,
+} from './ChatContext';
+import { useAnchorChatMessage } from './anchorChatMessage';
+
+import * as styles from './Chat.css';
+
+export interface ChatProps {
+  /**
+   * The conversation to display. Typically a `ChatMessageList`, optionally
+   * wrapped in layout components such as `Box` or `ContentBlock` to constrain
+   * width or offset for a side panel while keeping the scroll area full width.
+   */
+  children: ReactNode;
+  /**
+   * Optional footer content rendered below the message list, such as a prompt
+   * composer.
+   */
+  footer?: ReactNode;
+  /**
+   * Where the reader's latest message sits. `bottom` (default) pins new
+   * messages to the end of the list. `top` aligns each new user message to the
+   * top of the scroll container, so an assistant reply can stream in below it
+   * without shifting the prompt.
+   */
+  userMessageAnchor?: UserMessageAnchor;
+  translations?: ChatTranslations;
+  data?: DataAttributeMap;
+}
+
+export const Chat = ({
+  children,
+  footer,
+  userMessageAnchor = 'bottom',
+  translations = defaultChatTranslations,
+  data,
+  ...restProps
+}: ChatProps) => {
+  const scrollerRef = useRef<HTMLElement>(null);
+  const [jumpToLatestLeft, setJumpToLatestLeft] = useState<number>();
+
+  assert(
+    validUserMessageAnchors.includes(userMessageAnchor),
+    `Chat userMessageAnchor of "${userMessageAnchor}" is not valid. It must be "top" or "bottom".`,
+  );
+
+  const { awayFromEnd, log, scrollToEnd, setLog, updateTurns } =
+    useAnchorChatMessage(scrollerRef);
+
+  useIsomorphicLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+
+    if (!scroller || !log) {
+      return;
+    }
+
+    const syncJumpToLatestPosition = () => {
+      const scrollerRect = scroller.getBoundingClientRect();
+      const logRect = log.getBoundingClientRect();
+
+      if (scrollerRect.width === 0 || logRect.width === 0) {
+        return;
+      }
+
+      const center = logRect.left - scrollerRect.left + logRect.width / 2;
+
+      setJumpToLatestLeft((current) =>
+        current !== undefined && Math.abs(current - center) < 0.5
+          ? current
+          : center,
+      );
+    };
+
+    syncJumpToLatestPosition();
+
+    const observer = new ResizeObserver(syncJumpToLatestPosition);
+    observer.observe(scroller);
+    observer.observe(log);
+
+    let ancestor = log.parentElement;
+    while (ancestor && ancestor !== scroller) {
+      observer.observe(ancestor);
+      ancestor = ancestor.parentElement;
+    }
+
+    return () => observer.disconnect();
+  }, [log]);
+
+  const hasFooter = Boolean(footer);
+
+  const context = useMemo<ChatContextValue>(
+    () => ({
+      userMessageAnchor,
+      hasFooter,
+      setLog,
+      updateTurns,
+      translations,
+    }),
+    [userMessageAnchor, hasFooter, setLog, updateTurns, translations],
+  );
+
+  return (
+    <ChatContext.Provider value={context}>
+      <Box
+        display="flex"
+        flexDirection="column"
+        // gap="small"
+        flexGrow={1}
+        height="full"
+        className={styles.root}
+        {...buildDataAttributes({ data, validateRestProps: restProps })}
+      >
+        <Box
+          className={styles.frame}
+          position="relative"
+          flexGrow={1}
+          height="full"
+        >
+          <ScrollContainer
+            ref={scrollerRef}
+            direction="vertical"
+            fadeSize="small"
+          >
+            <Box
+              display="flex"
+              flexDirection="column"
+              justifyContent={
+                userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'
+              }
+              className={styles.scrollContent}
+            >
+              {children}
+            </Box>
+          </ScrollContainer>
+          <Box
+            className={[
+              styles.jumpToLatest,
+              awayFromEnd ? undefined : styles.jumpToLatestHidden,
+            ]}
+            style={
+              jumpToLatestLeft !== undefined
+                ? assignInlineVars({
+                    [styles.jumpToLatestLeft]: `${jumpToLatestLeft}px`,
+                  })
+                : undefined
+            }
+            transition="fast"
+            borderRadius="full"
+            boxShadow="medium"
+            position="absolute"
+            zIndex={1}
+            opacity={awayFromEnd ? undefined : 0}
+            aria-hidden={awayFromEnd ? undefined : true}
+          >
+            <ButtonIcon
+              variant="solid"
+              tone="neutral"
+              icon={<IconArrow direction="down" />}
+              label={translations.jumpToLatest}
+              tooltipPlacement="top"
+              tabIndex={awayFromEnd ? 0 : -1}
+              onClick={() => scrollToEnd()}
+            />
+          </Box>
+        </Box>
+        {footer ? <Box flexShrink={0}>{footer}</Box> : null}
+      </Box>
+    </ChatContext.Provider>
+  );
+};

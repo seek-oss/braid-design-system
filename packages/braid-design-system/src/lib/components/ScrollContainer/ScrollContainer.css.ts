@@ -30,23 +30,18 @@ export const hideScrollbar = style({
 });
 
 const maskSize = createVar();
-export const fadeSize = styleVariants({
-  small: {
-    vars: {
-      [maskSize]: '40px',
-    },
+
+export const fadeSizeValues = {
+  small: '40px',
+  medium: '60px',
+  large: '80px',
+} as const;
+
+export const fadeSize = styleVariants(fadeSizeValues, (size) => ({
+  vars: {
+    [maskSize]: size,
   },
-  medium: {
-    vars: {
-      [maskSize]: '60px',
-    },
-  },
-  large: {
-    vars: {
-      [maskSize]: '80px',
-    },
-  },
-});
+}));
 
 /**
  * Creates a @property identifier using the `createVar` function.

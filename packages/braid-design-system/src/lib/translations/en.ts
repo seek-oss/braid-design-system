@@ -19,7 +19,7 @@ export const autosuggest: AutosuggestTranslations = {
     `Suggestion ${suggestion} is automatically selected`,
 };
 
-export interface ChatMessageListTranslations {
+export interface ChatTranslations {
   copy: string;
   copySuccess: string;
   feedbackPositive: string;
@@ -27,7 +27,7 @@ export interface ChatMessageListTranslations {
   jumpToLatest: string;
 }
 
-export const chatMessageList: ChatMessageListTranslations = {
+export const chat: ChatTranslations = {
   copy: 'Copy',
   copySuccess: 'Copied',
   feedbackPositive: 'Good response',

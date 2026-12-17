@@ -21,31 +21,14 @@ const isSize = (size: unknown): size is ChatMessageListProps['size'] =>
     size as (typeof validChatMessageListSizes)[number],
   );
 
-const isUserMessageAnchor = (
-  anchor: unknown,
-): anchor is NonNullable<ChatMessageListProps['userMessageAnchor']> =>
-  anchor === 'top' || anchor === 'bottom';
-
 export const ChatMessageList: FC<
-  Omit<
-    ChatMessageListProps,
-    'label' | 'type' | 'showAvatars' | 'size' | 'userMessageAnchor'
-  > & {
+  Omit<ChatMessageListProps, 'label' | 'type' | 'showAvatars' | 'size'> & {
     label?: string | boolean;
     type?: string | boolean;
     showAvatars?: boolean | string;
     size?: string | boolean;
-    userMessageAnchor?: string | boolean;
   }
-> = ({
-  label,
-  type,
-  showAvatars,
-  size,
-  userMessageAnchor,
-  children,
-  ...restProps
-}) => (
+> = ({ label, type, showAvatars, size, children, ...restProps }) => (
   <BraidChatMessageList
     {...restProps}
     label={
@@ -54,10 +37,10 @@ export const ChatMessageList: FC<
     type={isType(type) ? type : 'group'}
     showAvatars={showAvatars === true}
     size={isSize(size) ? size : undefined}
-    userMessageAnchor={
-      isUserMessageAnchor(userMessageAnchor) ? userMessageAnchor : 'bottom'
-    }
   >
     {children}
   </BraidChatMessageList>
 );
+
+// @ts-expect-error __isChatMessageList__ Braid custom property
+ChatMessageList.__isChatMessageList__ = true;

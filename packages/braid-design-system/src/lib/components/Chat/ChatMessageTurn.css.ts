@@ -87,7 +87,7 @@ export const nameRow = style({
 
 export const avatarSlot = style({
   width: avatarSizePx,
-  gridRow: `1 / span ${calc.add(chatMessageCount, 1)}`,
+  gridRow: `1 / span ${chatMessageCount}`,
   selectors: {
     // Overrides the message column rule on the grid. Both are child selectors,
     // so this one is more specific and wins.
@@ -95,6 +95,10 @@ export const avatarSlot = style({
       gridColumn: 1,
     },
   },
+});
+
+export const avatarSlotWithName = style({
+  gridRow: `1 / span ${calc.add(chatMessageCount, 1)}`,
 });
 
 const actionReveal = keyframes({

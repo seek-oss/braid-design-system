@@ -9,8 +9,10 @@ import {
   Box,
   Button,
   Card,
+  Chat,
   ChatMessage,
   ChatMessageList,
+  ContentBlock,
   Heading,
   IconLanguage,
   IconRefresh,
@@ -21,6 +23,7 @@ import {
   Strong,
   Text,
   TextLink,
+  Textarea,
 } from '../';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
@@ -112,19 +115,108 @@ const IncomingConversation = () => {
 
   return (
     <Box style={{ height: 280 }}>
-      <ChatMessageList label="Conversation" type="group">
-        {messages.map((message, index) => (
-          <ChatMessage
-            key={`${message.sender}-${index}`}
-            sender={message.sender}
-            name={message.name}
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>{message.text}</Text>
-          </ChatMessage>
-        ))}
-      </ChatMessageList>
+      <Chat>
+        <ChatMessageList label="Conversation" type="group">
+          {messages.map((message, index) => (
+            <ChatMessage
+              key={`${message.sender}-${index}`}
+              sender={message.sender}
+              name={message.name}
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>{message.text}</Text>
+            </ChatMessage>
+          ))}
+        </ChatMessageList>
+      </Chat>
+    </Box>
+  );
+};
+
+const constrainedMessages = [
+  {
+    sender: 'participant' as const,
+    name: 'Frank Smith',
+    text: 'I sent you the new role. It is a senior product designer position on the candidate experience team.',
+  },
+  {
+    sender: 'user' as const,
+    name: 'You',
+    text: 'Thanks. Can you summarise the responsibilities for me?',
+  },
+  {
+    sender: 'assistant' as const,
+    name: 'Assistant',
+    text: 'You will own end-to-end design across search and applications, working with researchers and engineers to simplify how candidates find and apply for jobs.',
+  },
+  {
+    sender: 'user' as const,
+    name: 'You',
+    text: 'Great. What does the hiring process look like?',
+  },
+  {
+    sender: 'assistant' as const,
+    name: 'Assistant',
+    text: 'There is a portfolio review, a conversation with the hiring manager, and a short design exercise with the team.',
+  },
+];
+
+const ConstrainedConversation = () => (
+  <Box style={{ height: 280 }}>
+    <Chat>
+      <ContentBlock width="small">
+        <ChatMessageList label="Conversation" type="group">
+          {constrainedMessages.map((message, index) => (
+            <ChatMessage
+              key={index}
+              sender={message.sender}
+              name={message.name}
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>{message.text}</Text>
+            </ChatMessage>
+          ))}
+        </ChatMessageList>
+      </ContentBlock>
+    </Chat>
+  </Box>
+);
+
+const FooterConversation = () => {
+  const [draft, setDraft] = useState('');
+
+  return (
+    <Box style={{ height: 280 }}>
+      <Chat
+        footer={
+          <ContentBlock width="small">
+            <Textarea
+              aria-label="Message"
+              placeholder="Type a message"
+              value={draft}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+            />
+          </ContentBlock>
+        }
+      >
+        <ContentBlock width="small">
+          <ChatMessageList label="Conversation" type="group">
+            {constrainedMessages.map((message, index) => (
+              <ChatMessage
+                key={index}
+                sender={message.sender}
+                name={message.name}
+                onCopy={() => undefined}
+                onFeedback={() => undefined}
+              >
+                <Text>{message.text}</Text>
+              </ChatMessage>
+            ))}
+          </ChatMessageList>
+        </ContentBlock>
+      </Chat>
     </Box>
   );
 };
@@ -232,25 +324,22 @@ const StreamingConversation = () => {
   return (
     <Stack space="medium">
       <Box style={{ height: 280 }}>
-        <ChatMessageList
-          key={runKey}
-          label="Assistant conversation"
-          type="direct"
-          userMessageAnchor="top"
-        >
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={`${message.sender}-${index}`}
-              sender={message.sender}
-              name={message.sender === 'user' ? 'You' : 'Assistant'}
-              streaming={message.streaming}
-              onCopy={() => undefined}
-              onFeedback={() => undefined}
-            >
-              <Text>{message.text}</Text>
-            </ChatMessage>
-          ))}
-        </ChatMessageList>
+        <Chat key={runKey} userMessageAnchor="top">
+          <ChatMessageList label="Assistant conversation" type="direct">
+            {messages.map((message, index) => (
+              <ChatMessage
+                key={`${message.sender}-${index}`}
+                sender={message.sender}
+                name={message.sender === 'user' ? 'You' : 'Assistant'}
+                streaming={message.streaming}
+                onCopy={() => undefined}
+                onFeedback={() => undefined}
+              >
+                <Text>{message.text}</Text>
+              </ChatMessage>
+            ))}
+          </ChatMessageList>
+        </Chat>
       </Box>
       <Inline space="small">
         <Button
@@ -278,36 +367,38 @@ const docs: ComponentDocs = {
       assistant.
     </Text>
   ),
-  subComponents: ['ChatMessage'],
+  subComponents: ['ChatMessageList', 'ChatMessage'],
   Example: () =>
     source(
-      <ChatMessageList label="Conversation" type="group">
-        <ChatMessage
-          sender="participant"
-          name="Alex Nguyen"
-          sentDate={new Date('2026-10-23T09:40:00')}
-        >
-          <Text>Can you summarise this role?</Text>
-        </ChatMessage>
-        <ChatMessage
-          sender="assistant"
-          name="Assistant"
-          onCopy={() => undefined}
-          onFeedback={() => undefined}
-        >
-          <Text>
-            This is a product designer role, working with the hiring team on
-            candidate experience.
-          </Text>
-        </ChatMessage>
-        <ChatMessage
-          sender="user"
-          name="You"
-          sentDate={new Date('2026-10-23T09:42:00')}
-        >
-          <Text>Make it shorter.</Text>
-        </ChatMessage>
-      </ChatMessageList>,
+      <Chat>
+        <ChatMessageList label="Conversation" type="group">
+          <ChatMessage
+            sender="participant"
+            name="Alex Nguyen"
+            sentDate={new Date('2026-10-23T09:40:00')}
+          >
+            <Text>Can you summarise this role?</Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>
+              This is a product designer role, working with the hiring team on
+              candidate experience.
+            </Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="user"
+            name="You"
+            sentDate={new Date('2026-10-23T09:42:00')}
+          >
+            <Text>Make it shorter.</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </Chat>,
     ),
   accessibility: (
     <Stack space="large">
@@ -386,23 +477,25 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="group">
-              <ChatMessage sender="participant" name="Alex Nguyen">
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage sender="system">
-                <Text>Assistant joined the conversation.</Text>
-              </ChatMessage>
-              <ChatMessage sender="assistant" name="Assistant">
-                <Text>
-                  This is a product designer role, working with the hiring team
-                  on candidate experience.
-                </Text>
-              </ChatMessage>
-              <ChatMessage sender="user" name="You">
-                <Text>Make it shorter.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="group">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="system">
+                  <Text>Assistant joined the conversation.</Text>
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant">
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team on candidate experience.
+                  </Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -423,19 +516,21 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage sender="assistant" name="Assistant">
-                <Stack space="medium">
-                  <Text>
-                    A product designer, working on candidate experience.
-                  </Text>
-                  <List space="small">
-                    <Text>Works with the hiring team</Text>
-                    <Text>Shapes the candidate experience</Text>
-                  </List>
-                </Stack>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage sender="assistant" name="Assistant">
+                  <Stack space="medium">
+                    <Text>
+                      A product designer, working on candidate experience.
+                    </Text>
+                    <List space="small">
+                      <Text>Works with the hiring team</Text>
+                      <Text>Shapes the candidate experience</Text>
+                    </List>
+                  </Stack>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -450,30 +545,32 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage sender="participant" name="Alex Nguyen">
-                <Text>Take a look at this role I found.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                variant="custom"
-              >
-                <Card>
-                  <Stack space="small">
-                    <Heading level="4">Senior Product Designer</Heading>
-                    <Text tone="secondary">Braid Design · Melbourne VIC</Text>
-                  </Stack>
-                </Card>
-              </ChatMessage>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>Let me know if you want an introduction.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Take a look at this role I found.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  variant="custom"
+                >
+                  <Card>
+                    <Stack space="small">
+                      <Heading level="4">Senior Product Designer</Heading>
+                      <Text tone="secondary">Braid Design · Melbourne VIC</Text>
+                    </Stack>
+                  </Card>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Let me know if you want an introduction.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -504,18 +601,20 @@ const docs: ComponentDocs = {
                   Text,
                 } from 'braid-design-system';
 
-                <ChatMessageList label="Conversation" type="direct">
-                  {messages.map((message) => (
-                    <ChatMessage
-                      key={message.id}
-                      sender={message.sender}
-                      name={message.name}
-                      sentDate={message.sentAt}
-                    >
-                      <Text>{message.text}</Text>
-                    </ChatMessage>
-                  ))}
-                </ChatMessageList>
+                <Chat>
+                  <ChatMessageList label="Conversation" type="direct">
+                    {messages.map((message) => (
+                      <ChatMessage
+                        key={message.id}
+                        sender={message.sender}
+                        name={message.name}
+                        sentDate={message.sentAt}
+                      >
+                        <Text>{message.text}</Text>
+                      </ChatMessage>
+                    ))}
+                  </ChatMessageList>
+                </Chat>
               `}
             </Code>
             <Notice>
@@ -530,32 +629,34 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>The hiring manager wants a short version.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="user"
-                name="You"
-                sentDate={new Date('2026-10-23T09:43:00')}
-              >
-                <Text>I can do that.</Text>
-              </ChatMessage>
-              <ChatMessage sender="user" name="You">
-                <Text>Give me a minute.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>The hiring manager wants a short version.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="user"
+                  name="You"
+                  sentDate={new Date('2026-10-23T09:43:00')}
+                >
+                  <Text>I can do that.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Give me a minute.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -589,17 +690,19 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="group">
-              <ChatMessage sender="participant" name="Alex Nguyen">
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage sender="participant" name="Sam Taylor">
-                <Text>I can help with that.</Text>
-              </ChatMessage>
-              <ChatMessage sender="user" name="You">
-                <Text>Make it shorter.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="group">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="participant" name="Sam Taylor">
+                  <Text>I can help with that.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -622,24 +725,27 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage
-                sender="user"
-                name="You"
-                sentDate={new Date('2026-10-23T09:42:00')}
-              >
-                <Text>Make it shorter.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="assistant"
-                name="Assistant"
-                sentDate={new Date('2026-10-23T09:43:00')}
-              >
-                <Text>
-                  This is a product designer role, working with the hiring team.
-                </Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage
+                  sender="user"
+                  name="You"
+                  sentDate={new Date('2026-10-23T09:42:00')}
+                >
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  sentDate={new Date('2026-10-23T09:43:00')}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -654,17 +760,19 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="group" size="small">
-              <ChatMessage sender="participant" name="Alex Nguyen">
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage sender="assistant" name="Assistant">
-                <Text>This is a product designer role.</Text>
-              </ChatMessage>
-              <ChatMessage sender="user" name="You">
-                <Text>Make it shorter.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="group" size="small">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant">
+                  <Text>This is a product designer role.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
     ],
@@ -674,9 +782,10 @@ const docs: ComponentDocs = {
         description: (
           <Stack space="large">
             <Text>
-              <Strong>ChatMessageList</Strong> fills the height of its parent.
-              Give the parent a height, or place the list in a column so it
-              fills the space left by the other pieces, such as a composer.
+              <Strong>Chat</Strong> fills the height of its parent, and holds
+              the <Strong>ChatMessageList</Strong>. Give the parent a height, or
+              place the scroller in a column so it fills the space left by the
+              other pieces, such as a composer.
             </Text>
             <Text>
               The list opens on the latest message and follows new messages
@@ -692,23 +801,114 @@ const docs: ComponentDocs = {
         Example: () => ({
           code: dedent`
             <Box style={{ height: 280 }}>
-              <ChatMessageList label="Conversation" type="group">
-                <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Can you summarise this role?</Text>
-                </ChatMessage>
-                <ChatMessage sender="assistant" name="Assistant">
-                  <Text>
-                    This is a product designer role, working with the hiring
-                    team on candidate experience.
-                  </Text>
-                </ChatMessage>
-                <ChatMessage sender="user" name="You">
-                  <Text>Make it shorter.</Text>
-                </ChatMessage>
-              </ChatMessageList>
+              <Chat>
+                <ChatMessageList label="Conversation" type="group">
+                  <ChatMessage sender="participant" name="Alex Nguyen">
+                    <Text>Can you summarise this role?</Text>
+                  </ChatMessage>
+                  <ChatMessage sender="assistant" name="Assistant">
+                    <Text>
+                      This is a product designer role, working with the hiring
+                      team on candidate experience.
+                    </Text>
+                  </ChatMessage>
+                  <ChatMessage sender="user" name="You">
+                    <Text>Make it shorter.</Text>
+                  </ChatMessage>
+                </ChatMessageList>
+              </Chat>
             </Box>
           `,
           value: <IncomingConversation />,
+        }),
+      },
+      {
+        label: 'Constrained width',
+        description: (
+          <Stack space="large">
+            <Text>
+              To limit the width of a conversation on a wider page, wrap{' '}
+              <Strong>ChatMessageList</Strong> (and any <Strong>footer</Strong>)
+              in a <Strong>ContentBlock</Strong>. The scroll area still spans
+              the full width, so the reader can scroll with the mouse over the
+              space around the list. You can also wrap the content in a{' '}
+              <Strong>Box</Strong> with padding to offset the conversation
+              beside a side panel while keeping the scrollbar at the edge.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat>
+                <ContentBlock width="small">
+                  <ChatMessageList label="Conversation" type="group">
+                    <ChatMessage sender="participant" name="Frank Smith">
+                      <Text>I sent you the new role.</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="user" name="You">
+                      <Text>Can you summarise the responsibilities?</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="assistant" name="Assistant">
+                      <Text>
+                        You will own end-to-end design across search and
+                        applications.
+                      </Text>
+                    </ChatMessage>
+                  </ChatMessageList>
+                </ContentBlock>
+              </Chat>
+            </Box>
+          `,
+          value: <ConstrainedConversation />,
+        }),
+      },
+      {
+        label: 'Footer',
+        description: (
+          <Stack space="large">
+            <Text>
+              Pass <Strong>footer</Strong> to <Strong>Chat</Strong> to render
+              content below the conversation, such as a prompt composer. The
+              footer stays fixed while the list scrolls, and it is not part of
+              the scroll area.
+            </Text>
+            <Text>
+              Wrap the footer in a <Strong>ContentBlock</Strong> or{' '}
+              <Strong>Box</Strong> to match the width and offset of the
+              conversation above it, so the two line up.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat
+                footer={
+                  <ContentBlock width="small">
+                    <Textarea
+                      aria-label="Message"
+                      placeholder="Type a message"
+                      value={draft}
+                      onChange={(event) => setDraft(event.currentTarget.value)}
+                    />
+                  </ContentBlock>
+                }
+              >
+                <ContentBlock width="small">
+                  <ChatMessageList label="Conversation" type="group">
+                    <ChatMessage sender="participant" name="Frank Smith">
+                      <Text>I sent you the new role.</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="user" name="You">
+                      <Text>Can you summarise the responsibilities?</Text>
+                    </ChatMessage>
+                  </ChatMessageList>
+                </ContentBlock>
+              </Chat>
+            </Box>
+          `,
+          value: <FooterConversation />,
         }),
       },
       {
@@ -717,10 +917,10 @@ const docs: ComponentDocs = {
           <Stack space="large">
             <Text>
               Set <Strong>userMessageAnchor</Strong> to <Strong>top</Strong> on{' '}
-              <Strong>ChatMessageList</Strong> for conversations where replies
-              stream in, such as a direct chat with an assistant. By default it
-              is <Strong>bottom</Strong>, which pins new messages to the end of
-              the list.
+              <Strong>Chat</Strong> for conversations where replies stream in,
+              such as a direct chat with an assistant. By default it is{' '}
+              <Strong>bottom</Strong>, which pins new messages to the end of the
+              list.
             </Text>
             <Text>
               With <Strong>userMessageAnchor</Strong> set to{' '}
@@ -747,21 +947,19 @@ const docs: ComponentDocs = {
         Example: () => ({
           code: dedent`
             <Box style={{ height: 280 }}>
-              <ChatMessageList
-                label="Assistant conversation"
-                type="direct"
-                userMessageAnchor="top"
-              >
-                <ChatMessage sender="user" name="You">
-                  <Text>Can you summarise this role?</Text>
-                </ChatMessage>
-                <ChatMessage sender="assistant" name="Assistant" streaming>
-                  <Text>
-                    This is a product designer role working with the hiring team
-                    on candidate experience.
-                  </Text>
-                </ChatMessage>
-              </ChatMessageList>
+              <Chat userMessageAnchor="top">
+                <ChatMessageList label="Assistant conversation" type="direct">
+                  <ChatMessage sender="user" name="You">
+                    <Text>Can you summarise this role?</Text>
+                  </ChatMessage>
+                  <ChatMessage sender="assistant" name="Assistant" streaming>
+                    <Text>
+                      This is a product designer role working with the hiring
+                      team on candidate experience.
+                    </Text>
+                  </ChatMessage>
+                </ChatMessageList>
+              </Chat>
             </Box>
           `,
           value: <StreamingConversation />,
@@ -798,72 +996,78 @@ const docs: ComponentDocs = {
         ),
         Example: () => {
           const { value } = source(
-            <ChatMessageList label="Conversation" type="direct" showAvatars>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                avatarUrl={photoExampleUrl}
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>The hiring manager wants a short version.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="assistant"
-                name="Assistant"
-                avatar={<Avatar name="Assistant" imageUrl={photoExampleUrl} />}
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
-              >
-                <Text>
-                  This is a product designer role, working with the hiring team
-                  on candidate experience.
-                </Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct" showAvatars>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  avatarUrl={photoExampleUrl}
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>The hiring manager wants a short version.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  avatar={
+                    <Avatar name="Assistant" imageUrl={photoExampleUrl} />
+                  }
+                  onCopy={() => undefined}
+                  onFeedback={() => undefined}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team on candidate experience.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           );
 
           const { code } = source(
-            <ChatMessageList label="Conversation" type="direct" showAvatars>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                avatarUrl="https://example.com/photo.jpg"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>Can you summarise this role?</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                sentDate={new Date('2026-10-23T09:41:00')}
-              >
-                <Text>The hiring manager wants a short version.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="assistant"
-                name="Assistant"
-                avatar={
-                  <Avatar
-                    name="Assistant"
-                    imageUrl="https://example.com/photo.jpg"
-                  />
-                }
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
-              >
-                <Text>
-                  This is a product designer role, working with the hiring team
-                  on candidate experience.
-                </Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct" showAvatars>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  avatarUrl="https://example.com/photo.jpg"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>The hiring manager wants a short version.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  avatar={
+                    <Avatar
+                      name="Assistant"
+                      imageUrl="https://example.com/photo.jpg"
+                    />
+                  }
+                  onCopy={() => undefined}
+                  onFeedback={() => undefined}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team on candidate experience.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           );
 
           return { code, value };
@@ -883,18 +1087,20 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage
-                sender="assistant"
-                name="Assistant"
-                onCopy={() => undefined}
-              >
-                <Text>
-                  This is a product designer role, working with the hiring team
-                  on candidate experience.
-                </Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  onCopy={() => undefined}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team on candidate experience.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -911,19 +1117,21 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList label="Conversation" type="direct">
-              <ChatMessage
-                sender="assistant"
-                name="Assistant"
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
-              >
-                <Text>
-                  This is a product designer role, working with the hiring team
-                  on candidate experience.
-                </Text>
-              </ChatMessage>
-            </ChatMessageList>,
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  onCopy={() => undefined}
+                  onFeedback={() => undefined}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team on candidate experience.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
       {
@@ -932,8 +1140,8 @@ const docs: ComponentDocs = {
           <Stack space="large">
             <Text tone="promote" id="translations">
               <IconLanguage title="Translation hint" titleId="translations" />{' '}
-              Pass <Strong>translations</Strong> to customise{' '}
-              <Strong>copy</Strong>, <Strong>copySuccess</Strong>,{' '}
+              Pass <Strong>translations</Strong> to <Strong>Chat</Strong> to
+              customise <Strong>copy</Strong>, <Strong>copySuccess</Strong>,{' '}
               <Strong>feedbackPositive</Strong>,{' '}
               <Strong>feedbackNegative</Strong> and{' '}
               <Strong>jumpToLatest</Strong>. These default to English. Translate
@@ -951,20 +1159,7 @@ const docs: ComponentDocs = {
         ),
         Example: () =>
           source(
-            <ChatMessageList
-              label="Conversación"
-              type="direct"
-              formatDayStamp={(date) =>
-                new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
-                  date,
-                )
-              }
-              formatTime={(date) =>
-                new Intl.DateTimeFormat('es', {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                }).format(date)
-              }
+            <Chat
               translations={{
                 copy: 'Copiar',
                 copySuccess: 'Copiado',
@@ -973,22 +1168,38 @@ const docs: ComponentDocs = {
                 jumpToLatest: 'Ir al último',
               }}
             >
-              <ChatMessage
-                sender="user"
-                name="Tú"
-                sentDate={new Date('2026-10-23T09:42:00')}
+              <ChatMessageList
+                label="Conversación"
+                type="direct"
+                formatDayStamp={(date) =>
+                  new Intl.DateTimeFormat('es', {
+                    dateStyle: 'medium',
+                  }).format(date)
+                }
+                formatTime={(date) =>
+                  new Intl.DateTimeFormat('es', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  }).format(date)
+                }
               >
-                <Text>Hazlo más corto.</Text>
-              </ChatMessage>
-              <ChatMessage
-                sender="assistant"
-                name="Asistente"
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
-              >
-                <Text>Un diseñador de producto.</Text>
-              </ChatMessage>
-            </ChatMessageList>,
+                <ChatMessage
+                  sender="user"
+                  name="Tú"
+                  sentDate={new Date('2026-10-23T09:42:00')}
+                >
+                  <Text>Hazlo más corto.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Asistente"
+                  onCopy={() => undefined}
+                  onFeedback={() => undefined}
+                >
+                  <Text>Un diseñador de producto.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
           ),
       },
     ],
@@ -1030,21 +1241,23 @@ const docs: ComponentDocs = {
       },
       dataAttributeDocs({
         code: `
-          <ChatMessageList
-            label="Conversation"
-            type="direct"
-            data={{ testid: 'conversation' }}
-            // => data-testid="conversation"
-          >
-            <ChatMessage
-              sender="user"
-              name="You"
-              data={{ testid: 'message-1' }}
-              // => data-testid="message-1"
+          <Chat>
+            <ChatMessageList
+              label="Conversation"
+              type="direct"
+              data={{ testid: 'conversation' }}
+              // => data-testid="conversation"
             >
-              ...
-            </ChatMessage>
-          </ChatMessageList>
+              <ChatMessage
+                sender="user"
+                name="You"
+                data={{ testid: 'message-1' }}
+                // => data-testid="message-1"
+              >
+                ...
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
         `,
         supportsNativeSyntax: false,
       }),
