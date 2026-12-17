@@ -6,6 +6,8 @@ on:
       - master
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   release:
     name: Publish & Deploy
@@ -25,6 +27,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           token: ${{ secrets.SEEK_OSS_CI_GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -82,6 +85,7 @@ jobs:
           # This makes Actions fetch all Git history so that Changesets can generate changelogs with the correct commits
           fetch-depth: 0
           token: ${{ secrets.SEEK_OSS_CI_GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -96,7 +100,7 @@ jobs:
         run: pnpm i
 
       - name: Publish
-        uses: seek-oss/changesets-snapshot@v1.0.0
+        uses: seek-oss/changesets-snapshot@56b8b82b8e45fd725daa2890453dfa0fa28f9eb0 # v1.0.0
         with:
           pre-publish: pnpm prepare-publish
         env:
