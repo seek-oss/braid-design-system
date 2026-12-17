@@ -302,7 +302,7 @@ export const App = () => {
                 </Route>
                 <Route path="/components" element={<Components />} />
                 <Route
-                  path="/components/Icon/*"
+                  path="/components/Icon/:subpage"
                   element={<Navigate to="/components/Icon" replace />}
                 />
                 <Route path="/patterns" element={<Patterns />} />

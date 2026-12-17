@@ -9,9 +9,6 @@ import {
   Link,
   Stack,
   Text,
-  Inline,
-  ButtonIcon,
-  IconChevron,
 } from 'braid-design-system';
 import { useBackgroundLightness } from 'braid-src/lib/components/Box/BackgroundContext';
 import { negativeMargin } from 'braid-src/lib/css/negativeMargin/negativeMargin';
@@ -35,6 +32,7 @@ import {
   useNavigate,
 } from 'react-router';
 
+import { BackLink } from '../BackLink/BackLink';
 import { getHistory } from '../Updates';
 import {
   getComponentDocs,
@@ -219,7 +217,7 @@ export const DocNavigation = () => {
   let docs: DocsProviderContextValue['docs'];
   const isPatternDocs = docsType === 'patterns';
   const isFoundationPage = isFoundationPageDoc(docsType, docsName);
-  const isIconsOverview = docsType === 'components' && docsName === 'Icon';
+  const isIconOverview = docsType === 'components' && docsName === 'Icon';
   let docsTitle = docsName;
   if (isPatternDocs) {
     docsTitle = getPatternEntry(docsName).title;
@@ -236,7 +234,7 @@ export const DocNavigation = () => {
   } else if (isCssDoc(docsType, docsName)) {
     history = getHistory(getCssDocFileName(docsName));
     docs = getCssDoc(docsName);
-  } else if (isIconsOverview) {
+  } else if (isIconOverview) {
     docs = getComponentDocs(docsName);
   } else {
     snippets = getComponentSnippets(docsName) || [];
@@ -259,24 +257,27 @@ export const DocNavigation = () => {
   return (
     <Stack space={['xlarge', 'xxlarge']}>
       <Stack space={['large', 'xlarge']}>
-        <Inline space="small" alignY="center">
-          {iconBrowseSearch !== undefined ? (
-            <ButtonIcon
-              variant="transparent"
-              size="large"
-              label="Back to browse"
-              icon={<IconChevron direction="left" />}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(iconographyPath, {
-                  state: { iconBrowseSearch },
-                });
-              }}
-            />
+        <Stack space="large">
+          {isIconFoundationDoc ? (
+            <BackLink
+              href={iconographyPath}
+              onClick={
+                iconBrowseSearch !== undefined
+                  ? (e) => {
+                      e.preventDefault();
+                      navigate(iconographyPath, {
+                        state: { iconBrowseSearch },
+                      });
+                    }
+                  : undefined
+              }
+            >
+              Iconography
+            </BackLink>
           ) : null}
           <Heading level="1">{docsTitle}</Heading>
-        </Inline>
-        {isPatternDocs || isFoundationPage || isIconsOverview ? null : (
+        </Stack>
+        {isPatternDocs || isFoundationPage || isIconOverview ? null : (
           <DocNavigationBar title="Subnavigation">
             <DocNavigationItem href={docsPath}>Details</DocNavigationItem>
             {showComponentProps ? (
