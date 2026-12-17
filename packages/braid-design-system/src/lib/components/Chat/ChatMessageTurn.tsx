@@ -239,6 +239,7 @@ export const ChatMessageTurn = ({
               label={copied ? translations.copySuccess : translations.copy}
               variant="transparent"
               size="small"
+              bleed
               // Does nothing while the success state shows, so it can't be repeated.
               onClick={copied ? undefined : copy}
             />
@@ -251,6 +252,7 @@ export const ChatMessageTurn = ({
               label={translations.feedbackPositive}
               variant={feedback === 'positive' ? 'solid' : 'transparent'}
               size="small"
+              bleed
               aria-pressed={feedback === 'positive'}
               onClick={() => selectFeedback('positive')}
             />
@@ -263,6 +265,7 @@ export const ChatMessageTurn = ({
               label={translations.feedbackNegative}
               variant={feedback === 'negative' ? 'solid' : 'transparent'}
               size="small"
+              bleed
               aria-pressed={feedback === 'negative'}
               onClick={() => selectFeedback('negative')}
             />
