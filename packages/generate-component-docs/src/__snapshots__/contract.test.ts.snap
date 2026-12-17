@@ -2882,7 +2882,7 @@ exports[`ChatMessage 1`] = `
     data?: DataAttributeMap
     name?: string
     onCopy?: () => void | Promise<void>
-    onFeedback?: (feedback: ChatMessageFeedback | undefined) => void
+    onFeedback?: (feedback: "positive" | "negative" | undefined) => void
     sender: 
         | "assistant"
         | "participant"

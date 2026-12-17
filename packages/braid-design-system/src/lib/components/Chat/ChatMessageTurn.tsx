@@ -52,6 +52,7 @@ interface ChatMessageTurnProps {
   sentDate?: ChatMessageSentDate;
   onCopy?: () => void | Promise<void>;
   onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
+  isLast?: boolean;
   children: ReactNode;
 }
 
@@ -95,6 +96,7 @@ export const ChatMessageTurn = ({
   sentDate,
   onCopy,
   onFeedback,
+  isLast = false,
   children,
 }: ChatMessageTurnProps) => {
   const list = useContext(ChatMessageListContext);
@@ -115,10 +117,9 @@ export const ChatMessageTurn = ({
     };
   }, []);
 
-  assert(
-    list,
-    'ChatMessageTurn must be rendered inside a ChatMessageList. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/ChatMessageList',
-  );
+  if (!list) {
+    return null;
+  }
 
   const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
     list;
@@ -380,6 +381,7 @@ export const ChatMessageTurn = ({
       display="flex"
       flexDirection="column"
       gap={dayStarted ? messageStackSize : listGap}
+      paddingBottom={isLast && sender === 'assistant' ? 'xxsmall' : undefined}
     >
       {dayStarted ? (
         <Box

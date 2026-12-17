@@ -1,5 +1,6 @@
 import assert from 'assert';
 
+import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   Children,
   cloneElement,
@@ -17,7 +18,6 @@ import buildDataAttributes, {
 
 import { ChatMessageListContext } from './ChatMessageListContext';
 import {
-  type ChatMessageFeedback,
   type ChatMessageSender,
   ChatMessageTurnContext,
 } from './ChatMessageTurnContext';
@@ -64,7 +64,7 @@ export interface ChatMessageProps {
    */
   onCopy?: () => void | Promise<void>;
   /** Shows feedback buttons under an `assistant` turn. */
-  onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
+  onFeedback?: (feedback: 'positive' | 'negative' | undefined) => void;
   /**
    * Marks an `assistant` reply that is still being generated. While it is set,
    * the log is marked `aria-busy`, so assistive technology waits for the
@@ -110,7 +110,11 @@ const revealWords = (
         <span
           key={index}
           className={styles.streamingWord}
-          style={delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
+          style={
+            delay > 0
+              ? assignInlineVars({ [styles.streamingWordDelay]: `${delay}ms` })
+              : undefined
+          }
         >
           {word}
         </span>

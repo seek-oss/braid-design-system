@@ -76,7 +76,7 @@ describe('ChatMessageList', () => {
     expect(log.tagName).toBe('OL');
     expect(log).toHaveClass(
       ...classNamesFor({
-        gap: 'large',
+        gap: 'xlarge',
         outline: 'focus',
       }),
       messages,
@@ -524,7 +524,7 @@ describe('turns', () => {
 
     expect(screen.getAllByText('Alex Nguyen')).toHaveLength(1);
     expect(screen.getByText('Alex Nguyen')).not.toHaveClass(hiddenVisually);
-    const [dayStamp, sent] = document.querySelectorAll('time');
+    const [dayStamp, sent] = Array.from(document.querySelectorAll('time'));
 
     expect(document.querySelectorAll('time')).toHaveLength(2);
     expect(dayStamp).toHaveAttribute('dateTime', '2026-10-23');
@@ -1512,19 +1512,24 @@ describe('ChatMessage', () => {
     );
 
     const good = screen.getByRole('button', { name: 'Good response' });
-    const bad = screen.getByRole('button', { name: 'Bad response' });
 
     expect(good).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(good);
 
-    expect(good).toHaveAttribute('aria-pressed', 'true');
-    expect(bad).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('button', { name: 'Good response' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: 'Bad response' }),
+    ).toHaveAttribute('aria-pressed', 'false');
     expect(onFeedback).toHaveBeenLastCalledWith('positive');
 
-    fireEvent.click(good);
+    fireEvent.click(screen.getByRole('button', { name: 'Good response' }));
 
-    expect(good).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('button', { name: 'Good response' }),
+    ).toHaveAttribute('aria-pressed', 'false');
     expect(onFeedback).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -1960,7 +1965,7 @@ describe('date stamps', () => {
     expect(stamps[1]).toHaveTextContent(longDate.format(tuesday(8)));
   });
 
-  it('adds a large space between the stamp and the turn on a dated item', () => {
+  it('adds the message gap between the stamp and the turn on a dated item', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -1979,7 +1984,7 @@ describe('date stamps', () => {
 
     const item = screen.getByRole('listitem');
 
-    expect(item).toHaveClass(...classNamesFor({ gap: 'large' }));
+    expect(item).toHaveClass(...classNamesFor({ gap: 'xlarge' }));
   });
 
   it('labels the current and previous local day as Today and Yesterday', () => {

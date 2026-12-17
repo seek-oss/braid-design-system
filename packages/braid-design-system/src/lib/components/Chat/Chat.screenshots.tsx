@@ -16,10 +16,11 @@ import { Placeholder } from '../../playroom/components';
 import { BackgroundContrastTest } from '../../utils/BackgroundContrastTest';
 
 import { photoPlaceholderUrl } from '../Avatar/photoPlaceholder.css';
+import { direction as scrollDirection } from '../ScrollContainer/ScrollContainer.css';
 
 const meta = {
-  title: 'Components/ChatMessageList',
-  component: ChatMessageList,
+  title: 'Components/Chat',
+  component: Chat,
   parameters: {
     chromatic: setChromatic({ viewports: ['mobile', 'tablet'] }),
   },
@@ -30,10 +31,10 @@ const meta = {
       </Box>
     ),
   ],
-} satisfies Meta<typeof ChatMessageList>;
+} satisfies Meta<typeof Chat>;
 
 export default meta;
-type Story = StoryObj<typeof ChatMessageList>;
+type Story = StoryObj<typeof Chat>;
 
 export const DirectWithDates: Story = {
   name: 'Direct with dates',
@@ -333,8 +334,8 @@ export const CustomContentSmall: Story = {
   render: () => <CustomContentExample size="small" />,
 };
 
-export const InChat: Story = {
-  name: 'In Chat',
+export const ScrollingConversation: Story = {
+  name: 'Scrolling conversation',
   render: () => (
     <Box style={{ height: 320 }}>
       <Chat userMessageAnchor="top">
@@ -370,12 +371,116 @@ export const InChat: Story = {
   ),
 };
 
+const FooterExample = ({ size }: { size?: 'standard' | 'small' }) => (
+  <Box style={{ height: 320 }}>
+    <Chat
+      footer={
+        <ContentBlock width="small">
+          <Placeholder height={44} label="Footer" />
+        </ContentBlock>
+      }
+    >
+      <ContentBlock width="small">
+        <ChatMessageList label="Conversation" type="direct" size={size}>
+          <ChatMessage sender="participant" name="Alex Nguyen">
+            <Text>Can you summarise this role?</Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>This is a product designer role.</Text>
+          </ChatMessage>
+          <ChatMessage sender="user" name="You">
+            <Text>Make it shorter.</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </ContentBlock>
+    </Chat>
+  </Box>
+);
+
+export const Footer: Story = {
+  render: () => <FooterExample />,
+};
+
+export const FooterSmall: Story = {
+  name: 'Footer (small)',
+  render: () => <FooterExample size="small" />,
+};
+
+// Scrolled away from the end, so the jump to latest button shows.
+export const ScrolledUp: Story = {
+  name: 'Scrolled up',
+  parameters: {
+    chromatic: {
+      ...setChromatic({ viewports: ['mobile', 'tablet'] }),
+      delay: 300,
+    },
+  },
+  render: () => (
+    <Box style={{ height: 320 }}>
+      <Chat>
+        <ChatMessageList label="Conversation" type="group">
+          <ChatMessage sender="participant" name="Alex Nguyen">
+            <Text>I sent you the new role.</Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>
+              This is a product designer role, working with the hiring team on
+              candidate experience.
+            </Text>
+          </ChatMessage>
+          <ChatMessage sender="user" name="You">
+            <Text>Can you summarise the responsibilities?</Text>
+          </ChatMessage>
+          <ChatMessage
+            sender="assistant"
+            name="Assistant"
+            onCopy={() => undefined}
+            onFeedback={() => undefined}
+          >
+            <Text>
+              You will own end-to-end design across search and applications.
+            </Text>
+          </ChatMessage>
+          <ChatMessage sender="user" name="You">
+            <Text>What does the hiring process look like?</Text>
+          </ChatMessage>
+          <ChatMessage sender="participant" name="Alex Nguyen">
+            <Text>There is a portfolio review and a design exercise.</Text>
+          </ChatMessage>
+        </ChatMessageList>
+      </Chat>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const scroller = canvasElement.querySelector<HTMLElement>(
+      `.${scrollDirection.vertical}`,
+    );
+
+    if (scroller) {
+      scroller.scrollTop = 0;
+    }
+  },
+};
+
 // A side panel sits over the right edge. The scroll area stays full width so
 // wheel scrolling still works under the panel, and the conversation, jump to
 // latest button and footer are offset to clear it.
 const sidePanelWidth = 200;
 
 export const BesideSidePanel: Story = {
+  parameters: {
+    chromatic: setChromatic({ viewports: ['tablet'] }),
+  },
   render: () => (
     <Box style={{ height: 320 }} position="relative">
       <Chat
@@ -427,7 +532,7 @@ export const BesideSidePanel: Story = {
 };
 
 export const Contrast: Story = {
-  name: 'ChatMessageList contrast',
+  name: 'Chat contrast',
   decorators: [
     (Story) => (
       <BackgroundContrastTest>

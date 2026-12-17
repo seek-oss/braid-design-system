@@ -122,8 +122,12 @@ const IncomingConversation = () => {
               key={`${message.sender}-${index}`}
               sender={message.sender}
               name={message.name}
-              onCopy={() => undefined}
-              onFeedback={() => undefined}
+              onCopy={
+                message.sender === 'assistant' ? () => undefined : undefined
+              }
+              onFeedback={
+                message.sender === 'assistant' ? () => undefined : undefined
+              }
             >
               <Text>{message.text}</Text>
             </ChatMessage>
@@ -172,8 +176,12 @@ const ConstrainedConversation = () => (
               key={index}
               sender={message.sender}
               name={message.name}
-              onCopy={() => undefined}
-              onFeedback={() => undefined}
+              onCopy={
+                message.sender === 'assistant' ? () => undefined : undefined
+              }
+              onFeedback={
+                message.sender === 'assistant' ? () => undefined : undefined
+              }
             >
               <Text>{message.text}</Text>
             </ChatMessage>
@@ -208,8 +216,12 @@ const FooterConversation = () => {
                 key={index}
                 sender={message.sender}
                 name={message.name}
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
+                onCopy={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
+                onFeedback={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
               >
                 <Text>{message.text}</Text>
               </ChatMessage>
@@ -332,8 +344,12 @@ const StreamingConversation = () => {
                 sender={message.sender}
                 name={message.sender === 'user' ? 'You' : 'Assistant'}
                 streaming={message.streaming}
-                onCopy={() => undefined}
-                onFeedback={() => undefined}
+                onCopy={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
+                onFeedback={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
               >
                 <Text>{message.text}</Text>
               </ChatMessage>
@@ -372,12 +388,11 @@ const docs: ComponentDocs = {
     source(
       <Chat>
         <ChatMessageList label="Conversation" type="group">
-          <ChatMessage
-            sender="participant"
-            name="Alex Nguyen"
-            sentDate={new Date('2026-10-23T09:40:00')}
-          >
-            <Text>Can you summarise this role?</Text>
+          <ChatMessage sender="participant" name="Alex Nguyen">
+            <Text>This is a conversation participant message.</Text>
+          </ChatMessage>
+          <ChatMessage sender="user" name="You">
+            <Text>This is a user message.</Text>
           </ChatMessage>
           <ChatMessage
             sender="assistant"
@@ -385,17 +400,7 @@ const docs: ComponentDocs = {
             onCopy={() => undefined}
             onFeedback={() => undefined}
           >
-            <Text>
-              This is a product designer role, working with the hiring team on
-              candidate experience.
-            </Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="user"
-            name="You"
-            sentDate={new Date('2026-10-23T09:42:00')}
-          >
-            <Text>Make it shorter.</Text>
+            <Text>This is a message from an assistant.</Text>
           </ChatMessage>
         </ChatMessageList>
       </Chat>,
@@ -407,7 +412,8 @@ const docs: ComponentDocs = {
         <TextLink href="https://w3c.github.io/aria/#log">
           ARIA log role
         </TextLink>
-        , named by the <Strong>label</Strong> prop.
+        , named by the <Strong>label</Strong> prop on{' '}
+        <Strong>ChatMessageList</Strong>.
       </Text>
       <Text>
         Messages already on the page are not announced. Messages added after
@@ -480,19 +486,21 @@ const docs: ComponentDocs = {
             <Chat>
               <ChatMessageList label="Conversation" type="group">
                 <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Can you summarise this role?</Text>
-                </ChatMessage>
-                <ChatMessage sender="system">
-                  <Text>Assistant joined the conversation.</Text>
-                </ChatMessage>
-                <ChatMessage sender="assistant" name="Assistant">
-                  <Text>
-                    This is a product designer role, working with the hiring
-                    team on candidate experience.
-                  </Text>
+                  <Text>This is a conversation participant message.</Text>
                 </ChatMessage>
                 <ChatMessage sender="user" name="You">
-                  <Text>Make it shorter.</Text>
+                  <Text>This is a user message.</Text>
+                </ChatMessage>
+                <ChatMessage sender="system">
+                  <Text>This is a system message.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  onCopy={() => undefined}
+                  onFeedback={() => undefined}
+                >
+                  <Text>This is a message from an assistant.</Text>
                 </ChatMessage>
               </ChatMessageList>
             </Chat>,
@@ -539,8 +547,8 @@ const docs: ComponentDocs = {
           <Text>
             Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
             <Strong>ChatMessage</Strong> for content with no bubble, such as a
-            card or a list of sources. It joins the turn around it, in the same
-            column. The sent time and actions follow the turn.
+            card or a list of suggested replies. It joins the turn around it, in
+            the same column. The sent time and actions follow the turn.
           </Text>
         ),
         Example: () =>
@@ -596,6 +604,7 @@ const docs: ComponentDocs = {
             <Code playroom={false}>
               {dedent`
                 import {
+                  Chat,
                   ChatMessage,
                   ChatMessageList,
                   Text,
@@ -718,8 +727,9 @@ const docs: ComponentDocs = {
             </Text>
             <Text>
               To change the time or the day stamp, pass{' '}
-              <Strong>formatTime</Strong> or <Strong>formatDayStamp</Strong>. An
-              invalid date throws in development.
+              <Strong>formatTime</Strong> or <Strong>formatDayStamp</Strong> to{' '}
+              <Strong>ChatMessageList</Strong>. An invalid date throws in
+              development.
             </Text>
           </Stack>
         ),
@@ -774,196 +784,6 @@ const docs: ComponentDocs = {
               </ChatMessageList>
             </Chat>,
           ),
-      },
-    ],
-    layout: [
-      {
-        label: 'Scrolling',
-        description: (
-          <Stack space="large">
-            <Text>
-              <Strong>Chat</Strong> fills the height of its parent, and holds
-              the <Strong>ChatMessageList</Strong>. Give the parent a height, or
-              place the scroller in a column so it fills the space left by the
-              other pieces, such as a composer.
-            </Text>
-            <Text>
-              The list opens on the latest message and follows new messages
-              while the reader is at the end. A message taller than the list
-              opens at its start. Scrolling up leaves the reader there, and a
-              jump to latest button returns them to the end.
-            </Text>
-            <Text>
-              This example adds a message every two seconds, then starts again.
-            </Text>
-          </Stack>
-        ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat>
-                <ChatMessageList label="Conversation" type="group">
-                  <ChatMessage sender="participant" name="Alex Nguyen">
-                    <Text>Can you summarise this role?</Text>
-                  </ChatMessage>
-                  <ChatMessage sender="assistant" name="Assistant">
-                    <Text>
-                      This is a product designer role, working with the hiring
-                      team on candidate experience.
-                    </Text>
-                  </ChatMessage>
-                  <ChatMessage sender="user" name="You">
-                    <Text>Make it shorter.</Text>
-                  </ChatMessage>
-                </ChatMessageList>
-              </Chat>
-            </Box>
-          `,
-          value: <IncomingConversation />,
-        }),
-      },
-      {
-        label: 'Constrained width',
-        description: (
-          <Stack space="large">
-            <Text>
-              To limit the width of a conversation on a wider page, wrap{' '}
-              <Strong>ChatMessageList</Strong> (and any <Strong>footer</Strong>)
-              in a <Strong>ContentBlock</Strong>. The scroll area still spans
-              the full width, so the reader can scroll with the mouse over the
-              space around the list. You can also wrap the content in a{' '}
-              <Strong>Box</Strong> with padding to offset the conversation
-              beside a side panel while keeping the scrollbar at the edge.
-            </Text>
-          </Stack>
-        ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat>
-                <ContentBlock width="small">
-                  <ChatMessageList label="Conversation" type="group">
-                    <ChatMessage sender="participant" name="Frank Smith">
-                      <Text>I sent you the new role.</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="user" name="You">
-                      <Text>Can you summarise the responsibilities?</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="assistant" name="Assistant">
-                      <Text>
-                        You will own end-to-end design across search and
-                        applications.
-                      </Text>
-                    </ChatMessage>
-                  </ChatMessageList>
-                </ContentBlock>
-              </Chat>
-            </Box>
-          `,
-          value: <ConstrainedConversation />,
-        }),
-      },
-      {
-        label: 'Footer',
-        description: (
-          <Stack space="large">
-            <Text>
-              Pass <Strong>footer</Strong> to <Strong>Chat</Strong> to render
-              content below the conversation, such as a prompt composer. The
-              footer stays fixed while the list scrolls, and it is not part of
-              the scroll area.
-            </Text>
-            <Text>
-              Wrap the footer in a <Strong>ContentBlock</Strong> or{' '}
-              <Strong>Box</Strong> to match the width and offset of the
-              conversation above it, so the two line up.
-            </Text>
-          </Stack>
-        ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat
-                footer={
-                  <ContentBlock width="small">
-                    <Textarea
-                      aria-label="Message"
-                      placeholder="Type a message"
-                      value={draft}
-                      onChange={(event) => setDraft(event.currentTarget.value)}
-                    />
-                  </ContentBlock>
-                }
-              >
-                <ContentBlock width="small">
-                  <ChatMessageList label="Conversation" type="group">
-                    <ChatMessage sender="participant" name="Frank Smith">
-                      <Text>I sent you the new role.</Text>
-                    </ChatMessage>
-                    <ChatMessage sender="user" name="You">
-                      <Text>Can you summarise the responsibilities?</Text>
-                    </ChatMessage>
-                  </ChatMessageList>
-                </ContentBlock>
-              </Chat>
-            </Box>
-          `,
-          value: <FooterConversation />,
-        }),
-      },
-      {
-        label: 'Streaming',
-        description: (
-          <Stack space="large">
-            <Text>
-              Set <Strong>userMessageAnchor</Strong> to <Strong>top</Strong> on{' '}
-              <Strong>Chat</Strong> for conversations where replies stream in,
-              such as a direct chat with an assistant. By default it is{' '}
-              <Strong>bottom</Strong>, which pins new messages to the end of the
-              list.
-            </Text>
-            <Text>
-              With <Strong>userMessageAnchor</Strong> set to{' '}
-              <Strong>top</Strong>, the list aligns messages from the top and
-              scrolls each new user message to the top of the scroll container
-              so the reply can grow below without shifting the prompt out of
-              view. If a reply overflows the container, the jump to latest
-              button lets the reader scroll to the end.
-            </Text>
-            <Text>
-              Set <Strong>streaming</Strong> on an <Strong>assistant</Strong>{' '}
-              <Strong>ChatMessage</Strong> while its reply is still being
-              generated. Newly appended words fade in smoothly, and the log is
-              marked <Strong>aria-busy</Strong> so assistive technology waits
-              for the finished reply rather than announcing each chunk. Clear{' '}
-              <Strong>streaming</Strong> once the reply completes.
-            </Text>
-            <Text>
-              This example streams a three-turn direct conversation once, with a
-              button to replay it.
-            </Text>
-          </Stack>
-        ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat userMessageAnchor="top">
-                <ChatMessageList label="Assistant conversation" type="direct">
-                  <ChatMessage sender="user" name="You">
-                    <Text>Can you summarise this role?</Text>
-                  </ChatMessage>
-                  <ChatMessage sender="assistant" name="Assistant" streaming>
-                    <Text>
-                      This is a product designer role working with the hiring
-                      team on candidate experience.
-                    </Text>
-                  </ChatMessage>
-                </ChatMessageList>
-              </Chat>
-            </Box>
-          `,
-          value: <StreamingConversation />,
-        }),
       },
       {
         label: 'Showing avatars',
@@ -1074,6 +894,198 @@ const docs: ComponentDocs = {
         },
       },
     ],
+    layout: [
+      {
+        label: 'Scrolling',
+        description: (
+          <Stack space="large">
+            <Text>
+              <Strong>Chat</Strong> fills the height of its parent, and holds
+              the <Strong>ChatMessageList</Strong>. Give the parent a height, or
+              place the scroller in a column so it fills the space left by the
+              other pieces, such as a composer.
+            </Text>
+            <Text>
+              The list opens on the latest message and follows new messages
+              while the reader is at the end. A message taller than the list
+              opens at its start. Scrolling up leaves the reader there, and a
+              jump to latest button returns them to the end.
+            </Text>
+            <Text>
+              This example adds a message every two seconds, then starts again.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat>
+                <ChatMessageList label="Conversation" type="group">
+                  <ChatMessage sender="participant" name="Alex Nguyen">
+                    <Text>Can you summarise this role?</Text>
+                  </ChatMessage>
+                  <ChatMessage sender="assistant" name="Assistant">
+                    <Text>
+                      This is a product designer role, working with the hiring
+                      team on candidate experience.
+                    </Text>
+                  </ChatMessage>
+                  <ChatMessage sender="user" name="You">
+                    <Text>Make it shorter.</Text>
+                  </ChatMessage>
+                </ChatMessageList>
+              </Chat>
+            </Box>
+          `,
+          value: <IncomingConversation />,
+        }),
+      },
+      {
+        label: 'Constrained width',
+        description: (
+          <Stack space="large">
+            <Text>
+              To limit the width of a conversation on a wider page, wrap{' '}
+              <Strong>ChatMessageList</Strong> (and any <Strong>footer</Strong>)
+              in a{' '}
+              <TextLink href="/components/ContentBlock">ContentBlock</TextLink>.
+              The scroll area still spans the full width, so the reader can
+              scroll with the mouse over the space around the list. You can also
+              wrap the content in a{' '}
+              <TextLink href="/components/Box">Box</TextLink> with padding to
+              offset the conversation beside a side panel while keeping the
+              scrollbar at the edge.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat>
+                <ContentBlock width="small">
+                  <ChatMessageList label="Conversation" type="group">
+                    <ChatMessage sender="participant" name="Frank Smith">
+                      <Text>I sent you the new role.</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="user" name="You">
+                      <Text>Can you summarise the responsibilities?</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="assistant" name="Assistant">
+                      <Text>
+                        You will own end-to-end design across search and
+                        applications.
+                      </Text>
+                    </ChatMessage>
+                  </ChatMessageList>
+                </ContentBlock>
+              </Chat>
+            </Box>
+          `,
+          value: <ConstrainedConversation />,
+        }),
+      },
+      {
+        label: 'Footer',
+        description: (
+          <Stack space="large">
+            <Text>
+              Pass <Strong>footer</Strong> to <Strong>Chat</Strong> to render
+              content below the conversation, such as a prompt composer. The
+              footer stays fixed while the list scrolls, and it is not part of
+              the scroll area.
+            </Text>
+            <Text>
+              Wrap the footer in a{' '}
+              <TextLink href="/components/ContentBlock">ContentBlock</TextLink>{' '}
+              or <TextLink href="/components/Box">Box</TextLink> to match the
+              width and offset of the conversation above it, so the two line up.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat
+                footer={
+                  <ContentBlock width="small">
+                    <Textarea
+                      aria-label="Message"
+                      placeholder="Type a message"
+                    />
+                  </ContentBlock>
+                }
+              >
+                <ContentBlock width="small">
+                  <ChatMessageList label="Conversation" type="group">
+                    <ChatMessage sender="participant" name="Frank Smith">
+                      <Text>I sent you the new role.</Text>
+                    </ChatMessage>
+                    <ChatMessage sender="user" name="You">
+                      <Text>Can you summarise the responsibilities?</Text>
+                    </ChatMessage>
+                  </ChatMessageList>
+                </ContentBlock>
+              </Chat>
+            </Box>
+          `,
+          value: <FooterConversation />,
+        }),
+      },
+      {
+        label: 'Streaming',
+        description: (
+          <Stack space="large">
+            <Text>
+              Set <Strong>userMessageAnchor</Strong> to <Strong>top</Strong> on{' '}
+              <Strong>Chat</Strong> for conversations where replies stream in,
+              such as a direct chat with an assistant. By default it is{' '}
+              <Strong>bottom</Strong>, which pins new messages to the end of the
+              list.
+            </Text>
+            <Text>
+              With <Strong>userMessageAnchor</Strong> set to{' '}
+              <Strong>top</Strong>, the list aligns messages from the top and
+              scrolls each new user message to the top of the scroll container
+              so the reply can grow below without shifting the prompt out of
+              view. If a reply overflows the container, the jump to latest
+              button lets the reader scroll to the end.
+            </Text>
+            <Text>
+              Set <Strong>streaming</Strong> on an <Strong>assistant</Strong>{' '}
+              <Strong>ChatMessage</Strong> while its reply is still being
+              generated. Newly appended words fade in smoothly, and the log is
+              marked <Strong>aria-busy</Strong> so assistive technology waits
+              for the finished reply rather than announcing each chunk. Clear{' '}
+              <Strong>streaming</Strong> once the reply completes.
+            </Text>
+            <Text>
+              This example streams a three-turn direct conversation once, with a
+              button to replay it.
+            </Text>
+          </Stack>
+        ),
+        Example: () => ({
+          code: dedent`
+            <Box style={{ height: 280 }}>
+              <Chat userMessageAnchor="top">
+                <ChatMessageList label="Assistant conversation" type="direct">
+                  <ChatMessage sender="user" name="You">
+                    <Text>Can you summarise this role?</Text>
+                  </ChatMessage>
+                  <ChatMessage sender="assistant" name="Assistant" streaming>
+                    <Text>
+                      This is a product designer role working with the hiring
+                      team on candidate experience.
+                    </Text>
+                  </ChatMessage>
+                </ChatMessageList>
+              </Chat>
+            </Box>
+          `,
+          value: <StreamingConversation />,
+        }),
+      },
+    ],
     interaction: [
       {
         label: 'Copy',
@@ -1122,7 +1134,6 @@ const docs: ComponentDocs = {
                 <ChatMessage
                   sender="assistant"
                   name="Assistant"
-                  onCopy={() => undefined}
                   onFeedback={() => undefined}
                 >
                   <Text>
@@ -1150,9 +1161,10 @@ const docs: ComponentDocs = {
             <Text>
               The day stamp uses the reader&rsquo;s locale, and the sent time
               uses a 12-hour clock. Pass <Strong>formatDayStamp</Strong> and{' '}
-              <Strong>formatTime</Strong> to match a format your app already
-              uses. Each receives a <Strong>Date</Strong> and returns the text
-              to show. <Strong>formatDayStamp</Strong> replaces every day stamp,
+              <Strong>formatTime</Strong> to <Strong>ChatMessageList</Strong> to
+              match a format your app already uses. Each receives a{' '}
+              <Strong>Date</Strong> and returns the text to show.{' '}
+              <Strong>formatDayStamp</Strong> replaces every day stamp,
               including Today and Yesterday.
             </Text>
           </Stack>
@@ -1209,7 +1221,7 @@ const docs: ComponentDocs = {
         description: (
           <Stack space="xlarge">
             <Stack space="large">
-              <Text>Use ChatMessageList:</Text>
+              <Text>Use Chat:</Text>
               <List space="large">
                 <Text>
                   for a conversation between the person using the product, other
@@ -1223,7 +1235,7 @@ const docs: ComponentDocs = {
               </List>
             </Stack>
             <Stack space="large">
-              <Text>Don&rsquo;t use ChatMessageList:</Text>
+              <Text>Don&rsquo;t use Chat:</Text>
               <List space="large">
                 <Text>
                   for a status outside the conversation (use{' '}
@@ -1241,7 +1253,10 @@ const docs: ComponentDocs = {
       },
       dataAttributeDocs({
         code: `
-          <Chat>
+          <Chat
+            data={{ testid: 'chat' }}
+            // => data-testid="chat"
+          >
             <ChatMessageList
               label="Conversation"
               type="direct"

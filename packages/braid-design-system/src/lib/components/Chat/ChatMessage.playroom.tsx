@@ -61,6 +61,7 @@ export const ChatMessage: FC<
   sentDate,
   onCopy,
   onFeedback,
+  streaming,
   children,
   ...restProps
 }) => {
@@ -68,6 +69,11 @@ export const ChatMessage: FC<
     typeof sender === 'string' && isSender(sender) ? sender : 'participant';
   // System messages have no name, so there is no placeholder to show.
   const placeholderName = resolvedSender === 'system' ? undefined : 'Name';
+  // Only participant and assistant turns show an avatar.
+  const showsAvatar =
+    resolvedSender === 'participant' || resolvedSender === 'assistant';
+  const resolvedAvatar =
+    showsAvatar && isValidElement(avatar) ? avatar : undefined;
 
   return (
     <BraidChatMessage
@@ -79,15 +85,20 @@ export const ChatMessage: FC<
       name={
         typeof name === 'string' && name.length > 0 ? name : placeholderName
       }
-      avatar={isValidElement(avatar) ? avatar : undefined}
+      avatar={resolvedAvatar}
+      // An avatar element replaces the Avatar, so a URL would be ignored.
       avatarUrl={
-        typeof avatarUrl === 'string' && avatarUrl.length > 0
+        showsAvatar &&
+        !resolvedAvatar &&
+        typeof avatarUrl === 'string' &&
+        avatarUrl.length > 0
           ? avatarUrl
           : undefined
       }
       sentDate={isSentDate(sentDate) ? sentDate : undefined}
       onCopy={isHandler(onCopy) ? onCopy : undefined}
       onFeedback={isHandler(onFeedback) ? onFeedback : undefined}
+      streaming={streaming === true && resolvedSender === 'assistant'}
     >
       {children}
     </BraidChatMessage>

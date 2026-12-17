@@ -31,7 +31,7 @@ export const hideScrollbar = style({
 
 const maskSize = createVar();
 
-export const fadeSizeValues = {
+const fadeSizeValues = {
   small: '40px',
   medium: '60px',
   large: '80px',

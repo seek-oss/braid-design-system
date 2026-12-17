@@ -13,8 +13,8 @@ import {
   ButtonIcon,
   ButtonLink,
   Card,
-  ChatMessage,
   Chat,
+  ChatMessage,
   ChatMessageList,
   Checkbox,
   Column,
@@ -473,7 +473,7 @@ export const componentPreviews: Partial<
       source(
         <Chat>
           <ChatMessageList
-            label="Chat Message List"
+            label="Conversation"
             type="direct"
             size="small"
             showAvatars
@@ -481,14 +481,14 @@ export const componentPreviews: Partial<
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              imageUrl={photoExampleUrl}
+              avatarUrl={photoExampleUrl}
             >
               <Text>I sent you the new role.</Text>
             </ChatMessage>
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              imageUrl={photoExampleUrl}
+              avatarUrl={photoExampleUrl}
             >
               <Text>Have a look when you have time.</Text>
             </ChatMessage>

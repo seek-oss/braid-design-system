@@ -3,6 +3,7 @@ import assert from 'assert';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 
+import { negativeMargin } from '../../css/negativeMargin/negativeMargin';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import {
   type ChatTranslations,
@@ -125,14 +126,16 @@ export const Chat = ({
       <Box
         display="flex"
         flexDirection="column"
-        // gap="small"
         flexGrow={1}
         height="full"
-        className={styles.root}
+        className={styles.minHeight}
         {...buildDataAttributes({ data, validateRestProps: restProps })}
       >
         <Box
-          className={styles.frame}
+          // Bleed left to match the small transparent ButtonIcon bleed, paired
+          // with paddingLeft on scrollContent so the copy button hover state is
+          // not clipped by ScrollContainer's horizontal overflow.
+          className={[styles.minHeight, negativeMargin('left', 'xxsmall')]}
           position="relative"
           flexGrow={1}
           height="full"
@@ -148,6 +151,7 @@ export const Chat = ({
               justifyContent={
                 userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'
               }
+              paddingLeft="xxsmall"
               className={styles.scrollContent}
             >
               {children}

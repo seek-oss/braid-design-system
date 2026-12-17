@@ -53,15 +53,8 @@ export const groupChatMessages = (
   let groupDay: string | undefined;
 
   for (const message of messages) {
-    const {
-      sender,
-      name,
-      avatar,
-      avatarUrl,
-      sentDate,
-      onCopy,
-      onFeedback,
-    } = message.props;
+    const { sender, name, avatar, avatarUrl, sentDate, onCopy, onFeedback } =
+      message.props;
 
     assert(
       isSender(sender),

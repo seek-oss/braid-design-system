@@ -2,16 +2,11 @@ import { createVar, fallbackVar, style } from '@vanilla-extract/css';
 
 import { vars } from '../../themes/vars.css';
 
-export const root = style({
-  minHeight: 0,
-});
-
 /**
- * Wraps the scroll container and jump-to-latest button. `minHeight: 0` lets
- * this flex child shrink inside the Chat column so the scroll container
- * overflows instead of pushing the frame past its parent.
+ * Lets flex children shrink inside the Chat column so the scroll container
+ * overflows instead of pushing past its parent.
  */
-export const frame = style({
+export const minHeight = style({
   minHeight: 0,
 });
 

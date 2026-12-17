@@ -215,6 +215,7 @@ export const ChatMessageList = ({
               sentDate={group.sentDate}
               onCopy={group.onCopy}
               onFeedback={group.onFeedback}
+              isLast={index === lastIndex}
             >
               {group.messages}
             </ChatMessageTurn>
@@ -224,5 +225,3 @@ export const ChatMessageList = ({
     </Box>
   );
 };
-
-ChatMessageList.__isChatMessageList__ = true;
