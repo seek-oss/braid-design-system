@@ -12,6 +12,7 @@ allowBuilds:
 # snapshot assertions run against a SnapshotClient that was never set up.
 overrides:
   supports-color: 8.1.1
+  playroom: 1.5.0-webpack-plugin-20261217030542
 
 minimumReleaseAgeExclude:
   - '@capsizecss/*'

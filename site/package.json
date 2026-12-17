@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build:site": "NODE_ENV=production SKU_TELEMETRY=false sku build",
-    "build:playroom": "NODE_ENV=production playroom build --config ./playroom.config.mts",
+    "build:playroom": "webpack build --mode production --config-node-env production --config ./webpack.config.mts",
     "lint:eslint": "eslint --cache .",
     "lint:prettier": "prettier --cache --list-different .",
     "lint:tsc": "tsc",
@@ -14,7 +14,7 @@
     "format:prettier": "prettier --cache --write .",
     "generate:component-docs": "generate-component-docs",
     "start:site": "SKU_TELEMETRY=false sku start",
-    "start:playroom": "playroom --config ./playroom.config.mts"
+    "start:playroom": "webpack serve --mode development --config-node-env development --config ./webpack.config.mts"
   },
   "author": "SEEK",
   "license": "MIT",
@@ -67,5 +67,9 @@
   },
   "skuSkipPostInstall": true,
   "skuSkipConfigure": true,
-  "skuSkipValidatePeerDeps": true
+  "skuSkipValidatePeerDeps": true,
+  "devDependencies": {
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.0"
+  }
 }

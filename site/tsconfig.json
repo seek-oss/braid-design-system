@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "include": [
-    "./playroom.config.mts",
+    "./webpack.config.mts",
     "./sku.config.ts",
     "./sku.routes.ts",
     "./src",

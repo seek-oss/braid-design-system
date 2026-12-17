@@ -25,7 +25,6 @@
     },
     "site": {
       "entry": [
-        "playroom.config.mts",
         "scripts/**/*",
         "sku.config.ts",
         "sku.routes.ts",
