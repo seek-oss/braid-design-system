@@ -2,6 +2,7 @@
   "name": "@braid-design-system/storybook",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Storybook configuration and setup for Braid Design System",
   "scripts": {
     "dev": "storybook dev --config-dir ./",
@@ -17,7 +18,7 @@
     "clsx": "^2.1.1",
     "react": "^19.1.0",
     "react-router": "^7.6.3",
-    "sku": "16.10.0",
+    "sku": "17.0.0",
     "storybook": "^10.2.7"
   },
   "keywords": [],
