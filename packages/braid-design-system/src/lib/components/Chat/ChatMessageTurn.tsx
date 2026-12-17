@@ -117,16 +117,6 @@ export const ChatMessageTurn = ({
     };
   }, []);
 
-  if (!list) {
-    return null;
-  }
-
-  const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
-    list;
-  // Names, sent times and system text are `small` in the default size. The
-  // `small` size scales them down to `xsmall`.
-  const captionSize = size === 'standard' ? 'small' : 'xsmall';
-
   const chatMessages = flattenChildren(children).filter(
     isValidElement,
   ) as ChatMessageElement[];
@@ -138,6 +128,16 @@ export const ChatMessageTurn = ({
   if (isStreaming && !hasStreamed) {
     setHasStreamed(true);
   }
+
+  if (!list) {
+    return null;
+  }
+
+  const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
+    list;
+  // Names, sent times and system text are `small` in the default size. The
+  // `small` size scales them down to `xsmall`.
+  const captionSize = size === 'standard' ? 'small' : 'xsmall';
 
   const date = parseSentDate(sentDate);
 

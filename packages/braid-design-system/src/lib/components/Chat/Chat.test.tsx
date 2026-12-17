@@ -397,14 +397,13 @@ describe('ChatMessageList', () => {
     rerender(conversation(2));
 
     expect(top).toBe(height - client);
-    expect(
-      screen.queryByRole('button', { name: 'Jump to latest' }),
-    ).not.toBeInTheDocument();
+    expect(jump().parentElement).toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest, jumpToLatestHidden);
 
     top = 40;
     fireEvent.scroll(scroller);
 
+    expect(jump().parentElement).not.toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest);
     expect(jump().parentElement).not.toHaveClass(jumpToLatestHidden);
 
@@ -412,15 +411,14 @@ describe('ChatMessageList', () => {
     rerender(conversation(3));
 
     expect(top).toBe(40);
+    expect(jump().parentElement).not.toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest);
     expect(jump().parentElement).not.toHaveClass(jumpToLatestHidden);
 
     fireEvent.click(screen.getByRole('button', { name: 'Jump to latest' }));
 
     expect(top).toBe(height - client);
-    expect(
-      screen.queryByRole('button', { name: 'Jump to latest' }),
-    ).not.toBeInTheDocument();
+    expect(jump().parentElement).toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest, jumpToLatestHidden);
 
     height = 1120;
@@ -949,7 +947,9 @@ describe('turns', () => {
     expect(
       screen.getByRole('listitem').querySelector(`.${hiddenVisually}`),
     ).toBeNull();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('log')).queryByRole('button'),
+    ).not.toBeInTheDocument();
     // Only the day stamp is a time. System messages show no sent time.
     expect(document.querySelectorAll('time')).toHaveLength(1);
     expect(document.querySelector('li > time')).toHaveAttribute(
@@ -1913,7 +1913,9 @@ describe('ChatMessage', () => {
       </BraidTestProvider>,
     );
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('log')).queryByRole('button'),
+    ).not.toBeInTheDocument();
   });
 });
 

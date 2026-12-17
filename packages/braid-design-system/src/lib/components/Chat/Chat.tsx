@@ -108,6 +108,13 @@ export const Chat = ({
     return () => observer.disconnect();
   }, [log]);
 
+  const jumpToLatestRef = useRef<HTMLDivElement>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    // Remove in favour of direct DOM attribute when we drop React 18 support
+    jumpToLatestRef.current?.toggleAttribute('inert', !awayFromEnd);
+  }, [awayFromEnd]);
+
   const hasFooter = Boolean(footer);
 
   const context = useMemo<ChatContextValue>(
@@ -158,6 +165,7 @@ export const Chat = ({
             </Box>
           </ScrollContainer>
           <Box
+            ref={jumpToLatestRef}
             className={[
               styles.jumpToLatest,
               awayFromEnd ? undefined : styles.jumpToLatestHidden,
@@ -175,7 +183,6 @@ export const Chat = ({
             position="absolute"
             zIndex={1}
             opacity={awayFromEnd ? undefined : 0}
-            aria-hidden={awayFromEnd ? undefined : true}
           >
             <ButtonIcon
               variant="solid"
@@ -183,7 +190,6 @@ export const Chat = ({
               icon={<IconArrow direction="down" />}
               label={translations.jumpToLatest}
               tooltipPlacement="top"
-              tabIndex={awayFromEnd ? 0 : -1}
               onClick={() => scrollToEnd()}
             />
           </Box>
