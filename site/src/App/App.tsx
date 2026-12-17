@@ -301,10 +301,6 @@ export const App = () => {
                   <Route path="releases" element={<DocReleases />} />
                 </Route>
                 <Route path="/components" element={<Components />} />
-                <Route
-                  path="/components/Icon/:subpage"
-                  element={<Navigate to="/components/Icon" replace />}
-                />
                 <Route path="/patterns" element={<Patterns />} />
                 <Route path="/patterns/templates" element={<Templates />} />
                 <Route

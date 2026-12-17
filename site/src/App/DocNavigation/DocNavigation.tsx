@@ -5,7 +5,6 @@ import {
   Badge,
   Box,
   Divider,
-  Heading,
   Link,
   Stack,
   Text,
@@ -21,6 +20,7 @@ import {
   createContext,
   useContext,
   type ComponentProps,
+  type MouseEvent,
 } from 'react';
 import flattenChildren from 'react-keyed-flatten-children';
 import {
@@ -32,7 +32,7 @@ import {
   useNavigate,
 } from 'react-router';
 
-import { BackLink } from '../BackLink/BackLink';
+import { PageHeader } from '../PageHeader/PageHeader';
 import { getHistory } from '../Updates';
 import {
   getComponentDocs,
@@ -202,7 +202,6 @@ export const DocNavigation = () => {
   const { docsName = '', docsType = '' } = useParams();
   const { state, pathname } = useLocation();
   const navigate = useNavigate();
-  const iconBrowseSearch: string | undefined = state?.iconBrowseSearch;
   const isIconFoundationDoc =
     docsType === '' &&
     isIconDocsName(docsName) &&
@@ -217,7 +216,6 @@ export const DocNavigation = () => {
   let docs: DocsProviderContextValue['docs'];
   const isPatternDocs = docsType === 'patterns';
   const isFoundationPage = isFoundationPageDoc(docsType, docsName);
-  const isIconOverview = docsType === 'components' && docsName === 'Icon';
   let docsTitle = docsName;
   if (isPatternDocs) {
     docsTitle = getPatternEntry(docsName).title;
@@ -234,19 +232,30 @@ export const DocNavigation = () => {
   } else if (isCssDoc(docsType, docsName)) {
     history = getHistory(getCssDocFileName(docsName));
     docs = getCssDoc(docsName);
-  } else if (isIconOverview) {
-    docs = getComponentDocs(docsName);
   } else {
-    snippets = getComponentSnippets(docsName) || [];
-
     const componentDocs = getComponentDocs(docsName);
     docs = componentDocs;
+
+    snippets = getComponentSnippets(docsName) || [];
     const relevantNames = componentDocs.subComponents
       ? [docsName, ...componentDocs.subComponents]
       : [docsName];
 
     history = getHistory(...relevantNames);
   }
+
+  const backLinkMeta = docs && 'backLink' in docs ? docs.backLink : undefined;
+  const backLink = backLinkMeta
+    ? {
+        ...backLinkMeta,
+        onClick: state
+          ? (e: MouseEvent<HTMLAnchorElement>) => {
+              e.preventDefault();
+              navigate(backLinkMeta.href, { state });
+            }
+          : undefined,
+      }
+    : undefined;
 
   const updateCount = Array.from(
     new Set(
@@ -257,27 +266,8 @@ export const DocNavigation = () => {
   return (
     <Stack space={['xlarge', 'xxlarge']}>
       <Stack space={['large', 'xlarge']}>
-        <Stack space="large">
-          {isIconFoundationDoc ? (
-            <BackLink
-              href={iconographyPath}
-              onClick={
-                iconBrowseSearch !== undefined
-                  ? (e) => {
-                      e.preventDefault();
-                      navigate(iconographyPath, {
-                        state: { iconBrowseSearch },
-                      });
-                    }
-                  : undefined
-              }
-            >
-              Iconography
-            </BackLink>
-          ) : null}
-          <Heading level="1">{docsTitle}</Heading>
-        </Stack>
-        {isPatternDocs || isFoundationPage || isIconOverview ? null : (
+        <PageHeader title={docsTitle} level="1" backLink={backLink} />
+        {isPatternDocs || isFoundationPage ? null : (
           <DocNavigationBar title="Subnavigation">
             <DocNavigationItem href={docsPath}>Details</DocNavigationItem>
             {showComponentProps ? (
@@ -287,24 +277,26 @@ export const DocNavigation = () => {
                 {docsName.startsWith('use') ? 'API' : 'Props'}
               </DocNavigationItem>
             ) : null}
-            <DocNavigationItem
-              href={`${docsPath}/releases`}
-              badge={
-                updateCount > 0 ? (
-                  <Badge
-                    tone="promote"
-                    weight="strong"
-                    title={`${updateCount} release${
-                      updateCount === 1 ? '' : 's'
-                    } in the last two months`}
-                  >
-                    {String(updateCount)}
-                  </Badge>
-                ) : undefined
-              }
-            >
-              Releases
-            </DocNavigationItem>
+            {history.length > 0 ? (
+              <DocNavigationItem
+                href={`${docsPath}/releases`}
+                badge={
+                  updateCount > 0 ? (
+                    <Badge
+                      tone="promote"
+                      weight="strong"
+                      title={`${updateCount} release${
+                        updateCount === 1 ? '' : 's'
+                      } in the last two months`}
+                    >
+                      {String(updateCount)}
+                    </Badge>
+                  ) : undefined
+                }
+              >
+                Releases
+              </DocNavigationItem>
+            ) : null}
             {snippets.length > 0 ? (
               <DocNavigationItem href={`${docsPath}/snippets`}>
                 Snippets

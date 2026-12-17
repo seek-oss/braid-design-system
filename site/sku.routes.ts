@@ -126,6 +126,7 @@ const routes: SkuConfig['routes'] = [
   { route: '/patterns/revealing-secondary-information' },
   { route: '/components', name: 'components' }, // Pre-rendering this route for url backwards compatibility.
   { route: '/components/Icon' },
+  { route: '/components/Icon/props' },
   [...componentNames, ...testNames].flatMap((name) =>
     [
       { route: `/components/${name}` },

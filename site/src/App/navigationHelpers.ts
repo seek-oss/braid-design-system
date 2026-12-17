@@ -17,6 +17,7 @@ import {
   cssFoundationDocs,
   getCssDocFileName,
 } from './routes/foundations/cssDocs';
+import { iconographyPath } from './routes/foundations/iconDocs';
 
 const componentDocsContext = import.meta.glob<ComponentDocs>(
   [
@@ -62,11 +63,24 @@ export const getComponentDocs = (componentName: string) => {
     return iconDocs;
   }
 
-  const normalizedComponentRoute = /^icon/i.test(componentName)
+  const isIcon = /^icon/i.test(componentName);
+  const normalizedComponentRoute = isIcon
     ? `./icons/${componentName}/${componentName}.docs.tsx`
     : `./${componentName}/${componentName}.docs.tsx`;
 
-  return componentDocsContext[normalizedComponentRoute];
+  const docs = componentDocsContext[normalizedComponentRoute];
+
+  if (isIcon && docs && !docs.backLink) {
+    return {
+      ...docs,
+      backLink: {
+        href: iconographyPath,
+        label: 'Iconography',
+      },
+    };
+  }
+
+  return docs;
 };
 
 export const getCssDoc = (cssName: string) =>
