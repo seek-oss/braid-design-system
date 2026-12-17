@@ -2,6 +2,7 @@
   "name": "@braid-design-system/storybook",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Storybook configuration and setup for Braid Design System",
   "scripts": {
     "dev": "storybook dev --config-dir ./",
