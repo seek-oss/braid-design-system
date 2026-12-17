@@ -22,6 +22,8 @@ const skuConfig: SkuConfig = {
   routes,
   public: './src/public',
   target: './dist',
+  // GitHub Pages deploys `./site/dist` as a flat folder alongside Playroom.
+  distSubfolders: false,
   publicPath: process.env.BASE_NAME ?? '/',
   displayNamesProd: true,
   compilePackages: ['@braid-design-system/docs-ui'],
@@ -29,7 +31,7 @@ const skuConfig: SkuConfig = {
   __UNSAFE_EXPERIMENTAL__cjsInteropDependencies: ['react-use'],
   sourceMapsProd: false,
   bundler: 'vite',
-  vitePlugins: [sourceMacroPlugin()],
+  dangerouslySetVitePlugins: [sourceMacroPlugin()],
   dangerouslySetViteConfig: () => ({
     resolve: {
       alias: {

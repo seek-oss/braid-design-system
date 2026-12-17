@@ -51,6 +51,7 @@ describe('Pagination', () => {
         <Pagination
           page={1}
           total={10}
+          pageLimit={1}
           linkProps={() => ({ href: `#` })}
           label="Pagination Example"
           previousLabel="Prev"
@@ -76,6 +77,7 @@ describe('Pagination', () => {
         <Pagination
           page={8}
           total={8}
+          pageLimit={1}
           linkProps={() => ({ href: `#` })}
           label="Pagination Example"
           previousLabel="Prev"

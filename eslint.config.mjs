@@ -3,7 +3,7 @@ import { glob } from 'fs/promises';
 import { dirname, join, relative } from 'path';
 
 import { includeIgnoreFile } from '@eslint/compat';
-import eslintConfigSeek from 'eslint-config-seek';
+import eslintConfigSeek from 'eslint-config-seek/vitest';
 import { configs as storybookConfigs } from 'eslint-plugin-storybook';
 import { load as loadYaml } from 'js-yaml';
 

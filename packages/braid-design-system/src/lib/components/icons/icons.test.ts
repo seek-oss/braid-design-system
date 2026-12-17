@@ -9,7 +9,7 @@ for await (const file of fs.glob('Icon*/*Svg.tsx', { cwd: __dirname })) {
 svgComponentPaths.forEach((svgComponentPath) => {
   const componentName = path.basename(svgComponentPath, '.tsx');
 
-  // eslint-disable-next-line jest/valid-title
+  // eslint-disable-next-line vitest/valid-title
   describe(componentName, () => {
     it('should match snapshot', async () => {
       const source = await fs.readFile(svgComponentPath, 'utf-8');
