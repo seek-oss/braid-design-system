@@ -25,10 +25,10 @@ import {
   TextLink,
   Textarea,
 } from '../';
+import { Placeholder } from '../../playroom/components';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
 import { photoExampleUrl } from '../Avatar/photoPlaceholder.css';
-import { Placeholder } from '../../playroom/components';
 import { chatAvatarSizePx } from './ChatMessageTurn.css';
 
 const incomingMessages: Array<{
@@ -826,8 +826,8 @@ const docs: ComponentDocs = {
             </Text>
           </Stack>
         ),
-        Example: () => {
-          const { value } = source(
+        Example: () =>
+          source(
             <Chat>
               <ChatMessageList label="Conversation" type="group" showAvatars>
                 <ChatMessage sender="participant" name="Frank Smith">
@@ -864,49 +864,7 @@ const docs: ComponentDocs = {
                 </ChatMessage>
               </ChatMessageList>
             </Chat>,
-          );
-
-          const { code } = source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="direct" showAvatars>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  avatarUrl="https://example.com/photo.jpg"
-                  sentDate={new Date('2026-10-23T09:41:00')}
-                >
-                  <Text>Can you summarise this role?</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  sentDate={new Date('2026-10-23T09:41:00')}
-                >
-                  <Text>The hiring manager wants a short version.</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="assistant"
-                  name="Assistant"
-                  avatar={
-                    <Avatar
-                      name="Assistant"
-                      imageUrl="https://example.com/photo.jpg"
-                    />
-                  }
-                  onCopy={() => undefined}
-                  onFeedback={() => undefined}
-                >
-                  <Text>
-                    This is a product designer role, working with the hiring
-                    team on candidate experience.
-                  </Text>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          );
-
-          return { code, value };
-        },
+          ),
       },
     ],
     layout: [
