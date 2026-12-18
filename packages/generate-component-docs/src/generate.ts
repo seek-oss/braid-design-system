@@ -27,6 +27,12 @@ const componentsFile = require.resolve(
 const testComponentsFile = require.resolve(
   path.join(import.meta.dirname, '../../braid-design-system/src/test.ts'),
 );
+const useIconFile = require.resolve(
+  path.join(
+    import.meta.dirname,
+    '../../braid-design-system/src/lib/hooks/useIcon/index.ts',
+  ),
+);
 
 const stringAliases: Record<string, string> = {
   // with an explicit alias 'boolean' becomes a union of 'true' | 'false'
@@ -103,7 +109,11 @@ const unionAliases = {
 
 export type ExportDoc = ComponentDoc | HookDoc;
 
-function extractTypeInfo(file: string, compilerOptions: CompilerOptions) {
+function extractTypeInfo(
+  file: string,
+  compilerOptions: CompilerOptions,
+  typeExports?: Record<string, string>,
+) {
   const program = ts.createProgram([file], compilerOptions);
 
   const checker = program.getTypeChecker();
@@ -429,6 +439,26 @@ function extractTypeInfo(file: string, compilerOptions: CompilerOptions) {
       const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
 
       if (moduleSymbol) {
+        if (typeExports) {
+          return Object.assign(
+            {},
+            ...checker
+              .getExportsOfModule(moduleSymbol)
+              .filter((moduleExport) => moduleExport.getName() in typeExports)
+              .map((moduleExport) => {
+                const exportName = typeExports[moduleExport.getName()];
+                const propsType = checker.getDeclaredTypeOfSymbol(moduleExport);
+
+                return {
+                  [exportName]: {
+                    exportType: 'component',
+                    props: normalizeInterface(propsType, moduleExport, 0, true),
+                  },
+                };
+              }),
+          );
+        }
+
         return Object.assign(
           {},
           ...checker.getExportsOfModule(moduleSymbol).map((moduleExport) => {
@@ -482,5 +512,6 @@ export default () => {
   return {
     ...extractTypeInfo(componentsFile, options),
     ...extractTypeInfo(testComponentsFile, options),
+    ...extractTypeInfo(useIconFile, options, { UseIconProps: 'Icon' }),
   };
 };
