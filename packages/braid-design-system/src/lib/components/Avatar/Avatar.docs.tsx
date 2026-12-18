@@ -33,7 +33,7 @@ const docs: ComponentDocs = {
     const { value } = source(
       <Inline space="small" alignY="center">
         <Avatar name="Leia Organa" size="xxlarge" imageUrl={photoExampleUrl} />
-        <Avatar name="Leia Organa" size="large" />
+        <Avatar name="Leia Organa" size="large" shape="circle" />
         <Avatar icon={<IconCompany />} />
         <Avatar />
       </Inline>,
@@ -46,7 +46,7 @@ const docs: ComponentDocs = {
           size="xxlarge"
           imageUrl="https://example.com/photo.jpg"
         />
-        <Avatar name="Leia Organa" size="large" />
+        <Avatar name="Leia Organa" size="large" shape="circle" />
         <Avatar icon={<IconCompany />} />
         <Avatar />
       </Inline>,
@@ -309,6 +309,34 @@ const docs: ComponentDocs = {
           ),
       },
       {
+        label: 'Shape',
+        description: (
+          <Text>
+            Avatars are a rounded <Strong>square</Strong> by default. Set{' '}
+            <Strong>shape</Strong> to <Strong>circle</Strong> for a circular
+            frame, typically for people. Corner radius on square avatars still
+            follows size.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <Inline space="medium" alignY="center">
+              <Stack space="small" align="center">
+                <Avatar name="Leia Organa" />
+                <Text size="small" tone="secondary">
+                  Square
+                </Text>
+              </Stack>
+              <Stack space="small" align="center">
+                <Avatar name="Leia Organa" shape="circle" />
+                <Text size="small" tone="secondary">
+                  Circle
+                </Text>
+              </Stack>
+            </Inline>,
+          ),
+      },
+      {
         label: 'Contextual design',
         description: (
           <Text>
@@ -316,7 +344,8 @@ const docs: ComponentDocs = {
             overlapping or sitting on a coloured background. If you need a
             coloured ring, wrap Avatar in a{' '}
             <TextLink href="/components/Box">Box</TextLink> and keep that radius
-            in sync with the Avatar size.
+            in sync with the Avatar — size-scaled corners for square,{' '}
+            <Strong>full</Strong> for circle.
           </Text>
         ),
         Example: () => {
@@ -421,7 +450,7 @@ const docs: ComponentDocs = {
         description: (
           <>
             <Text>
-              Use <Strong>onClick</Strong> only when the square itself is the
+              Use <Strong>onClick</Strong> only when the avatar itself is the
               control, such as adding or updating a photo. Provide an{' '}
               <Strong>icon</Strong>, <Strong>aria-label</Strong> and omit{' '}
               <Strong>name</Strong>.

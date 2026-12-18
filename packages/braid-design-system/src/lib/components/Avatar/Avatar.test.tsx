@@ -395,11 +395,58 @@ describe('Avatar', () => {
       expect(screen.getByTestId('avatar')).toHaveClass(...radiusClassNames);
     });
 
+    it('uses full radius for circle at every size', () => {
+      const radiusClassNames = atoms({ borderRadius: 'full' })
+        .split(' ')
+        .filter(Boolean);
+
+      render(
+        <BraidTestProvider>
+          <Avatar
+            name="Leia Organa"
+            size="xsmall"
+            shape="circle"
+            data={{ testid: 'avatar' }}
+          />
+        </BraidTestProvider>,
+      );
+
+      expect(screen.getByTestId('avatar')).toHaveClass(...radiusClassNames);
+    });
+
+    it('keeps size-scaled radius when shape is square', () => {
+      const radiusClassNames = atoms({ borderRadius: 'standard' })
+        .split(' ')
+        .filter(Boolean);
+
+      render(
+        <BraidTestProvider>
+          <Avatar
+            name="Leia Organa"
+            shape="square"
+            data={{ testid: 'avatar' }}
+          />
+        </BraidTestProvider>,
+      );
+
+      expect(screen.getByTestId('avatar')).toHaveClass(...radiusClassNames);
+    });
+
     it('does not throw on unknown sizes', () => {
       expect(() =>
         render(
           <BraidTestProvider>
             <Avatar name="Leia Organa" size={'xxxlarge' as 'xlarge'} />
+          </BraidTestProvider>,
+        ),
+      ).not.toThrow();
+    });
+
+    it('does not throw on unknown shapes', () => {
+      expect(() =>
+        render(
+          <BraidTestProvider>
+            <Avatar name="Leia Organa" shape={'hexagon' as 'square'} />
           </BraidTestProvider>,
         ),
       ).not.toThrow();

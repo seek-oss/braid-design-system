@@ -58,6 +58,16 @@ export const galleryItems: GalleryComponent = {
         ),
     },
     {
+      label: 'Circle',
+      Example: () =>
+        source(
+          <Inline space="small" alignY="center">
+            <Avatar name="Leia Organa" shape="circle" />
+            <Avatar name="Leia Organa" size="large" shape="circle" />
+          </Inline>,
+        ),
+    },
+    {
       label: 'Loading',
       Example: () => source(<Avatar name="Leia Organa" loading />),
     },

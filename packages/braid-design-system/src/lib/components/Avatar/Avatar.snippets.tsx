@@ -60,6 +60,10 @@ export const snippets: Snippets = [
     ),
   },
   {
+    description: 'Circle',
+    code: source(<Avatar name="Leia Organa" shape="circle" />),
+  },
+  {
     description: 'Loading',
     code: source(<Avatar name="Leia Organa" loading />),
   },
