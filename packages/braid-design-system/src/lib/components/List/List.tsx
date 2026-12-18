@@ -2,6 +2,7 @@ import { Children, type FC, type ReactNode } from 'react';
 
 import flattenChildren from '../../utils/flattenChildren';
 import { Box } from '../Box/Box';
+import { SuppressSkeleton, useSkeleton } from '../Skeleton/SkeletonContext';
 import { type StackProps, Stack } from '../Stack/Stack';
 import { type TextProps, Text } from '../Text/Text';
 import type { ReactNodeNoStrings } from '../private/ReactNodeNoStrings';
@@ -11,6 +12,7 @@ import {
 } from '../private/defaultTextProps';
 
 import { lineHeightContainer } from '../../css/lineHeightContainer.css';
+import * as skeletonStyles from '../Skeleton/Skeleton.css';
 import * as styles from './List.css';
 
 function numberToAlpha(inputNumber: number) {
@@ -110,12 +112,16 @@ export const List: FC<ListProps> = ({
     size: sizeProp,
     tone: toneProp,
   });
+  const { loading } = useSkeleton();
 
   const defaultSpace =
     size === 'xsmall' || size === 'small' ? 'xsmall' : 'small';
   const space = spaceProp || defaultSpace;
 
-  const listItems = flattenChildren(children) as ReactNodeNoStrings[];
+  let listItems = flattenChildren(children) as ReactNodeNoStrings[];
+  if (loading && listItems.length === 0) {
+    listItems = [<Text key="0" />, <Text key="1" />, <Text key="2" />];
+  }
   const lastNumberLength =
     type === 'number' ? (listItems.length + (start - 1)).toString().length : -1;
 
@@ -160,21 +166,34 @@ export const List: FC<ListProps> = ({
             );
           }
 
+          if (loading) {
+            indicator = (
+              <Box
+                borderRadius="full"
+                className={[skeletonStyles.shimmer, styles.skeletonBullet]}
+              />
+            );
+          }
+
           return (
             <Box component="li" display="flex">
-              <Text component="div" size={size} tone={tone}>
-                <Box
-                  display="flex"
-                  alignItems={
-                    /^(bullet|icon)$/.test(type) ? 'center' : undefined
-                  }
-                  className={lineHeightContainer[size]}
-                  userSelect="none"
-                  aria-hidden
-                >
-                  {indicator}
-                </Box>
-              </Text>
+              <SuppressSkeleton>
+                <Text component="div" size={size} tone={tone}>
+                  <Box
+                    display="flex"
+                    alignItems={
+                      loading || /^(bullet|icon)$/.test(type)
+                        ? 'center'
+                        : undefined
+                    }
+                    className={lineHeightContainer[size]}
+                    userSelect="none"
+                    aria-hidden
+                  >
+                    {indicator}
+                  </Box>
+                </Text>
+              </SuppressSkeleton>
               <Box
                 minWidth={0}
                 width="full"
