@@ -337,6 +337,9 @@ importers:
         specifier: ^3.10.0
         version: 3.11.0
     devDependencies:
+      '@braid-design-system/docs-ui':
+        specifier: workspace:*
+        version: link:../docs-ui
       '@braid-design-system/icons':
         specifier: workspace:*
         version: link:../icons

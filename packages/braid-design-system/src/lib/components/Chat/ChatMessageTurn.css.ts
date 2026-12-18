@@ -23,7 +23,7 @@ export const tight = style({
 
 export const avatarSize = 'small';
 
-const avatarSizePx = px(avatarSizeInPx[avatarSize]);
+export const chatAvatarSizePx = px(avatarSizeInPx[avatarSize]);
 
 /**
  * How many children the turn has. CSS cannot count them, so it is set on the
@@ -39,7 +39,7 @@ export const avatarGrid = style([
   atoms({ alignItems: 'flexEnd' }),
   {
     display: 'grid',
-    gridTemplateColumns: `${avatarSizePx} minmax(0, 1fr)`,
+    gridTemplateColumns: `${chatAvatarSizePx} minmax(0, 1fr)`,
     columnGap: vars.space.small,
   },
 ]);
@@ -86,7 +86,7 @@ export const nameRow = style({
 });
 
 export const avatarSlot = style({
-  width: avatarSizePx,
+  width: chatAvatarSizePx,
   gridRow: `1 / span ${chatMessageCount}`,
   selectors: {
     // Overrides the message column rule on the grid. Both are child selectors,

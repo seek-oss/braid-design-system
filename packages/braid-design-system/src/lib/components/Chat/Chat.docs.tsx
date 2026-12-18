@@ -1,3 +1,4 @@
+import { TitleLink } from '@braid-design-system/docs-ui';
 import source from '@braid-design-system/source.macro';
 import dedent from 'dedent';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,8 @@ import {
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
 import { photoExampleUrl } from '../Avatar/photoPlaceholder.css';
+import { Placeholder } from '../../playroom/components';
+import { chatAvatarSizePx } from './ChatMessageTurn.css';
 
 const incomingMessages: Array<{
   sender: 'assistant' | 'participant' | 'user' | 'system';
@@ -113,27 +116,32 @@ const IncomingConversation = () => {
   }, []);
 
   return (
-    <Box style={{ height: 280 }}>
-      <Chat>
-        <ChatMessageList label="Conversation" type="group">
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={`${message.sender}-${index}`}
-              sender={message.sender}
-              name={message.name}
-              onCopy={
-                message.sender === 'assistant' ? () => undefined : undefined
-              }
-              onFeedback={
-                message.sender === 'assistant' ? () => undefined : undefined
-              }
-            >
-              <Text>{message.text}</Text>
-            </ChatMessage>
-          ))}
-        </ChatMessageList>
-      </Chat>
-    </Box>
+    <Stack space="medium">
+      <Text tone="secondary" size="small">
+        This example adds a message every two seconds, then starts again.
+      </Text>
+      <Box style={{ height: 280 }}>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            {messages.map((message, index) => (
+              <ChatMessage
+                key={`${message.sender}-${index}`}
+                sender={message.sender}
+                name={message.name}
+                onCopy={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
+                onFeedback={
+                  message.sender === 'assistant' ? () => undefined : undefined
+                }
+              >
+                <Text>{message.text}</Text>
+              </ChatMessage>
+            ))}
+          </ChatMessageList>
+        </Chat>
+      </Box>
+    </Stack>
   );
 };
 
@@ -304,6 +312,10 @@ const StreamingConversation = () => {
 
   return (
     <Stack space="medium">
+      <Text tone="secondary" size="small">
+        This example streams a three-turn direct conversation once, with a
+        button to replay it.
+      </Text>
       <Box style={{ height: 280 }}>
         <Chat key={runKey} userMessageAnchor="top">
           <ChatMessageList label="Assistant conversation" type="direct">
@@ -424,7 +436,7 @@ const docs: ComponentDocs = {
       {
         label: 'Choosing a sender',
         description: (
-          <Stack space="large">
+          <>
             <Text>
               Set <Strong>sender</Strong> on <Strong>ChatMessage</Strong> to say
               who the message is from.
@@ -448,7 +460,7 @@ const docs: ComponentDocs = {
                 avatar.
               </Text>
             </List>
-          </Stack>
+          </>
         ),
         Example: () =>
           source(
@@ -476,19 +488,98 @@ const docs: ComponentDocs = {
           ),
       },
       {
+        label: 'Conversation type',
+        description: (
+          <>
+            <Text>
+              Set <Strong>type</Strong> on <Strong>ChatMessageList</Strong> to{' '}
+              <Strong>direct</Strong> or <Strong>group</Strong>.
+            </Text>
+            <Stack space="medium">
+              <Heading level="4">
+                <TitleLink label="direct-conversation">
+                  &rdquo;direct&ldquo;
+                </TitleLink>
+              </Heading>
+              <Text>
+                For a conversation with one other sender, so each{' '}
+                <TextLink href="#turns">turn</TextLink>&rsquo;s{' '}
+                <Strong>name</Strong> is not needed to tell people apart.
+              </Text>
+            </Stack>
+            <Notice>
+              <Text>
+                A <Strong>name</Strong> is required on every message except{' '}
+                <Strong>system</Strong>. When it is not shown, including for{' '}
+                <Strong>user</Strong> turns, the name is still available to
+                assistive technology.
+              </Text>
+            </Notice>
+          </>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Direct conversation" type="direct">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>When you have time.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Sure thing.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+      {
+        description: (
+          <>
+            <Stack space="medium">
+              <Heading level="4">
+                <TitleLink label="group-conversation">
+                  &rdquo;group&ldquo;
+                </TitleLink>
+              </Heading>
+              <Text>
+                For a conversation involving more than two message senders
+                (excluding <Strong>system</Strong>). The <Strong>name</Strong>{' '}
+                is shown above the messages of each of their{' '}
+                <TextLink href="#turns">turns</TextLink>.
+              </Text>
+            </Stack>
+          </>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Group conversation" type="group">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="participant" name="Sam Taylor">
+                  <Text>I can help with that.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Thanks Sam.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+      {
         label: 'Message content',
         description: (
           <Text>
             Pass <TextLink href="/components/Text">Text</TextLink> as the child
-            of <Strong>ChatMessage</Strong>, as you would in a{' '}
-            <TextLink href="/components/Table">TableCell</TextLink>. A message
-            can also hold other content, such as a{' '}
+            of <Strong>ChatMessage</Strong>. A message can also hold other
+            content, such as a{' '}
             <TextLink href="/components/Stack">Stack</TextLink> or a{' '}
-            <TextLink href="/components/List">List</TextLink>.{' '}
-            <Strong>Text</Strong> uses the list <Strong>size</Strong>. In a{' '}
-            <Strong>system</Strong> message it is secondary. Set{' '}
-            <Strong>size</Strong> or <Strong>tone</Strong> on{' '}
-            <Strong>Text</Strong> to choose them yourself.
+            <TextLink href="/components/List">List</TextLink>. By default,{' '}
+            <Strong>Text</Strong> follows the message list <Strong>size</Strong>
+            .
           </Text>
         ),
         Example: () =>
@@ -505,46 +596,6 @@ const docs: ComponentDocs = {
                       <Text>Shapes the candidate experience</Text>
                     </List>
                   </Stack>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          ),
-      },
-      {
-        label: 'Custom messages',
-        description: (
-          <Text>
-            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
-            <Strong>ChatMessage</Strong> for content with no bubble, such as a
-            card or a list of suggested replies. It joins the turn around it, in
-            the same column. The sent time and actions follow the turn.
-          </Text>
-        ),
-        Example: () =>
-          source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="direct">
-                <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Take a look at this role I found.</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  variant="custom"
-                >
-                  <Card>
-                    <Stack space="small">
-                      <Heading level="4">Senior Product Designer</Heading>
-                      <Text tone="secondary">Braid Design · Melbourne VIC</Text>
-                    </Stack>
-                  </Card>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  sentDate={new Date('2026-10-23T09:41:00')}
-                >
-                  <Text>Let me know if you want an introduction.</Text>
                 </ChatMessage>
               </ChatMessageList>
             </Chat>,
@@ -598,9 +649,12 @@ const docs: ComponentDocs = {
             <Notice>
               <Text>
                 Two <Strong>participant</Strong> messages in a row from people
-                with different names are separate turns. Set{' '}
-                <Strong>type</Strong> on the list yourself, from who is in the
-                conversation.
+                with different names are separate turns. Ensure the{' '}
+                <Strong>type</Strong> on the list is set to{' '}
+                <TextLink href="#group-conversation">
+                  &rdquo;group&ldquo;
+                </TextLink>
+                .
               </Text>
             </Notice>
           </Stack>
@@ -638,46 +692,40 @@ const docs: ComponentDocs = {
           ),
       },
       {
-        label: 'Conversation type',
+        label: 'Custom messages',
         description: (
-          <Stack space="large">
-            <Text>
-              Set <Strong>type</Strong> on <Strong>ChatMessageList</Strong> to{' '}
-              <Strong>direct</Strong> or <Strong>group</Strong>. It is required.
-            </Text>
-            <List space="large">
-              <Text>
-                <Strong>direct</Strong> is for a conversation with one other
-                sender, so each turn&rsquo;s name is not needed to tell people
-                apart.
-              </Text>
-              <Text>
-                <Strong>group</Strong> is for a conversation where more than one{' '}
-                <Strong>participant</Strong> or <Strong>assistant</Strong> can
-                speak. The name is shown above the messages of each of their
-                turns.
-              </Text>
-            </List>
-            <Text>
-              <Strong>name</Strong> is required on every message except{' '}
-              <Strong>system</Strong>. When it is not shown, including for{' '}
-              <Strong>user</Strong> turns, the name is still available to
-              assistive technology.
-            </Text>
-          </Stack>
+          <Text>
+            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
+            <Strong>ChatMessage</Strong> for content with no bubble, such as a
+            card or a list of suggested replies. It joins the turn around it, in
+            the same column. The sent time and actions follow the turn.
+          </Text>
         ),
         Example: () =>
           source(
             <Chat>
-              <ChatMessageList label="Conversation" type="group">
+              <ChatMessageList label="Conversation" type="direct">
                 <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Can you summarise this role?</Text>
+                  <Text>Take a look at this role I found.</Text>
                 </ChatMessage>
-                <ChatMessage sender="participant" name="Sam Taylor">
-                  <Text>I can help with that.</Text>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  variant="custom"
+                >
+                  <Card>
+                    <Stack space="small">
+                      <Heading level="4">Senior Product Designer</Heading>
+                      <Text tone="secondary">Braid Design · Melbourne VIC</Text>
+                    </Stack>
+                  </Card>
                 </ChatMessage>
-                <ChatMessage sender="user" name="You">
-                  <Text>Make it shorter.</Text>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Let me know if you want an introduction.</Text>
                 </ChatMessage>
               </ChatMessageList>
             </Chat>,
@@ -694,11 +742,13 @@ const docs: ComponentDocs = {
               first turn of each day. The stamp reads Today, Yesterday or the
               date, in the reader&rsquo;s locale.
             </Text>
-            <Text>
-              To change the time or the day stamp, pass{' '}
-              <Strong>formatTime</Strong> or <Strong>formatDayStamp</Strong> to{' '}
-              <Strong>ChatMessageList</Strong>. An invalid date throws in
-              development.
+
+            <Text icon={<IconLanguage />} tone="promote">
+              To format or localise the time or the day stamp, see{' '}
+              <TextLink href="#translations-and-formatting">
+                translations and formatting
+              </TextLink>{' '}
+              below.
             </Text>
           </Stack>
         ),
@@ -731,10 +781,9 @@ const docs: ComponentDocs = {
         label: 'Size',
         description: (
           <Text>
-            Set <Strong>size</Strong> on <Strong>ChatMessageList</Strong> to{' '}
-            <Strong>standard</Strong> or <Strong>small</Strong>. The default is{' '}
-            <Strong>standard</Strong>. This sets the text size and the padding
-            of <Strong>user</Strong> and <Strong>participant</Strong> messages.
+            You can tailor the size of the <Strong>ChatMessageList</Strong> via
+            the <Strong>size</Strong> prop, which accepts either{' '}
+            <Strong>standard</Strong> (default) or <Strong>small</Strong>.
           </Text>
         ),
         Example: () =>
@@ -763,57 +812,54 @@ const docs: ComponentDocs = {
               <Strong>ChatMessageList</Strong> to show an{' '}
               <TextLink href="/components/Avatar">Avatar</TextLink> beside each{' '}
               <Strong>participant</Strong> and <Strong>assistant</Strong> turn.
-              It works with either <Strong>type</Strong>, and every turn in the
-              list gets one.
             </Text>
             <Text>
-              The <Strong>Avatar</Strong> uses the turn&rsquo;s{' '}
-              <Strong>name</Strong>, and its <Strong>avatarUrl</Strong> when you
-              pass one. Without an image it shows the initial of the name. To
-              use your own component, pass <Strong>avatar</Strong> to a message
-              instead. It replaces the <Strong>Avatar</Strong>, and cannot be
-              used together with <Strong>avatarUrl</Strong>.{' '}
-              <Strong>user</Strong> and <Strong>system</Strong> turns have no
-              avatar.
+              Uses the <Strong>name</Strong> and <Strong>avatarUrl</Strong> (if
+              provided) provided to the <Strong>ChatMessage</Strong>.
             </Text>
             <Text>
-              Leave <Strong>size</Strong> unset on a Braid{' '}
-              <Strong>Avatar</Strong>. The list sets it. Any other avatar needs
-              to fit that width.
+              To use your own component, pass <Strong>avatar</Strong> to a
+              message instead. It replaces the <Strong>Avatar</Strong>, and
+              cannot be used together with <Strong>avatarUrl</Strong>. Custom
+              avatars should be no larger than {chatAvatarSizePx} by{' '}
+              {chatAvatarSizePx}.
             </Text>
           </Stack>
         ),
         Example: () => {
           const { value } = source(
             <Chat>
-              <ChatMessageList label="Conversation" type="direct" showAvatars>
+              <ChatMessageList label="Conversation" type="group" showAvatars>
+                <ChatMessage sender="participant" name="Frank Smith">
+                  <Text>
+                    Passes the <Strong>name</Strong> to the{' '}
+                    <TextLink href="/components/Avatar">Avatar</TextLink>.
+                  </Text>
+                </ChatMessage>
                 <ChatMessage
                   sender="participant"
                   name="Alex Nguyen"
                   avatarUrl={photoExampleUrl}
-                  sentDate={new Date('2026-10-23T09:41:00')}
                 >
-                  <Text>Can you summarise this role?</Text>
+                  <Text>
+                    Passes the <Strong>avatarUrl</Strong> to the{' '}
+                    <TextLink href="/components/Avatar">Avatar</TextLink>.
+                  </Text>
                 </ChatMessage>
                 <ChatMessage
                   sender="participant"
-                  name="Alex Nguyen"
-                  sentDate={new Date('2026-10-23T09:41:00')}
-                >
-                  <Text>The hiring manager wants a short version.</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="assistant"
-                  name="Assistant"
+                  name="Sam Taylor"
                   avatar={
-                    <Avatar name="Assistant" imageUrl={photoExampleUrl} />
+                    <Placeholder
+                      height={32}
+                      width={32}
+                      label="A"
+                      shape="round"
+                    />
                   }
-                  onCopy={() => undefined}
-                  onFeedback={() => undefined}
                 >
                   <Text>
-                    This is a product designer role, working with the hiring
-                    team on candidate experience.
+                    This is a custom <Strong>avatar</Strong>.
                   </Text>
                 </ChatMessage>
               </ChatMessageList>
@@ -867,23 +913,19 @@ const docs: ComponentDocs = {
       {
         label: 'Scrolling',
         description: (
-          <Stack space="large">
+          <>
             <Text>
               <Strong>Chat</Strong> fills the height of its parent, and holds
               the <Strong>ChatMessageList</Strong>. Give the parent a height, or
-              place the scroller in a column so it fills the space left by the
-              other pieces, such as a composer.
+              place the scroller in a column so it fills the space. Scrolling up
+              presents a jump to latest button to return the user to the end.
             </Text>
+
             <Text>
-              The list opens on the latest message and follows new messages
-              while the reader is at the end. A message taller than the list
-              opens at its start. Scrolling up leaves the reader there, and a
-              jump to latest button returns them to the end.
+              By default, new messages are pinned to the end of the list, and
+              the list opens on the latest message.
             </Text>
-            <Text>
-              This example adds a message every two seconds, then starts again.
-            </Text>
-          </Stack>
+          </>
         ),
         Example: () => ({
           code: dedent`
@@ -959,24 +1001,30 @@ const docs: ComponentDocs = {
             </Text>
             <Text>
               With <Strong>userMessageAnchor</Strong> set to{' '}
-              <Strong>top</Strong>, the list aligns messages from the top and
-              scrolls each new user message to the top of the scroll container
-              so the reply can grow below without shifting the prompt out of
-              view. If a reply overflows the container, the jump to latest
-              button lets the reader scroll to the end.
+              <Strong>top</Strong>, the list aligns a new user message to the
+              top of the scroll container so the reply can grow below without
+              shifting the prompt out of view.
             </Text>
             <Text>
-              Set <Strong>streaming</Strong> on an <Strong>assistant</Strong>{' '}
-              <Strong>ChatMessage</Strong> while its reply is still being
-              generated. Newly appended words fade in smoothly, and the log is
-              marked <Strong>aria-busy</Strong> so assistive technology waits
-              for the finished reply rather than announcing each chunk. Clear{' '}
-              <Strong>streaming</Strong> once the reply completes.
+              Additionally, set <Strong>streaming</Strong> on an{' '}
+              <Strong>assistant</Strong> <Strong>ChatMessage</Strong> while its
+              reply is still being generated. Newly appended words fade in
+              smoothly, and the log is marked <Strong>aria-busy</Strong> so
+              assistive technology waits for the finished reply rather than
+              announcing each chunk. Clear <Strong>streaming</Strong> once the
+              reply completes.
             </Text>
-            <Text>
-              This example streams a three-turn direct conversation once, with a
-              button to replay it.
-            </Text>
+            <Notice>
+              <Text>
+                The word fade only applies to text passed as React children of
+                the message. Content rendered from a prop, such as a Markdown
+                component that takes a <Strong>text</Strong> prop, is not split
+                into words, so that component needs its own reveal if it should
+                fade in. The message still sets <Strong>aria-busy</Strong> and
+                holds back copy and feedback until <Strong>streaming</Strong> is
+                cleared.
+              </Text>
+            </Notice>
           </Stack>
         ),
         Example: () => ({
