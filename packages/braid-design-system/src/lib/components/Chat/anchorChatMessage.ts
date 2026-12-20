@@ -534,8 +534,8 @@ export const useAnchorChatMessage = (
       stopSlide();
       released.current = false;
       readerAtEnd.current = true;
-      writeScroll(Math.max(0, scroller.scrollHeight - scroller.clientHeight));
-      syncAway(false);
+      slideToTarget(0);
+      syncAway(slideFrame.current !== 0);
     };
 
     const onScroll = () => {
