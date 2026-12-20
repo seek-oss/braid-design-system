@@ -40,16 +40,7 @@
       "ignoreDependencies": ["assert", "@babel/preset-typescript"],
     },
     "storybook": {
-      "entry": [
-        "chromatic.ts",
-        "decorators.tsx",
-        "globalTypes.ts",
-        "main.ts",
-        "modes.ts",
-        "preview.tsx",
-      ],
-      // Referenced as a string in main.ts so not detected
-      "ignoreDependencies": ["@storybook/addon-webpack5-compiler-babel"],
+      "entry": ["chromatic.ts", "decorators.tsx", "globalTypes.ts", "modes.ts"],
     },
   },
 }

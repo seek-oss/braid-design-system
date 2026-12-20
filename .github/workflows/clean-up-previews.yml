@@ -5,22 +5,28 @@ on:
   schedule:
     - cron: '00 8 * * 1'
 
+permissions: {}
+
 jobs:
   delete:
     name: Clean up preview site
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       CI: true
       PREVIEW_DIR: preview
       DAYS_OLD: 7
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
           # Full history is only needed to date preview folders that predate deployed-at.txt.
           fetch-depth: 0
           filter: blob:none
+          # Credentials are required to push to `gh-pages` in the steps below.
+          persist-credentials: true # zizmor: ignore[artipacked]
 
       - name: Delete old preview directories
         run: |
