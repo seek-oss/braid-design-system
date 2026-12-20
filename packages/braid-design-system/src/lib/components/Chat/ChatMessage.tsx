@@ -1,26 +1,19 @@
 import assert from 'assert';
 
-import { assignInlineVars } from '@vanilla-extract/dynamic';
-import {
-  Children,
-  cloneElement,
-  isValidElement,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-} from 'react';
+import { type ReactNode, useContext, useMemo } from 'react';
 
 import { Box } from '../Box/Box';
 import buildDataAttributes, {
   type DataAttributeMap,
 } from '../private/buildDataAttributes';
 
+import { ChatMessageContext } from './ChatMessageContext';
 import { ChatMessageListContext } from './ChatMessageListContext';
 import {
   type ChatMessageSender,
   ChatMessageTurnContext,
 } from './ChatMessageTurnContext';
+import { ChatStreamReveal } from './ChatStreamReveal';
 import type { ChatMessageSentDate } from './chatMessageDay';
 
 import * as styles from './ChatMessage.css';
@@ -76,72 +69,6 @@ export interface ChatMessageProps {
   data?: DataAttributeMap;
 }
 
-const wordStaggerMs = 25;
-const maxWordStaggerMs = 250;
-
-const revealWords = (
-  node: ReactNode,
-  previousCount: number,
-  counter: { count: number },
-): ReactNode => {
-  if (typeof node === 'string') {
-    if (!node.trim()) {
-      return node;
-    }
-
-    const words = node.match(/\s*\S+\s*/g);
-
-    if (!words) {
-      return node;
-    }
-
-    return words.map((word, index) => {
-      const wordIndex = counter.count;
-      counter.count += 1;
-      const delay =
-        wordIndex >= previousCount
-          ? Math.min(
-              (wordIndex - previousCount) * wordStaggerMs,
-              maxWordStaggerMs,
-            )
-          : 0;
-
-      return (
-        <span
-          key={index}
-          className={styles.streamingWord}
-          style={
-            delay > 0
-              ? assignInlineVars({ [styles.streamingWordDelay]: `${delay}ms` })
-              : undefined
-          }
-        >
-          {word}
-        </span>
-      );
-    });
-  }
-
-  if (Array.isArray(node)) {
-    return Children.map(node, (child) =>
-      revealWords(child, previousCount, counter),
-    );
-  }
-
-  if (
-    isValidElement<{ children?: ReactNode }>(node) &&
-    node.props.children !== undefined
-  ) {
-    return cloneElement(
-      node,
-      undefined,
-      revealWords(node.props.children, previousCount, counter),
-    );
-  }
-
-  return node;
-};
-
 const backgroundForSender = {
   assistant: undefined,
   participant: 'neutralLight',
@@ -158,19 +85,11 @@ export const ChatMessage = ({
 }: ChatMessageProps) => {
   const turn = useContext(ChatMessageTurnContext);
   const list = useContext(ChatMessageListContext);
-  const revealedWordsRef = useRef(0);
-  const isStreamingAssistant =
-    streaming && sender === 'assistant' && variant === 'message';
-  const wordCounter = { count: 0 };
-  const renderedChildren = isStreamingAssistant
-    ? revealWords(children, revealedWordsRef.current, wordCounter)
-    : children;
-
-  useEffect(() => {
-    if (isStreamingAssistant) {
-      revealedWordsRef.current = wordCounter.count;
-    }
-  });
+  const isStreamingAssistant = streaming && sender === 'assistant';
+  const messageContext = useMemo(
+    () => ({ streaming: isStreamingAssistant }),
+    [isStreamingAssistant],
+  );
 
   assert(
     list && turn,
@@ -203,19 +122,21 @@ export const ChatMessage = ({
 
   if (variant === 'custom') {
     return (
-      <Box
-        className={styles.root}
-        {...buildDataAttributes({ data, validateRestProps: restProps })}
-      >
+      <ChatMessageContext.Provider value={messageContext}>
         <Box
-          display="flex"
-          justifyContent={sender === 'user' ? 'flexEnd' : undefined}
+          className={styles.root}
+          {...buildDataAttributes({ data, validateRestProps: restProps })}
         >
-          <Box width="full" className={styles.bubble}>
-            {children}
+          <Box
+            display="flex"
+            justifyContent={sender === 'user' ? 'flexEnd' : undefined}
+          >
+            <Box width="full" className={styles.maxWidth}>
+              {children}
+            </Box>
           </Box>
         </Box>
-      </Box>
+      </ChatMessageContext.Provider>
     );
   }
 
@@ -228,28 +149,30 @@ export const ChatMessage = ({
   }[sender];
 
   return (
-    <Box
-      className={styles.root}
-      {...buildDataAttributes({ data, validateRestProps: restProps })}
-    >
+    <ChatMessageContext.Provider value={messageContext}>
       <Box
-        display="flex"
-        justifyContent={sender === 'user' ? 'flexEnd' : undefined}
+        className={styles.root}
+        {...buildDataAttributes({ data, validateRestProps: restProps })}
       >
         <Box
-          padding={sender !== 'assistant' ? bubblePadding : undefined}
-          background={backgroundForSender[sender]}
-          borderRadius="large"
-          className={[
-            styles.bubble,
-            bubbleRadius,
-            sender === 'user' ? styles.text : undefined,
-          ]}
+          display="flex"
+          justifyContent={sender === 'user' ? 'flexEnd' : undefined}
         >
-          {renderedChildren}
+          <Box
+            padding={sender !== 'assistant' ? bubblePadding : undefined}
+            background={backgroundForSender[sender]}
+            borderRadius="large"
+            className={[
+              styles.maxWidth,
+              bubbleRadius,
+              sender === 'user' ? styles.text : undefined,
+            ]}
+          >
+            <ChatStreamReveal>{children}</ChatStreamReveal>
+          </Box>
         </Box>
       </Box>
-    </Box>
+    </ChatMessageContext.Provider>
   );
 };
 

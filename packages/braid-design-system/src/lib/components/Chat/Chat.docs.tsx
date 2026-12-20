@@ -6,7 +6,6 @@ import Code from 'site/App/Code/Code';
 import type { ComponentDocs } from 'site/types';
 
 import {
-  Avatar,
   Box,
   Button,
   Card,
@@ -570,7 +569,7 @@ const docs: ComponentDocs = {
           ),
       },
       {
-        label: 'Message content',
+        label: 'Message formatting',
         description: (
           <Text>
             Pass <TextLink href="/components/Text">Text</TextLink> as the child
@@ -601,6 +600,183 @@ const docs: ComponentDocs = {
             </Chat>,
           ),
       },
+      {
+        label: 'Sent date',
+        description: (
+          <Stack space="large">
+            <Text>
+              Pass <Strong>sentDate</Strong> as a <Strong>Date</Strong>, date
+              string or timestamp. It is shown under a <Strong>user</Strong> or{' '}
+              <Strong>participant</Strong> turn, and adds a day stamp to the
+              first turn of each day. The stamp reads Today, Yesterday or the
+              date, in the reader&rsquo;s locale.
+            </Text>
+
+            <Text icon={<IconLanguage />} tone="promote">
+              To format or localise the time or the day stamp, see{' '}
+              <TextLink href="#translations-and-formatting">
+                translations and formatting
+              </TextLink>{' '}
+              below.
+            </Text>
+          </Stack>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage
+                  sender="user"
+                  name="You"
+                  sentDate={new Date('2026-10-23T09:42:00')}
+                >
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="assistant"
+                  name="Assistant"
+                  sentDate={new Date('2026-10-23T09:43:00')}
+                >
+                  <Text>
+                    This is a product designer role, working with the hiring
+                    team.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+      {
+        label: 'Size',
+        description: (
+          <Text>
+            You can tailor the size of the <Strong>ChatMessageList</Strong> via
+            the <Strong>size</Strong> prop, which accepts either{' '}
+            <Strong>standard</Strong> (default) or <Strong>small</Strong>.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Conversation" type="group" size="small">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Can you summarise this role?</Text>
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant">
+                  <Text>This is a product designer role.</Text>
+                </ChatMessage>
+                <ChatMessage sender="user" name="You">
+                  <Text>Make it shorter.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+      {
+        label: 'Avatars',
+        description: (
+          <Stack space="large">
+            <Text>
+              Set <Strong>showAvatars</Strong> on{' '}
+              <Strong>ChatMessageList</Strong> to show an{' '}
+              <TextLink href="/components/Avatar">Avatar</TextLink> beside each{' '}
+              <Strong>participant</Strong> and <Strong>assistant</Strong> turn.
+            </Text>
+            <Text>
+              Uses the <Strong>name</Strong> and <Strong>avatarUrl</Strong> (if
+              provided) provided to the <Strong>ChatMessage</Strong>.
+            </Text>
+            <Text>
+              To use your own component, pass <Strong>avatar</Strong> to a
+              message instead. It replaces the <Strong>Avatar</Strong>, and
+              cannot be used together with <Strong>avatarUrl</Strong>. Custom
+              avatars should be no larger than {chatAvatarSizePx} by{' '}
+              {chatAvatarSizePx}.
+            </Text>
+          </Stack>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Conversation" type="group" showAvatars>
+                <ChatMessage sender="participant" name="Frank Smith">
+                  <Text>
+                    Passes the <Strong>name</Strong> to the{' '}
+                    <TextLink href="/components/Avatar">Avatar</TextLink>.
+                  </Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  avatarUrl={photoExampleUrl}
+                >
+                  <Text>
+                    Passes the <Strong>avatarUrl</Strong> to the{' '}
+                    <TextLink href="/components/Avatar">Avatar</TextLink>.
+                  </Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Sam Taylor"
+                  avatar={
+                    <Placeholder
+                      height={32}
+                      width={32}
+                      label="A"
+                      shape="round"
+                    />
+                  }
+                >
+                  <Text>
+                    This is a custom <Strong>avatar</Strong>.
+                  </Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+      {
+        label: 'Custom content',
+        description: (
+          <Text>
+            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
+            <Strong>ChatMessage</Strong> for content with no bubble, such as a
+            card or a list of suggested replies. It joins the turn around it, in
+            the same column. The sent time and actions follow the turn.
+          </Text>
+        ),
+        Example: () =>
+          source(
+            <Chat>
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage sender="participant" name="Alex Nguyen">
+                  <Text>Take a look at this role I found.</Text>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  variant="custom"
+                >
+                  <Card>
+                    <Stack space="small">
+                      <Heading level="4">Senior Product Designer</Heading>
+                      <Text tone="secondary">Braid Design · Melbourne VIC</Text>
+                    </Stack>
+                  </Card>
+                </ChatMessage>
+                <ChatMessage
+                  sender="participant"
+                  name="Alex Nguyen"
+                  sentDate={new Date('2026-10-23T09:41:00')}
+                >
+                  <Text>Let me know if you want an introduction.</Text>
+                </ChatMessage>
+              </ChatMessageList>
+            </Chat>,
+          ),
+      },
+    ],
+    layout: [
       {
         label: 'Turns',
         description: (
@@ -692,183 +868,6 @@ const docs: ComponentDocs = {
           ),
       },
       {
-        label: 'Custom messages',
-        description: (
-          <Text>
-            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
-            <Strong>ChatMessage</Strong> for content with no bubble, such as a
-            card or a list of suggested replies. It joins the turn around it, in
-            the same column. The sent time and actions follow the turn.
-          </Text>
-        ),
-        Example: () =>
-          source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="direct">
-                <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Take a look at this role I found.</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  variant="custom"
-                >
-                  <Card>
-                    <Stack space="small">
-                      <Heading level="4">Senior Product Designer</Heading>
-                      <Text tone="secondary">Braid Design · Melbourne VIC</Text>
-                    </Stack>
-                  </Card>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  sentDate={new Date('2026-10-23T09:41:00')}
-                >
-                  <Text>Let me know if you want an introduction.</Text>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          ),
-      },
-      {
-        label: 'Sent date',
-        description: (
-          <Stack space="large">
-            <Text>
-              Pass <Strong>sentDate</Strong> as a <Strong>Date</Strong>, date
-              string or timestamp. It is shown under a <Strong>user</Strong> or{' '}
-              <Strong>participant</Strong> turn, and adds a day stamp to the
-              first turn of each day. The stamp reads Today, Yesterday or the
-              date, in the reader&rsquo;s locale.
-            </Text>
-
-            <Text icon={<IconLanguage />} tone="promote">
-              To format or localise the time or the day stamp, see{' '}
-              <TextLink href="#translations-and-formatting">
-                translations and formatting
-              </TextLink>{' '}
-              below.
-            </Text>
-          </Stack>
-        ),
-        Example: () =>
-          source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="direct">
-                <ChatMessage
-                  sender="user"
-                  name="You"
-                  sentDate={new Date('2026-10-23T09:42:00')}
-                >
-                  <Text>Make it shorter.</Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="assistant"
-                  name="Assistant"
-                  sentDate={new Date('2026-10-23T09:43:00')}
-                >
-                  <Text>
-                    This is a product designer role, working with the hiring
-                    team.
-                  </Text>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          ),
-      },
-      {
-        label: 'Size',
-        description: (
-          <Text>
-            You can tailor the size of the <Strong>ChatMessageList</Strong> via
-            the <Strong>size</Strong> prop, which accepts either{' '}
-            <Strong>standard</Strong> (default) or <Strong>small</Strong>.
-          </Text>
-        ),
-        Example: () =>
-          source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="group" size="small">
-                <ChatMessage sender="participant" name="Alex Nguyen">
-                  <Text>Can you summarise this role?</Text>
-                </ChatMessage>
-                <ChatMessage sender="assistant" name="Assistant">
-                  <Text>This is a product designer role.</Text>
-                </ChatMessage>
-                <ChatMessage sender="user" name="You">
-                  <Text>Make it shorter.</Text>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          ),
-      },
-      {
-        label: 'Showing avatars',
-        description: (
-          <Stack space="large">
-            <Text>
-              Set <Strong>showAvatars</Strong> on{' '}
-              <Strong>ChatMessageList</Strong> to show an{' '}
-              <TextLink href="/components/Avatar">Avatar</TextLink> beside each{' '}
-              <Strong>participant</Strong> and <Strong>assistant</Strong> turn.
-            </Text>
-            <Text>
-              Uses the <Strong>name</Strong> and <Strong>avatarUrl</Strong> (if
-              provided) provided to the <Strong>ChatMessage</Strong>.
-            </Text>
-            <Text>
-              To use your own component, pass <Strong>avatar</Strong> to a
-              message instead. It replaces the <Strong>Avatar</Strong>, and
-              cannot be used together with <Strong>avatarUrl</Strong>. Custom
-              avatars should be no larger than {chatAvatarSizePx} by{' '}
-              {chatAvatarSizePx}.
-            </Text>
-          </Stack>
-        ),
-        Example: () =>
-          source(
-            <Chat>
-              <ChatMessageList label="Conversation" type="group" showAvatars>
-                <ChatMessage sender="participant" name="Frank Smith">
-                  <Text>
-                    Passes the <Strong>name</Strong> to the{' '}
-                    <TextLink href="/components/Avatar">Avatar</TextLink>.
-                  </Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Alex Nguyen"
-                  avatarUrl={photoExampleUrl}
-                >
-                  <Text>
-                    Passes the <Strong>avatarUrl</Strong> to the{' '}
-                    <TextLink href="/components/Avatar">Avatar</TextLink>.
-                  </Text>
-                </ChatMessage>
-                <ChatMessage
-                  sender="participant"
-                  name="Sam Taylor"
-                  avatar={
-                    <Placeholder
-                      height={32}
-                      width={32}
-                      label="A"
-                      shape="round"
-                    />
-                  }
-                >
-                  <Text>
-                    This is a custom <Strong>avatar</Strong>.
-                  </Text>
-                </ChatMessage>
-              </ChatMessageList>
-            </Chat>,
-          ),
-      },
-    ],
-    layout: [
-      {
         label: 'Scrolling',
         description: (
           <>
@@ -880,7 +879,7 @@ const docs: ComponentDocs = {
             </Text>
 
             <Text>
-              By default, new messages are pinned to the end of the list, and
+              By default, new messages are pinned to the bottom of the list, and
               the list opens on the latest message.
             </Text>
           </>
@@ -951,36 +950,26 @@ const docs: ComponentDocs = {
         description: (
           <Stack space="large">
             <Text>
-              Set <Strong>userMessageAnchor</Strong> to <Strong>top</Strong> on{' '}
-              <Strong>Chat</Strong> for conversations where replies stream in,
-              such as a direct chat with an assistant. By default it is{' '}
-              <Strong>bottom</Strong>, which pins new messages to the end of the
-              list.
-            </Text>
-            <Text>
-              With <Strong>userMessageAnchor</Strong> set to{' '}
-              <Strong>top</Strong>, the list aligns a new user message to the
-              top of the scroll container so the reply can grow below without
-              shifting the prompt out of view.
-            </Text>
-            <Text>
-              Additionally, set <Strong>streaming</Strong> on an{' '}
-              <Strong>assistant</Strong> <Strong>ChatMessage</Strong> while its
-              reply is still being generated. Newly appended words fade in
-              smoothly, and the log is marked <Strong>aria-busy</Strong> so
-              assistive technology waits for the finished reply rather than
-              announcing each chunk. Clear <Strong>streaming</Strong> once the
+              Set <Strong>streaming</Strong> on an <Strong>assistant</Strong>{' '}
+              <Strong>ChatMessage</Strong> while a reply is being generated.
+              Words fade in as they arrive, copy and feedback actions wait until
+              it finishes, and the log is marked <Strong>aria-busy</Strong> for
+              assistive technology. Clear <Strong>streaming</Strong> once the
               reply completes.
+            </Text>
+            <Text>
+              Pair with <Strong>userMessageAnchor=&ldquo;top&rdquo;</Strong> on{' '}
+              <Strong>Chat</Strong> to align each new user message to the top of
+              the scroll container so the reply can grow below without shifting
+              the prompt out of view.
             </Text>
             <Notice>
               <Text>
-                The word fade only applies to text passed as React children of
-                the message. Content rendered from a prop, such as a Markdown
-                component that takes a <Strong>text</Strong> prop, is not split
-                into words, so that component needs its own reveal if it should
-                fade in. The message still sets <Strong>aria-busy</Strong> and
-                holds back copy and feedback until <Strong>streaming</Strong> is
-                cleared.
+                The streaming effect is recursively applied to React children of
+                a message. For custom components that take props other than{' '}
+                <Strong>children</Strong> (such as a Markdown renderer) or{' '}
+                <Strong>custom</Strong> variant messages, wrap the rendered text
+                in <Strong>ChatStreamReveal</Strong>.
               </Text>
             </Notice>
           </Stack>
@@ -1070,23 +1059,17 @@ const docs: ComponentDocs = {
         label: 'Translations and formatting',
         description: (
           <Stack space="large">
+            <Text>
+              By default, the day stamp uses the reader&rsquo;s locale, and the
+              sent time uses a 12-hour clock. Pass{' '}
+              <Strong>formatDayStamp</Strong> and <Strong>formatTime</Strong> to{' '}
+              <Strong>ChatMessageList</Strong> to match a format your app
+              already uses.
+            </Text>
             <Text tone="promote" id="translations">
               <IconLanguage title="Translation hint" titleId="translations" />{' '}
-              Pass <Strong>translations</Strong> to <Strong>Chat</Strong> to
-              customise <Strong>copy</Strong>, <Strong>copySuccess</Strong>,{' '}
-              <Strong>feedbackPositive</Strong>,{' '}
-              <Strong>feedbackNegative</Strong> and{' '}
-              <Strong>jumpToLatest</Strong>. These default to English. Translate
-              the <Strong>label</Strong> and the message content yourself.
-            </Text>
-            <Text>
-              The day stamp uses the reader&rsquo;s locale, and the sent time
-              uses a 12-hour clock. Pass <Strong>formatDayStamp</Strong> and{' '}
-              <Strong>formatTime</Strong> to <Strong>ChatMessageList</Strong> to
-              match a format your app already uses. Each receives a{' '}
-              <Strong>Date</Strong> and returns the text to show.{' '}
-              <Strong>formatDayStamp</Strong> replaces every day stamp,
-              including Today and Yesterday.
+              To localise or customise the button and feedback labels, provide
+              the <Strong>translations</Strong> prop to <Strong>Chat</Strong>.
             </Text>
           </Stack>
         ),

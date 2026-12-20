@@ -31,6 +31,7 @@ export { Card } from './Card/Card';
 export { Chat } from './Chat/Chat';
 export { ChatMessage } from './Chat/ChatMessage';
 export { ChatMessageList } from './Chat/ChatMessageList';
+export { ChatStreamReveal } from './Chat/ChatStreamReveal';
 export { Checkbox } from './Checkbox/Checkbox';
 export { CheckboxStandalone } from './Checkbox/CheckboxStandalone';
 export { Column } from './Column/Column';

@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
-import { Box, Chat, ChatMessage, ChatMessageList, ContentBlock } from '..';
+import {
+  Box,
+  Chat,
+  ChatMessage,
+  ChatMessageList,
+  ChatStreamReveal,
+  ContentBlock,
+} from '..';
 import { BraidTestProvider } from '../../../test';
 import { atoms } from '../../css/atoms/atoms';
 import { Avatar } from '../Avatar/Avatar';
@@ -27,6 +34,7 @@ import {
   sentRow,
   tight,
 } from './ChatMessageTurn.css';
+import { streamingWord } from './ChatStreamReveal.css';
 
 const sentAt = new Date('2026-10-23T09:41:00');
 
@@ -942,7 +950,7 @@ describe('turns', () => {
     expect(message.parentElement).toHaveClass(
       ...classNamesFor({ textAlign: 'center' }),
     );
-    expect(message.parentElement).not.toHaveClass(styles.bubble);
+    expect(message.parentElement).not.toHaveClass(styles.maxWidth);
     expect(document.querySelector(`.${CSS.escape(avatarSlot)}`)).toBeNull();
     expect(
       screen.getByRole('listitem').querySelector(`.${hiddenVisually}`),
@@ -1550,8 +1558,10 @@ describe('ChatMessage', () => {
     );
 
     // Plain content is not wrapped in Text. It is the bubble's own text.
-    expect(screen.getByText('Plain')).toHaveClass(styles.bubble);
-    expect(screen.getByText('Custom').parentElement).toHaveClass(styles.bubble);
+    expect(screen.getByText('Plain')).toHaveClass(styles.maxWidth);
+    expect(screen.getByText('Custom').parentElement).toHaveClass(
+      styles.maxWidth,
+    );
     expect(
       document.querySelector(`.${CSS.escape(textSizeTrimmed.standard)}`),
     ).toBeNull();
@@ -1612,7 +1622,7 @@ describe('ChatMessage', () => {
 
     expect(screen.getByText('Attachment')).toBeVisible();
     expect(screen.getByText('Attachment').parentElement).toHaveClass(
-      styles.bubble,
+      styles.maxWidth,
     );
     expect(bubbleFor('First')).toHaveClass(styles.radius.startJoined);
     expect(bubbleFor('Second')).toHaveClass(styles.radius.startJoined);
@@ -1634,7 +1644,7 @@ describe('ChatMessage', () => {
     const container = screen.getByText('Shared card').parentElement;
 
     expect(container).toHaveClass(
-      styles.bubble,
+      styles.maxWidth,
       ...classNamesFor({ width: 'full' }),
     );
     expect(container).not.toHaveClass(styles.radius.user);
@@ -2357,12 +2367,8 @@ describe('date stamps', () => {
     const log = screen.getByRole('log', { name: 'Conversation' });
     const [userTurn, assistantTurn] = within(log).getAllByRole('listitem');
 
-    expect(userTurn.querySelectorAll(`.${styles.streamingWord}`)).toHaveLength(
-      0,
-    );
-    expect(
-      assistantTurn.querySelectorAll(`.${styles.streamingWord}`),
-    ).toHaveLength(5);
+    expect(userTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(5);
 
     rerender(
       <BraidTestProvider>
@@ -2379,9 +2385,124 @@ describe('date stamps', () => {
       </BraidTestProvider>,
     );
 
-    expect(
-      assistantTurn.querySelectorAll(`.${styles.streamingWord}`),
-    ).toHaveLength(0);
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
+  });
+
+  it('throws when ChatStreamReveal is rendered outside a ChatMessage', () => {
+    expect(() =>
+      render(
+        <BraidTestProvider>
+          <ChatStreamReveal>Hello</ChatStreamReveal>
+        </BraidTestProvider>,
+      ),
+    ).toThrow(/ChatStreamReveal must be rendered inside a ChatMessage/);
+  });
+
+  it('reveals words via ChatStreamReveal inside a custom component taking text as a prop', () => {
+    const CustomRenderer = ({ text }: { text: string }) => (
+      <Text>
+        <ChatStreamReveal>{text}</ChatStreamReveal>
+      </Text>
+    );
+
+    const { rerender } = render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="assistant" name="Assistant" streaming>
+              <CustomRenderer text="Hello from custom" />
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const [assistantTurn] = within(log).getAllByRole('listitem');
+
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(3);
+
+    rerender(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="assistant" name="Assistant" streaming={false}>
+              <CustomRenderer text="Hello from custom" />
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
+  });
+
+  it('reveals words via ChatStreamReveal inside a custom variant ChatMessage', () => {
+    const { rerender } = render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              variant="custom"
+              streaming
+            >
+              <Text>
+                <ChatStreamReveal>Streaming custom card</ChatStreamReveal>
+              </Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const [assistantTurn] = within(log).getAllByRole('listitem');
+
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(3);
+
+    rerender(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              variant="custom"
+              streaming={false}
+            >
+              <Text>
+                <ChatStreamReveal>Streaming custom card</ChatStreamReveal>
+              </Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
+  });
+
+  it('does not double-wrap words when ChatStreamReveal is nested directly inside a message variant ChatMessage', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="assistant" name="Assistant" streaming>
+              <Text>
+                <ChatStreamReveal>One two three</ChatStreamReveal>
+              </Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const [assistantTurn] = within(log).getAllByRole('listitem');
+
+    expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(3);
   });
 
   it('marks the log aria-busy while an assistant reply is streaming', () => {

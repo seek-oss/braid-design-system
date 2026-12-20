@@ -3,6 +3,7 @@
     "AccordionItem",
     "ChatMessage",
     "ChatMessageList",
+    "ChatStreamReveal",
     "Bullet",
     "BoxRenderer",
     "Column",

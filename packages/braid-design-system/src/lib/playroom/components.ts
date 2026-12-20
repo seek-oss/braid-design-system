@@ -23,6 +23,7 @@ export { Card } from '../components/Card/Card.playroom';
 export { Chat } from '../components/Chat/Chat.playroom';
 export { ChatMessage } from '../components/Chat/ChatMessage.playroom';
 export { ChatMessageList } from '../components/Chat/ChatMessageList.playroom';
+export { ChatStreamReveal } from '../components/Chat/ChatStreamReveal';
 export { Checkbox } from '../components/Checkbox/Checkbox.playroom';
 export { CheckboxStandalone } from '../components/Checkbox/CheckboxStandalone.playroom';
 export { Columns } from '../components/Columns/Columns.playroom';

@@ -1,10 +1,4 @@
-import {
-  createVar,
-  fallbackVar,
-  globalStyle,
-  keyframes,
-  style,
-} from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 import { darkMode } from '../../css/atoms/sprinkles.css';
 import { tone } from '../../css/typography.css';
@@ -13,7 +7,7 @@ import { vars } from '../../themes/vars.css';
 // Marks the message root so the list can align a tall message to its top.
 export const root = style({});
 
-export const bubble = style({
+export const maxWidth = style({
   maxWidth: '85%',
 });
 
@@ -43,19 +37,4 @@ export const text = style({});
 
 globalStyle(`html${darkMode} ${text} ${tone.neutral}`, {
   color: vars.foregroundColor.brandAccentLight,
-});
-
-const fadeIn = keyframes({ from: { opacity: 0 } });
-
-// Each streamed word waits for its place in the reveal. Set per word on the span.
-export const streamingWordDelay = createVar();
-
-export const streamingWord = style({
-  animation: `${fadeIn} 120ms linear backwards`,
-  animationDelay: fallbackVar(streamingWordDelay, '0ms'),
-  '@media': {
-    '(prefers-reduced-motion: reduce)': {
-      animation: 'none',
-    },
-  },
 });
