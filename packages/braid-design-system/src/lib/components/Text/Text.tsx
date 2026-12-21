@@ -62,7 +62,7 @@ export const Text: FC<TextProps> = ({
   const skeletonIcon =
     loading && icon ? (
       <Box component="span" position="relative" display="block">
-        <Box component="span" opacity={0}>
+        <Box component="span" className={skeletonStyles.invisibleInFlow}>
           {icon}
         </Box>
         <Box

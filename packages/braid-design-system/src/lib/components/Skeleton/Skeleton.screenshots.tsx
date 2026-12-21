@@ -7,6 +7,7 @@ import {
   Button,
   Heading,
   Inline,
+  IconLocation,
   Rating,
   Skeleton,
   Stack,
@@ -28,7 +29,7 @@ export const Wrapper: Story = {
       <Stack space="medium">
         <Badge>New</Badge>
         <Heading level="4">Senior Product Builder</Heading>
-        <Text>Melbourne VIC, Australia</Text>
+        <Text icon={<IconLocation />}>Melbourne VIC, Australia</Text>
         <Avatar name="Alex Example" />
         <Rating rating={4.5} />
         <Inline space="small">

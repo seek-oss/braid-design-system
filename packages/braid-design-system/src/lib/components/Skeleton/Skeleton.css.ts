@@ -40,7 +40,6 @@ const sheenPassDuration = '2.8s';
 
 export const shimmer = style([
   {
-    position: 'relative',
     overflow: 'hidden',
     backgroundRepeat: 'no-repeat',
     backgroundAttachment: 'fixed',

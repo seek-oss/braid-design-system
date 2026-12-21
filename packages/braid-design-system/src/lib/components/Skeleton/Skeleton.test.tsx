@@ -1,7 +1,17 @@
 import { render } from '@testing-library/react';
 
-import { Badge, Box, Button, Heading, List, Rating, Skeleton, Text } from '..';
+import {
+  Badge,
+  Box,
+  Button,
+  Heading,
+  List,
+  Rating,
+  Skeleton,
+  Text,
+} from '..';
 import { BraidTestProvider } from '../../../test';
+import { IconLocation } from '../icons';
 
 import * as styles from './Skeleton.css';
 
@@ -53,6 +63,24 @@ describe('Skeleton', () => {
     );
 
     expect(getByText('Hello').closest('[aria-hidden="true"]')).toBeNull();
+  });
+
+  it('should paint a bone over a text icon', () => {
+    const { getByText } = render(
+      <BraidTestProvider>
+        <Skeleton loading>
+          <Text icon={<IconLocation />}>Melbourne</Text>
+        </Skeleton>
+      </BraidTestProvider>,
+    );
+
+    const text = getByText('Melbourne');
+    const iconBone = text
+      .closest('[aria-hidden="true"]')
+      ?.querySelector(`.${styles.shimmer}`);
+
+    expect(iconBone).toBeInTheDocument();
+    expect(iconBone).not.toBe(text);
   });
 
   it('should size text and heading bones to their content', () => {
