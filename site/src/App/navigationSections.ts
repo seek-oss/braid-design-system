@@ -56,6 +56,13 @@ export const navSections = [
   },
 ] as const satisfies readonly NavSection[];
 
+/**
+ * Whether `href` is a page within the site's router. Playroom is served
+ * alongside the site but is a separate app, so it needs a full page load.
+ */
+export const isRouterPath = (href: string) =>
+  href[0] === '/' && !/\/playroom\/?($|#)/.test(href);
+
 const isWithin = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 

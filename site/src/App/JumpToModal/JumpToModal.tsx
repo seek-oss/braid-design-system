@@ -9,6 +9,9 @@ import {
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
+import { isRouterPath } from '../navigationSections';
+import { useResourceLinks } from '../useResourceLinks/useResourceLinks';
+
 import { SearchLanding } from './SearchLanding';
 import { SearchResults } from './SearchResults';
 import {
@@ -29,6 +32,19 @@ export const JumpToModal = ({ isOpen, onClose }: JumpToModalProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
+  const resourceLinks = useResourceLinks();
+
+  const searchableItems = useMemo(
+    (): SearchItem[] => [
+      ...searchItems,
+      ...resourceLinks.map((link) => ({
+        ...link,
+        category: 'Resources' as const,
+        hasProps: false,
+      })),
+    ],
+    [resourceLinks],
+  );
 
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -36,10 +52,10 @@ export const JumpToModal = ({ isOpen, onClose }: JumpToModalProps) => {
     }
 
     const query = searchQuery.toLowerCase();
-    return searchItems.filter((item) =>
+    return searchableItems.filter((item) =>
       item.name.toLowerCase().includes(query),
     );
-  }, [searchQuery]);
+  }, [searchableItems, searchQuery]);
 
   const groupedResults = useMemo(
     () => groupSearchResults(filteredItems),
@@ -105,7 +121,11 @@ export const JumpToModal = ({ isOpen, onClose }: JumpToModalProps) => {
               e.shiftKey && selectedItem.hasProps
                 ? `${selectedItem.path}/props`
                 : selectedItem.path;
-            navigate(targetPath);
+            if (isRouterPath(targetPath)) {
+              navigate(targetPath);
+            } else {
+              window.location.assign(targetPath);
+            }
             onClose();
             e.preventDefault();
           }
@@ -159,7 +179,11 @@ export const JumpToModal = ({ isOpen, onClose }: JumpToModalProps) => {
                 selectedIndex={selectedIndex}
                 onSelectIndex={setSelectedIndex}
                 onNavigate={(path) => {
-                  navigate(path);
+                  // Leave other links, such as Playroom, to the browser. Passing
+                  // them to `navigate` adds a broken entry to the history.
+                  if (isRouterPath(path)) {
+                    navigate(path);
+                  }
                   onClose();
                 }}
                 placeholder={<SearchLanding onSelect={onClose} />}

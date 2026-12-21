@@ -113,20 +113,6 @@ export const searchItems: SearchItem[] = [
     category: 'Logic' as const,
     hasProps: false,
   })),
-
-  // Resources
-  {
-    name: 'Releases',
-    path: '/releases',
-    category: 'Resources',
-    hasProps: false,
-  },
-  {
-    name: 'Gallery',
-    path: '/gallery',
-    category: 'Resources',
-    hasProps: false,
-  },
 ];
 
 export type GroupedResults = Record<SearchCategory, SearchItem[]>;
