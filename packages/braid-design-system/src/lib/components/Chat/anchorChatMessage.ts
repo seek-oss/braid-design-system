@@ -21,10 +21,19 @@ const prefersReducedMotion = () =>
 const slideDuration = (distance: number) =>
   Math.min(700, Math.max(480, Math.abs(distance) * 2.4));
 
+// A jump is a direct response to a click, so it runs faster than the ambient
+// slide that follows streamed content.
+const jumpDuration = (distance: number) =>
+  Math.min(320, Math.max(200, Math.abs(distance) * 0.5));
+
 const easeInOut = (progress: number) =>
   progress > 0.5
     ? 4 * Math.pow(progress - 1, 3) + 1
     : 4 * Math.pow(progress, 3);
+
+// Starts at full speed, so the list moves on the first frame of a click
+// instead of waiting for the curve to build up.
+const easeOut = (progress: number) => 1 - Math.pow(1 - progress, 3);
 
 /**
  * Height of the turns in the log. The log is stretched to the scrollport,
@@ -409,7 +418,7 @@ export const useAnchorChatMessage = (
       moveTurns(0);
     };
 
-    const slideToTarget = (slack: number) => {
+    const slideToTarget = (slack: number, jump = false) => {
       cancelAnimationFrame(slideFrame.current);
       slideFrame.current = 0;
 
@@ -433,7 +442,8 @@ export const useAnchorChatMessage = (
         return;
       }
 
-      const duration = slideDuration(distance);
+      const duration = jump ? jumpDuration(distance) : slideDuration(distance);
+      const ease = jump ? easeOut : easeInOut;
       // The first callback can be late if the page was busy. Start the clock
       // then, so that delay does not skip the beginning of the slide.
       let startTime: number | undefined;
@@ -441,7 +451,7 @@ export const useAnchorChatMessage = (
       const step = (now: number) => {
         startTime ??= now;
         const progress = Math.min(1, (now - startTime) / duration);
-        const eased = easeInOut(progress);
+        const eased = ease(progress);
         const target = readTarget();
 
         moveTurns(startY * (1 - eased));
@@ -582,7 +592,7 @@ export const useAnchorChatMessage = (
       stopSlide();
       released.current = false;
       readerAtEnd.current = true;
-      slideToTarget(0);
+      slideToTarget(0, true);
       syncAway(slideFrame.current !== 0);
     };
 
