@@ -51,6 +51,13 @@ const chatMessageCountOf = (grid: Element | null) => {
   return (grid as HTMLElement).style.getPropertyValue(name);
 };
 
+const classSelector = (classNames: string) =>
+  classNames
+    .split(' ')
+    .filter(Boolean)
+    .map((name) => `.${CSS.escape(name)}`)
+    .join('');
+
 const classNamesFor = (value: Parameters<typeof atoms>[0]) =>
   atoms(value).split(' ').filter(Boolean);
 
@@ -763,7 +770,7 @@ describe('turns', () => {
       </BraidTestProvider>,
     );
 
-    const grid = document.querySelector(`.${CSS.escape(avatarGrid)}`);
+    const grid = document.querySelector(classSelector(avatarGrid));
 
     expect(grid).toHaveClass(avatarGridRowGap.openStandard);
     expect(grid).not.toHaveClass(avatarGridRowGap.tight);
@@ -801,7 +808,7 @@ describe('turns', () => {
       </BraidTestProvider>,
     );
 
-    expect(document.querySelector(`.${CSS.escape(avatarGrid)}`)).toHaveClass(
+    expect(document.querySelector(classSelector(avatarGrid))).toHaveClass(
       avatarGridRowGap.openSmall,
     );
   });
@@ -1191,7 +1198,7 @@ describe('turns', () => {
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              variant="custom"
+              variant="embed"
             >
               <span>Card</span>
             </ChatMessage>
@@ -1201,7 +1208,7 @@ describe('turns', () => {
             <ChatMessage
               sender="assistant"
               name="Assistant"
-              variant="custom"
+              variant="embed"
               onCopy={() => undefined}
               onFeedback={() => undefined}
             >
@@ -1218,7 +1225,7 @@ describe('turns', () => {
     const copy = screen.getByRole('button', { name: 'Copy' });
     const card = screen.getByText('Card');
     const sources = screen.getByText('Sources');
-    const participantGrid = card.closest(`.${CSS.escape(avatarGrid)}`);
+    const participantGrid = card.closest(classSelector(avatarGrid));
 
     expect(
       card.compareDocumentPosition(sent as Node) &
@@ -1612,7 +1619,7 @@ describe('grouping', () => {
     ).toThrow(/sender/);
   });
 
-  it('rejects a variant that is not message or custom', () => {
+  it('rejects a variant that is not text or embed', () => {
     expect(() =>
       render(
         <BraidTestProvider>
@@ -1752,7 +1759,7 @@ describe('ChatMessage', () => {
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              variant="custom"
+              variant="embed"
             >
               <span>Attachment</span>
             </ChatMessage>
@@ -1786,7 +1793,7 @@ describe('ChatMessage', () => {
       <BraidTestProvider>
         <Chat>
           <ChatMessageList label="Conversation" type="direct">
-            <ChatMessage sender="user" name="You" variant="custom">
+            <ChatMessage sender="user" name="You" variant="embed">
               <span>Shared card</span>
             </ChatMessage>
           </ChatMessageList>
@@ -2398,7 +2405,7 @@ describe('date stamps', () => {
 
     rerender(conversation('Tell me more'));
 
-    expect(log.style.paddingBottom).toBe('240px');
+    expect(log.style.paddingBottom).toBe('200px');
   });
 
   it('does not inflate an unconstrained container with trailing space with userMessageAnchor top', () => {
@@ -2695,7 +2702,7 @@ describe('date stamps', () => {
             <ChatMessage
               sender="assistant"
               name="Assistant"
-              variant="custom"
+              variant="embed"
               streaming
             >
               <Text>
@@ -2719,7 +2726,7 @@ describe('date stamps', () => {
             <ChatMessage
               sender="assistant"
               name="Assistant"
-              variant="custom"
+              variant="embed"
               streaming={false}
             >
               <Text>

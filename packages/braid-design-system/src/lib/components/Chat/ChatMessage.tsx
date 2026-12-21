@@ -18,7 +18,7 @@ import type { ChatMessageSentDate } from './chatMessageDay';
 
 import * as styles from './ChatMessage.css';
 
-export const validChatMessageVariants = ['message', 'custom'] as const;
+export const validChatMessageVariants = ['text', 'embed'] as const;
 
 export type ChatMessageVariant = (typeof validChatMessageVariants)[number];
 
@@ -29,8 +29,8 @@ export interface ChatMessageProps {
    */
   sender: ChatMessageSender;
   /**
-   * `message` is a bubble of text. `custom` has no bubble, for content such as
-   * a `Card`.
+   * `text` is a bubble of text. `embed` has no bubble, for content such as
+   * a `Card`, suggested replies, or attachments.
    */
   variant?: ChatMessageVariant;
   /**
@@ -77,7 +77,7 @@ const backgroundForSender = {
 
 export const ChatMessage = ({
   sender,
-  variant = 'message',
+  variant = 'text',
   streaming = false,
   children,
   data,
@@ -98,7 +98,7 @@ export const ChatMessage = ({
 
   assert(
     validChatMessageVariants.includes(variant),
-    `ChatMessage variant of "${variant}" is not valid. It must be "message" or "custom".`,
+    `ChatMessage variant of "${variant}" is not valid. It must be "text" or "embed".`,
   );
 
   assert(
@@ -120,7 +120,7 @@ export const ChatMessage = ({
     );
   }
 
-  if (variant === 'custom') {
+  if (variant === 'embed') {
     return (
       <ChatMessageContext.Provider value={messageContext}>
         <Box

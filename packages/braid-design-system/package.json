@@ -153,8 +153,8 @@
     "utility-types": "^3.10.0"
   },
   "devDependencies": {
-    "@braid-design-system/icons": "workspace:*",
     "@braid-design-system/docs-ui": "workspace:*",
+    "@braid-design-system/icons": "workspace:*",
     "@braid-design-system/source.macro": "workspace:*",
     "@capsizecss/metrics": "^4.0.0",
     "@storybook/react-webpack5": "^10.2.7",
@@ -255,6 +255,6 @@
     }
   },
   "inlinedDependencies": {
-    "@capsizecss/metrics": "4.4.0"
+    "@capsizecss/metrics": "4.5.0"
   }
 }

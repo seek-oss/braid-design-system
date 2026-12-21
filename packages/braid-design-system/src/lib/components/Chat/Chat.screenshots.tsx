@@ -261,14 +261,14 @@ const CustomContentExample = ({ size }: { size?: 'standard' | 'small' }) => {
   return (
     <Chat>
       <ChatMessageList
-        label="Custom content conversation"
+        label="Embedding content conversation"
         type="group"
         size={size}
       >
         <ChatMessage sender="participant" name="Alex Nguyen">
           <Text>Take a look at this role I found.</Text>
         </ChatMessage>
-        <ChatMessage sender="participant" name="Alex Nguyen" variant="custom">
+        <ChatMessage sender="participant" name="Alex Nguyen" variant="embed">
           <CustomCard
             small={small}
             title="Senior Product Designer"
@@ -285,7 +285,7 @@ const CustomContentExample = ({ size }: { size?: 'standard' | 'small' }) => {
         <ChatMessage sender="assistant" name="Assistant">
           <Text>Here is a similar role you might like.</Text>
         </ChatMessage>
-        <ChatMessage sender="assistant" name="Assistant" variant="custom">
+        <ChatMessage sender="assistant" name="Assistant" variant="embed">
           <CustomCard
             small={small}
             title="Staff Product Designer"
@@ -305,7 +305,7 @@ const CustomContentExample = ({ size }: { size?: 'standard' | 'small' }) => {
         <ChatMessage sender="user" name="You">
           <Text>I was also looking at this one.</Text>
         </ChatMessage>
-        <ChatMessage sender="user" name="You" variant="custom">
+        <ChatMessage sender="user" name="You" variant="embed">
           <CustomCard
             small={small}
             title="Lead Product Designer"
@@ -325,12 +325,12 @@ const CustomContentExample = ({ size }: { size?: 'standard' | 'small' }) => {
 };
 
 export const CustomContent: Story = {
-  name: 'Custom content',
+  name: 'Embedding content',
   render: () => <CustomContentExample />,
 };
 
 export const CustomContentSmall: Story = {
-  name: 'Custom content (small)',
+  name: 'Embedding content (small)',
   render: () => <CustomContentExample size="small" />,
 };
 

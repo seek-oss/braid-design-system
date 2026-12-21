@@ -744,13 +744,14 @@ const docs: ComponentDocs = {
           ),
       },
       {
-        label: 'Custom content',
+        label: 'Embedding content',
         description: (
           <Text>
-            Set <Strong>variant</Strong> to <Strong>custom</Strong> on a{' '}
+            Set <Strong>variant</Strong> to <Strong>embed</Strong> on a{' '}
             <Strong>ChatMessage</Strong> for content with no bubble, such as a
-            card or a list of suggested replies. It joins the turn around it, in
-            the same column. The sent time and actions follow the turn.
+            card, a list of suggested replies, or an attachment. It joins the
+            turn around it, in the same column. The sent time and actions follow
+            the turn.
           </Text>
         ),
         Example: () =>
@@ -763,7 +764,7 @@ const docs: ComponentDocs = {
                 <ChatMessage
                   sender="participant"
                   name="Alex Nguyen"
-                  variant="custom"
+                  variant="embed"
                 >
                   <Card>
                     <Stack space="small">
@@ -976,7 +977,7 @@ const docs: ComponentDocs = {
                 The streaming effect is recursively applied to React children of
                 a message. For custom components that take props other than{' '}
                 <Strong>children</Strong> (such as a Markdown renderer) or{' '}
-                <Strong>custom</Strong> variant messages, wrap the rendered text
+                <Strong>embed</Strong> variant messages, wrap the rendered text
                 in <Strong>ChatStreamReveal</Strong>.
               </Text>
             </Notice>

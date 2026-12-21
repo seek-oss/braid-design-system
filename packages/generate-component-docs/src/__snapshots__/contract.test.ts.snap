@@ -2894,8 +2894,8 @@ exports[`ChatMessage 1`] = `
         | string
     streaming?: boolean
     variant?: 
-        | "custom"
-        | "message"
+        | "embed"
+        | "text"
 },
 }
 `;
@@ -2916,6 +2916,15 @@ exports[`ChatMessageList 1`] = `
     type: 
         | "direct"
         | "group"
+},
+}
+`;
+
+exports[`ChatStreamReveal 1`] = `
+{
+  exportType: component,
+  props: {
+    children: ReactNode
 },
 }
 `;
