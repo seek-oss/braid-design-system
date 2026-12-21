@@ -59,7 +59,7 @@ export const jumpToLatestArrow = style([
   jumpToLatestIcon,
   {
     selectors: {
-      [`${jumpToLatestStreaming}:not(:hover) &`]: {
+      [`${jumpToLatestStreaming}:not(:hover):not(:focus-within) &`]: {
         opacity: 0,
         transform: 'scale(0.6)',
       },
@@ -73,7 +73,7 @@ export const jumpToLatestLoader = style([
     opacity: 0,
     transform: 'scale(0.6)',
     selectors: {
-      [`${jumpToLatestStreaming}:not(:hover) &`]: {
+      [`${jumpToLatestStreaming}:not(:hover):not(:focus-within) &`]: {
         opacity: 1,
         transform: 'none',
       },

@@ -102,9 +102,7 @@ export const ChatStreamReveal = ({ children }: ChatStreamRevealProps) => {
     : children;
 
   useEffect(() => {
-    if (isStreaming) {
-      revealedWordsRef.current = wordCounter.count;
-    }
+    revealedWordsRef.current = isStreaming ? wordCounter.count : 0;
   });
 
   return <>{renderedChildren}</>;
