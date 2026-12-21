@@ -23,6 +23,7 @@ export const searchCategories = [
   'How to',
   'Styles',
   'Logic',
+  'Resources',
 ] as const;
 
 type SearchCategory = (typeof searchCategories)[number];
@@ -112,6 +113,20 @@ export const searchItems: SearchItem[] = [
     category: 'Logic' as const,
     hasProps: false,
   })),
+
+  // Resources
+  {
+    name: 'Releases',
+    path: '/releases',
+    category: 'Resources',
+    hasProps: false,
+  },
+  {
+    name: 'Gallery',
+    path: '/gallery',
+    category: 'Resources',
+    hasProps: false,
+  },
 ];
 
 export type GroupedResults = Record<SearchCategory, SearchItem[]>;
