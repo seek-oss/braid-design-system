@@ -535,7 +535,11 @@ export const LongUnbrokenText: Story = {
   name: 'Layout: Handle long-unbroken text',
   render: () => (
     <Chat>
-      <ChatMessageList label="Unbroken text conversation" type="group" showAvatars>
+      <ChatMessageList
+        label="Unbroken text conversation"
+        type="group"
+        showAvatars
+      >
         <ChatMessage sender="participant" name="Alex Nguyen">
           <Text>
             https://example.com/roles/senior-product-designer-candidate-experience-2026-10-23-very-long-unbroken-url

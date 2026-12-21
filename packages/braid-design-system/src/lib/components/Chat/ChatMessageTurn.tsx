@@ -223,12 +223,12 @@ export const ChatMessageTurn = ({
     onFeedback?.(nextFeedback);
   };
 
-  const sentTimeLabel =
-    showSent && date
-      ? formatTime
-        ? formatTime(date)
-        : formatSentTime(date)
-      : undefined;
+  let sentTimeLabel: string | undefined;
+
+  if (showSent && date) {
+    sentTimeLabel = formatTime ? formatTime(date) : formatSentTime(date);
+  }
+
   const sentTime = sentTimeLabel ? (
     <Text size={captionSize} tone="secondary" align={align}>
       {sentTimeLabel}
@@ -382,11 +382,13 @@ export const ChatMessageTurn = ({
     </>
   );
   const messageStackSize = size === 'small' ? 'large' : 'xlarge';
-  const dayStampLabel = dayStarted
-    ? formatDayStamp
+  let dayStampLabel: string | undefined;
+
+  if (dayStarted) {
+    dayStampLabel = formatDayStamp
       ? formatDayStamp(dayStarted)
-      : formatDayLabel(dayStarted)
-    : undefined;
+      : formatDayLabel(dayStarted);
+  }
   const showDayStamp = Boolean(dayStarted && dayStampLabel);
 
   return (
