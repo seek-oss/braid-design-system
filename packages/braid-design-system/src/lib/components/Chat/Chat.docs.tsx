@@ -789,10 +789,10 @@ const docs: ComponentDocs = {
             </Text>
             <Text>
               A new turn starts when <Strong>sender</Strong> or{' '}
-              <Strong>name</Strong> changes, or at local midnight when messages
-              include a <Strong>sentDate</Strong>. Messages without a{' '}
-              <Strong>sentDate</Strong> stay in the current turn. The turn uses
-              the first <Strong>name</Strong>, and the last{' '}
+              <Strong>name</Strong> changes, or when more than five minutes
+              separate messages that include a <Strong>sentDate</Strong>.
+              Messages without a <Strong>sentDate</Strong> stay in the current
+              turn. The turn uses the first <Strong>name</Strong>, and the last{' '}
               <Strong>avatar</Strong>, <Strong>avatarUrl</Strong>,{' '}
               <Strong>sentDate</Strong>, <Strong>onCopy</Strong> and{' '}
               <Strong>onFeedback</Strong>.

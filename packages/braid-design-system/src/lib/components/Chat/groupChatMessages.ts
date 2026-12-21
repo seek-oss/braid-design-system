@@ -7,16 +7,15 @@ import {
   type ChatMessageSender,
   validChatMessageSenders,
 } from './ChatMessageTurnContext';
-import {
-  type ChatMessageSentDate,
-  getDayKey,
-  parseSentDate,
-} from './chatMessageDay';
+import { type ChatMessageSentDate, parseSentDate } from './chatMessageDay';
+
+const maxTurnGapMs = 5 * 60 * 1000;
 
 export type ChatMessageElement = ReactElement<ChatMessageProps>;
 
 /**
- * A turn: consecutive messages that share a sender, name and local day.
+ * A turn: consecutive messages that share a sender and name, with at most
+ * five minutes between dated messages.
  * Turn-level values are taken from its messages, as the docs describe.
  */
 export interface ChatMessageGroup {
@@ -41,8 +40,9 @@ const senderList = validChatMessageSenders
 
 /**
  * Groups messages into turns. A turn ends when `sender` or `name` changes, or
- * when a dated message falls on a different local day from the turn's dated
- * messages. A message without a `sentDate` joins the current turn.
+ * when a dated message is more than five minutes from the previous dated
+ * message in the turn, regardless of day. A message without a `sentDate` joins
+ * the current turn.
  * The turn keeps the first `name`, and the last `avatar`, `avatarUrl`,
  * `sentDate`, `onCopy` and `onFeedback` that were set.
  */
@@ -50,7 +50,7 @@ export const groupChatMessages = (
   messages: ChatMessageElement[],
 ): ChatMessageGroup[] => {
   const groups: ChatMessageGroup[] = [];
-  let groupDay: string | undefined;
+  let lastSentTime: number | undefined;
 
   for (const message of messages) {
     const { sender, name, avatar, avatarUrl, sentDate, onCopy, onFeedback } =
@@ -69,22 +69,24 @@ export const groupChatMessages = (
     );
 
     const parsedSentDate = parseSentDate(sentDate);
-    const day = parsedSentDate ? getDayKey(parsedSentDate) : undefined;
+    const sentTime = parsedSentDate?.getTime();
     let group = groups[groups.length - 1];
 
     if (
       !group ||
       group.sender !== sender ||
       group.name !== name ||
-      (day !== undefined && groupDay !== undefined && day !== groupDay)
+      (sentTime !== undefined &&
+        lastSentTime !== undefined &&
+        Math.abs(sentTime - lastSentTime) > maxTurnGapMs)
     ) {
       group = { key: message.key, sender, name, messages: [] };
       groups.push(group);
-      groupDay = undefined;
+      lastSentTime = undefined;
     }
 
-    if (groupDay === undefined && day !== undefined) {
-      groupDay = day;
+    if (sentTime !== undefined) {
+      lastSentTime = sentTime;
     }
 
     if (avatar !== undefined) {

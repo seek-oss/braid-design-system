@@ -1240,7 +1240,95 @@ describe('grouping', () => {
     expect(screen.getByText('Sam Taylor')).toBeVisible();
   });
 
-  it('starts a new turn at local midnight for the same sender', () => {
+  it('starts a new turn when more than five minutes separate messages', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0, 0)}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 5, 1)}
+            >
+              Later
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(turnSizes()).toEqual([1, 1]);
+  });
+
+  it('keeps a turn together when consecutive messages are within five minutes', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 0)}
+            >
+              First
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 5)}
+            >
+              Five minutes later
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 9, 10)}
+            >
+              Another five minutes later
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(turnSizes()).toEqual([3]);
+  });
+
+  it('keeps a turn together across local midnight when messages are within five minutes', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 23, 23, 58)}
+            >
+              Before midnight
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              sentDate={new Date(2026, 9, 24, 0, 2)}
+            >
+              After midnight
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(turnSizes()).toEqual([2]);
+  });
+
+  it('starts a new turn across local midnight when more than five minutes separate messages', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -1266,33 +1354,6 @@ describe('grouping', () => {
 
     expect(turnSizes()).toEqual([1, 1]);
     expect(document.querySelectorAll('li > time')).toHaveLength(2);
-  });
-
-  it('keeps a turn together across the same local day', () => {
-    render(
-      <BraidTestProvider>
-        <Chat>
-          <ChatMessageList label="Conversation" type="group">
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              sentDate={new Date(2026, 9, 23, 9, 0)}
-            >
-              Morning
-            </ChatMessage>
-            <ChatMessage
-              sender="participant"
-              name="Alex Nguyen"
-              sentDate={new Date(2026, 9, 23, 23, 59)}
-            >
-              Late
-            </ChatMessage>
-          </ChatMessageList>
-        </Chat>
-      </BraidTestProvider>,
-    );
-
-    expect(turnSizes()).toEqual([2]);
   });
 
   it('starts a new turn when the day returns to an earlier day, without reordering', () => {
