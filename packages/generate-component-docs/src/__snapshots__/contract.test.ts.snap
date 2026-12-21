@@ -2858,13 +2858,7 @@ exports[`Chat 1`] = `
     children: ReactNode
     data?: DataAttributeMap
     footer?: ReactNode
-    translations?: {
-        copy: string
-        copySuccess: string
-        feedbackNegative: string
-        feedbackPositive: string
-        jumpToLatest: string
-    }
+    translations?: Partial<ChatTranslations>
     userMessageAnchor?: 
         | "bottom"
         | "top"
