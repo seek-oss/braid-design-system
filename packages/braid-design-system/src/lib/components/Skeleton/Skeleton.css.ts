@@ -1,9 +1,9 @@
 import { keyframes, style } from '@vanilla-extract/css';
 
 import { colorModeStyle } from '../../css/colorModeStyle';
+import { animationDelayValueInMs } from '../private/animationDelayValueInMs';
 
 import { vars } from '../../themes/vars.css';
-import { animationDelayValueInMs } from '../Loader/Loader.css';
 
 export { animationDelayValueInMs };
 
