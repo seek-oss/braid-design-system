@@ -423,21 +423,7 @@ const docs: ComponentDocs = {
       </Text>
     </Stack>
   ),
-  alternatives: [
-    {
-      name: 'Notice',
-      description:
-        'For a conditional message in response to an action or system activity.',
-    },
-    {
-      name: 'Alert',
-      description: 'For a strong message at page or section level.',
-    },
-    {
-      name: 'Card',
-      description: 'For a contained block of content outside a conversation.',
-    },
-  ],
+  alternatives: [],
   docSections: {
     appearance: [
       {
@@ -1156,8 +1142,9 @@ const docs: ComponentDocs = {
                   <TextLink href="/components/Alert">Alert</TextLink> instead)
                 </Text>
                 <Text>
-                  for a comment or review that is not part of a back-and-forth
-                  conversation.
+                  for standalone content that is not part of a back-and-forth
+                  conversation (use{' '}
+                  <TextLink href="/components/Card">Card</TextLink> instead)
                 </Text>
               </List>
             </Stack>
