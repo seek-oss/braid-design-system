@@ -5,7 +5,9 @@ import { tone } from '../../css/typography.css';
 import { vars } from '../../themes/vars.css';
 
 // Marks the message root so the list can align a tall message to its top.
-export const root = style({});
+export const root = style({
+  overflowWrap: 'break-word',
+});
 
 export const maxWidth = style({
   maxWidth: '85%',

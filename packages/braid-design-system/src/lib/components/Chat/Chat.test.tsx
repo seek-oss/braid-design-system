@@ -2065,6 +2065,36 @@ describe('ChatMessage', () => {
     ).toBeNull();
   });
 
+  it('merges partial translations with defaults', () => {
+    render(
+      <BraidTestProvider>
+        <Chat
+          translations={{
+            jumpToLatest: 'Ir al último',
+          }}
+        >
+          <ChatMessageList label="Conversation" type="group">
+            <ChatMessage
+              sender="assistant"
+              name="Assistant"
+              onCopy={() => undefined}
+              onFeedback={() => undefined}
+            >
+              <Text>Reply</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(
+      document.querySelector('button[aria-label="Ir al último"]'),
+    ).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Good response' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Bad response' })).toBeVisible();
+  });
+
   it('does not show copy or feedback on a user turn', () => {
     render(
       <BraidTestProvider>
@@ -2270,6 +2300,27 @@ describe('date stamps', () => {
     expect(stamps[1]).toHaveTextContent(`Day ${getDayKey(new Date())}`);
     expect(stamps[0]).toHaveAttribute('dateTime', '2020-03-09');
     expect(formatDayStamp).toHaveBeenCalledWith(monday(9));
+  });
+
+  it('omits the sent time and day stamp nodes when formatters return an empty string', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="group"
+            formatTime={() => ''}
+            formatDayStamp={() => ''}
+          >
+            <ChatMessage sender="user" name="You" sentDate={sentAt}>
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(document.querySelectorAll('time')).toHaveLength(0);
   });
 
   it('uses the same neutral regular Badge as the Braid Badge', () => {

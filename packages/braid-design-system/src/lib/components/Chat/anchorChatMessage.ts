@@ -1,13 +1,17 @@
-import { type RefObject, useCallback, useRef, useState } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
+import { BraidTestProviderContext } from '../BraidTestProvider/BraidTestProviderContext';
 
 import { root as messageRoot } from './ChatMessage.css';
 
 const messageClass = messageRoot.split(' ').find(Boolean) ?? messageRoot;
-
-const isJSDom =
-  typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom');
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -227,6 +231,7 @@ export const pinTarget = (
 export const useAnchorChatMessage = (
   scrollerRef: RefObject<HTMLElement | null>,
 ) => {
+  const inTestProvider = useContext(BraidTestProviderContext);
   const [log, setLogState] = useState<HTMLElement | null>(null);
   const observeItemsRef = useRef<() => void>(() => {});
   const pinnedScroll = useRef(-1);
@@ -376,7 +381,11 @@ export const useAnchorChatMessage = (
       cancelAnimationFrame(revealFrame.current);
       revealFrame.current = 0;
 
-      if (!away || isJSDom || typeof requestAnimationFrame !== 'function') {
+      if (
+        !away ||
+        inTestProvider ||
+        typeof requestAnimationFrame !== 'function'
+      ) {
         renderedAway.current = away;
         setAwayFromEnd(away);
         return;
@@ -415,7 +424,7 @@ export const useAnchorChatMessage = (
       if (
         distance === 0 ||
         prefersReducedMotion() ||
-        isJSDom ||
+        inTestProvider ||
         typeof requestAnimationFrame !== 'function'
       ) {
         moveTurns(0);
@@ -644,7 +653,7 @@ export const useAnchorChatMessage = (
       setShift(log, 0);
       log.style.paddingBottom = '';
     };
-  }, [log, scrollerRef]);
+  }, [inTestProvider, log, scrollerRef]);
 
   const setLog = useCallback((node: HTMLElement | null) => {
     setLogState(node);

@@ -531,6 +531,41 @@ export const BesideSidePanel: Story = {
   ),
 };
 
+export const LongUnbrokenText: Story = {
+  name: 'Layout: Handle long-unbroken text',
+  render: () => (
+    <Chat>
+      <ChatMessageList label="Unbroken text conversation" type="group" showAvatars>
+        <ChatMessage sender="participant" name="Alex Nguyen">
+          <Text>
+            https://example.com/roles/senior-product-designer-candidate-experience-2026-10-23-very-long-unbroken-url
+          </Text>
+        </ChatMessage>
+        <ChatMessage sender="system">
+          <Text>
+            AlexNguyenSharedAVeryLongUnbrokenFilenameWithoutAnySpacesInIt.pdf
+          </Text>
+        </ChatMessage>
+        <ChatMessage
+          sender="assistant"
+          name="Assistant"
+          onCopy={() => undefined}
+          onFeedback={() => undefined}
+        >
+          <Text>
+            SupercalifragilisticexpialidociousSupercalifragilisticexpialidocious
+          </Text>
+        </ChatMessage>
+        <ChatMessage sender="user" name="You">
+          <Text>
+            ReallyLongUnbrokenWordInAUserMessageBubbleThatShouldWrapCleanly
+          </Text>
+        </ChatMessage>
+      </ChatMessageList>
+    </Chat>
+  ),
+};
+
 export const Contrast: Story = {
   name: 'Chat contrast',
   decorators: [

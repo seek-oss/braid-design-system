@@ -223,12 +223,17 @@ export const ChatMessageTurn = ({
     onFeedback?.(nextFeedback);
   };
 
-  const sentTime =
-    showSent && date ? (
-      <Text size={captionSize} tone="secondary" align={align}>
-        {formatTime ? formatTime(date) : formatSentTime(date)}
-      </Text>
-    ) : null;
+  const sentTimeLabel =
+    showSent && date
+      ? formatTime
+        ? formatTime(date)
+        : formatSentTime(date)
+      : undefined;
+  const sentTime = sentTimeLabel ? (
+    <Text size={captionSize} tone="secondary" align={align}>
+      {sentTimeLabel}
+    </Text>
+  ) : null;
   const actions =
     showCopy || showFeedback ? (
       <Inline space="small">
@@ -377,16 +382,22 @@ export const ChatMessageTurn = ({
     </>
   );
   const messageStackSize = size === 'small' ? 'large' : 'xlarge';
+  const dayStampLabel = dayStarted
+    ? formatDayStamp
+      ? formatDayStamp(dayStarted)
+      : formatDayLabel(dayStarted)
+    : undefined;
+  const showDayStamp = Boolean(dayStarted && dayStampLabel);
 
   return (
     <Box
       component="li"
       display="flex"
       flexDirection="column"
-      gap={dayStarted ? messageStackSize : listGap}
+      gap={showDayStamp ? messageStackSize : listGap}
       paddingBottom={isLast && sender === 'assistant' ? 'xxsmall' : undefined}
     >
-      {dayStarted ? (
+      {dayStarted && dayStampLabel ? (
         <Box
           component="time"
           dateTime={getDayKey(dayStarted)}
@@ -394,13 +405,11 @@ export const ChatMessageTurn = ({
           justifyContent="center"
         >
           <Badge tone="neutral" weight="regular">
-            {formatDayStamp
-              ? formatDayStamp(dayStarted)
-              : formatDayLabel(dayStarted)}
+            {dayStampLabel}
           </Badge>
         </Box>
       ) : null}
-      {dayStarted ? (
+      {showDayStamp ? (
         <Box display="flex" flexDirection="column" gap={listGap}>
           {content}
         </Box>

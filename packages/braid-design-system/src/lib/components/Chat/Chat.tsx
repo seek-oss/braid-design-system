@@ -48,7 +48,7 @@ export interface ChatProps {
    * without shifting the prompt.
    */
   userMessageAnchor?: UserMessageAnchor;
-  translations?: ChatTranslations;
+  translations?: Partial<ChatTranslations>;
   data?: DataAttributeMap;
 }
 
@@ -87,7 +87,7 @@ export const Chat = ({
   children,
   footer,
   userMessageAnchor = 'bottom',
-  translations = defaultChatTranslations,
+  translations,
   data,
   ...restProps
 }: ChatProps) => {
@@ -151,6 +151,14 @@ export const Chat = ({
 
   const hasFooter = Boolean(footer);
 
+  const resolvedTranslations = useMemo<ChatTranslations>(
+    () =>
+      translations
+        ? { ...defaultChatTranslations, ...translations }
+        : defaultChatTranslations,
+    [translations],
+  );
+
   const context = useMemo<ChatContextValue>(
     () => ({
       userMessageAnchor,
@@ -158,7 +166,7 @@ export const Chat = ({
       setLog,
       updateTurns,
       setStreaming,
-      translations,
+      translations: resolvedTranslations,
     }),
     [
       userMessageAnchor,
@@ -166,7 +174,7 @@ export const Chat = ({
       setLog,
       updateTurns,
       setStreaming,
-      translations,
+      resolvedTranslations,
     ],
   );
 
@@ -231,7 +239,7 @@ export const Chat = ({
               variant="solid"
               tone="neutral"
               icon={<JumpToLatestIcon />}
-              label={translations.jumpToLatest}
+              label={resolvedTranslations.jumpToLatest}
               tooltipPlacement="top"
               onClick={() => scrollToEnd()}
             />
