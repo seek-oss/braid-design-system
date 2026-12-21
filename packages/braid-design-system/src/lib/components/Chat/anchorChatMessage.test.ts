@@ -69,4 +69,8 @@ describe('trailingSpaceForAnchor', () => {
     expect(trailingSpaceForAnchor(240, 280, 40)).toBe(0);
     expect(trailingSpaceForAnchor(400, 280, 40)).toBe(0);
   });
+
+  it('rounds up fractional heights so scrollHeight never falls 1px short of the anchor target', () => {
+    expect(trailingSpaceForAnchor(129.33, 280, 40)).toBe(111);
+  });
 });

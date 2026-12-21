@@ -118,7 +118,43 @@ export const trailingSpaceForAnchor = (
   anchorToEndHeight: number,
   clientHeight: number,
   topOffset = 0,
-) => Math.max(0, clientHeight - topOffset - anchorToEndHeight);
+) => Math.max(0, Math.ceil(clientHeight - topOffset - anchorToEndHeight));
+
+/**
+ * Distance from the anchor turn's layout top to the bottom of the last turn
+ * (including its bottom margin). Uses subpixel-accurate bounding rects when
+ * layout is present so fractional line heights cannot cause scrollHeight to
+ * round 1px below the target scrollTop while content streams in.
+ */
+const measureAnchorToEnd = (
+  anchor: HTMLElement,
+  lastTurn: HTMLElement,
+  scroller: HTMLElement,
+  anchorTop: number,
+  lastTurnMarginBottom: number,
+  shiftY: number,
+) => {
+  const scrollerRect = scroller.getBoundingClientRect();
+  const lastTurnRect = lastTurn.getBoundingClientRect();
+
+  if (scrollerRect.height > 0 && lastTurnRect.height > 0) {
+    const lastTurnBottom =
+      lastTurnRect.bottom -
+      shiftY -
+      scrollerRect.top -
+      scroller.clientTop +
+      scroller.scrollTop;
+
+    return lastTurnBottom + lastTurnMarginBottom - anchorTop;
+  }
+
+  return (
+    lastTurn.offsetTop +
+    lastTurn.offsetHeight +
+    lastTurnMarginBottom -
+    anchor.offsetTop
+  );
+};
 
 /**
  * Layout position of a message in the scroller. offsetTop ignores a slide
@@ -254,12 +290,15 @@ export const useAnchorChatMessage = (
 
       const lastTurnMarginBottom =
         Number.parseFloat(getComputedStyle(lastTurn).marginBottom) || 0;
-      const anchorToEndHeight =
-        lastTurn.offsetTop +
-        lastTurn.offsetHeight +
-        lastTurnMarginBottom -
-        anchor.offsetTop;
       const anchorTop = offsetWithin(anchor, scroller);
+      const anchorToEndHeight = measureAnchorToEnd(
+        anchor,
+        lastTurn,
+        scroller,
+        anchorTop,
+        lastTurnMarginBottom,
+        shift.current,
+      );
       const desiredPadding = trailingSpaceForAnchor(
         anchorToEndHeight,
         scroller.clientHeight,

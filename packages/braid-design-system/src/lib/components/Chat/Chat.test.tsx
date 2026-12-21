@@ -449,7 +449,11 @@ describe('ChatMessageList', () => {
             <ChatMessage sender="user" name="You">
               Hello
             </ChatMessage>
-            <ChatMessage sender="assistant" name="Seek AI" streaming={streaming}>
+            <ChatMessage
+              sender="assistant"
+              name="Seek AI"
+              streaming={streaming}
+            >
               Thinking…
             </ChatMessage>
           </ChatMessageList>
@@ -587,7 +591,10 @@ describe('turns', () => {
 
     expect(bubbleFor('First')).toHaveClass(...largeRadius);
     expect(bubbleFor('First')).not.toHaveClass(styles.radius.start);
-    expect(bubbleFor('Second')).toHaveClass(...largeRadius, styles.radius.start);
+    expect(bubbleFor('Second')).toHaveClass(
+      ...largeRadius,
+      styles.radius.start,
+    );
   });
 
   it('keeps the user name for assistive technology only', () => {
@@ -1768,7 +1775,10 @@ describe('ChatMessage', () => {
     );
     expect(bubbleFor('First')).toHaveClass(...largeRadius);
     expect(bubbleFor('First')).not.toHaveClass(styles.radius.start);
-    expect(bubbleFor('Second')).toHaveClass(...largeRadius, styles.radius.start);
+    expect(bubbleFor('Second')).toHaveClass(
+      ...largeRadius,
+      styles.radius.start,
+    );
   });
 
   it('aligns custom user content to the end with the message max width', () => {
@@ -2489,6 +2499,103 @@ describe('date stamps', () => {
     // Does not tear down or re-attach the scroll listener on streamed updates.
     expect(addListenerSpy).not.toHaveBeenCalled();
     expect(removeListenerSpy).not.toHaveBeenCalled();
+  });
+
+  it('uses subpixel bounding rects for trailing space so streaming does not jitter scrollTop', () => {
+    const conversation = (reply?: string) => (
+      <BraidTestProvider>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              First question
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              First answer
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              Second question
+            </ChatMessage>
+            {reply ? (
+              <ChatMessage sender="assistant" name="Assistant" streaming>
+                {reply}
+              </ChatMessage>
+            ) : null}
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(
+      <BraidTestProvider>
+        <Chat userMessageAnchor="top">
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              First question
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Assistant">
+              First answer
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const log = screen.getByRole('log', { name: 'Conversation' });
+    const scroller = scrollerFor(log);
+
+    if (!scroller) {
+      throw new Error('ChatMessageList log has no scroll container');
+    }
+
+    scroller.style.scrollPaddingTop = '40px';
+    Object.defineProperty(scroller, 'clientHeight', {
+      configurable: true,
+      get: () => 280,
+    });
+    Object.defineProperty(scroller, 'scrollHeight', {
+      configurable: true,
+      get: () => 498,
+    });
+    scroller.getBoundingClientRect = () =>
+      ({ top: 0, bottom: 280, height: 280 }) as DOMRect;
+
+    // A new user turn arrives and becomes the anchor at offsetTop 258 (target scrollTop = 218).
+    rerender(conversation());
+    const turns = within(log).getAllByRole('listitem');
+    const anchorTurn = turns[2];
+    Object.defineProperty(anchorTurn, 'offsetTop', {
+      configurable: true,
+      get: () => 258,
+    });
+    Object.defineProperty(anchorTurn, 'offsetParent', {
+      configurable: true,
+      get: () => scroller,
+    });
+
+    // Streamed assistant turn arrives with subpixel layout where offsetTop + offsetHeight (367 + 21 = 388)
+    // overestimates the actual rect bottom (387.47) by 0.53px.
+    rerender(conversation('First streamed line'));
+    const assistantTurn = within(log).getAllByRole('listitem')[3];
+    Object.defineProperty(assistantTurn, 'offsetTop', {
+      configurable: true,
+      get: () => 367,
+    });
+    Object.defineProperty(assistantTurn, 'offsetHeight', {
+      configurable: true,
+      get: () => 21,
+    });
+    assistantTurn.getBoundingClientRect = () =>
+      ({
+        top: 366.67 - scroller.scrollTop,
+        bottom: 387.47 - scroller.scrollTop,
+        height: 20.8,
+      }) as DOMRect;
+
+    rerender(conversation('First streamed line updated'));
+
+    // Needed scrollHeight is 258 - 40 + 280 = 498; 387.47 + 111 = 498.47 >= 498
+    // (offset-based integer math would have set 110px, giving 497.47 -> scrollHeight 497 -> 1px clamp).
+    expect(log.style.paddingBottom).toBe('111px');
   });
 
   it('reveals assistant message words smoothly while streaming is enabled on the message', () => {
