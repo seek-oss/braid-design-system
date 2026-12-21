@@ -21,7 +21,13 @@ import { textSizeTrimmed, tone } from '../../css/typography.css';
 import { size as avatarSizes } from '../Avatar/Avatar.css';
 import { root as hiddenVisually } from '../HiddenVisually/HiddenVisually.css';
 import { direction as scrollDirection } from '../ScrollContainer/ScrollContainer.css';
-import { jumpToLatest, jumpToLatestHidden } from './Chat.css';
+import {
+  jumpToLatest,
+  jumpToLatestArrow,
+  jumpToLatestHidden,
+  jumpToLatestLoader,
+  jumpToLatestStreaming,
+} from './Chat.css';
 import * as styles from './ChatMessage.css';
 import { messages, messagesWithFooter } from './ChatMessageList.css';
 import {
@@ -433,6 +439,48 @@ describe('ChatMessageList', () => {
     rerender(conversation(4));
 
     expect(top).toBe(height - client);
+  });
+
+  it('marks the jump to latest button as streaming while a message is streaming', () => {
+    const conversation = (streaming: boolean) => (
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You">
+              Hello
+            </ChatMessage>
+            <ChatMessage sender="assistant" name="Seek AI" streaming={streaming}>
+              Thinking…
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>
+    );
+
+    const { rerender } = render(conversation(true));
+
+    const button = document.querySelector(
+      'button[aria-label="Jump to latest"]',
+    );
+
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new Error('Jump to latest button is missing');
+    }
+
+    expect(button.parentElement).toHaveClass(
+      jumpToLatest,
+      jumpToLatestStreaming,
+    );
+    expect(
+      button.getElementsByClassName(jumpToLatestArrow)[0],
+    ).toBeInTheDocument();
+    expect(
+      button.getElementsByClassName(jumpToLatestLoader)[0],
+    ).toBeInTheDocument();
+
+    rerender(conversation(false));
+
+    expect(button.parentElement).not.toHaveClass(jumpToLatestStreaming);
   });
 
   it('rejects a child that is not a ChatMessage', () => {

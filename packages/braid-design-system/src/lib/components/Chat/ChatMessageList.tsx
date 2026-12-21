@@ -114,8 +114,14 @@ export const ChatMessageList = ({
     'ChatMessageList must be rendered inside a Chat. See the documentation for correct usage: https://seek-oss.github.io/braid-design-system/components/Chat',
   );
 
-  const { userMessageAnchor, hasFooter, translations, setLog, updateTurns } =
-    chat;
+  const {
+    userMessageAnchor,
+    hasFooter,
+    translations,
+    setLog,
+    updateTurns,
+    setStreaming,
+  } = chat;
 
   assert(
     typeof label === 'string' && label.length > 0,
@@ -162,6 +168,12 @@ export const ChatMessageList = ({
   useIsomorphicLayoutEffect(() => {
     updateTurns(anchorTurnIndex);
   }, [updateTurns, anchorTurnIndex, children]);
+
+  useIsomorphicLayoutEffect(() => {
+    setStreaming(isBusy);
+
+    return () => setStreaming(false);
+  }, [setStreaming, isBusy]);
 
   const daysStarted = daysStartedByGroup(groups);
   const context = useMemo(

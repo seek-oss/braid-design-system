@@ -44,3 +44,39 @@ export const jumpToLatestHidden = style({
   transform: `translate(-50%, ${vars.space.small}) scale(0.8)`,
   pointerEvents: 'none',
 });
+
+export const jumpToLatestStreaming = style({});
+
+const jumpToLatestIcon = style({
+  '@media': {
+    'screen and (prefers-reduced-motion: reduce)': {
+      transition: 'none',
+    },
+  },
+});
+
+export const jumpToLatestArrow = style([
+  jumpToLatestIcon,
+  {
+    selectors: {
+      [`${jumpToLatestStreaming}:not(:hover) &`]: {
+        opacity: 0,
+        transform: 'scale(0.6)',
+      },
+    },
+  },
+]);
+
+export const jumpToLatestLoader = style([
+  jumpToLatestIcon,
+  {
+    opacity: 0,
+    transform: 'scale(0.6)',
+    selectors: {
+      [`${jumpToLatestStreaming}:not(:hover) &`]: {
+        opacity: 1,
+        transform: 'none',
+      },
+    },
+  },
+]);

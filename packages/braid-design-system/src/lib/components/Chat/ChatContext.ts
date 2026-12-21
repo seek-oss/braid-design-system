@@ -16,6 +16,11 @@ export interface ChatContextValue {
    * can pin the latest message again.
    */
   updateTurns: (anchorTurnIndex: number | undefined) => void;
+  /**
+   * Called by ChatMessageList when any message starts or stops streaming,
+   * so Chat can reflect streaming state on its controls.
+   */
+  setStreaming: (streaming: boolean) => void;
   translations: ChatTranslations;
 }
 

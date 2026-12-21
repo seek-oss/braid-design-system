@@ -4,12 +4,14 @@ import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 
 import { negativeMargin } from '../../css/negativeMargin/negativeMargin';
+import type { UseIconProps } from '../../hooks/useIcon';
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import {
   type ChatTranslations,
   chat as defaultChatTranslations,
 } from '../../translations/en';
 import { Box } from '../Box/Box';
+import { ButtonLoader } from '../Button/ButtonLoader';
 import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
 import { ScrollContainer } from '../ScrollContainer/ScrollContainer';
 import { IconArrow } from '../icons';
@@ -50,6 +52,37 @@ export interface ChatProps {
   data?: DataAttributeMap;
 }
 
+const JumpToLatestIcon = ({ tone, size }: UseIconProps) => (
+  <Box
+    component="span"
+    display="block"
+    position="relative"
+    width="full"
+    height="full"
+  >
+    <Box
+      component="span"
+      display="block"
+      position="absolute"
+      inset={0}
+      transition="fast"
+      className={styles.jumpToLatestArrow}
+    >
+      <IconArrow direction="down" tone={tone} size={size} />
+    </Box>
+    <Box
+      component="span"
+      display="block"
+      position="absolute"
+      inset={0}
+      transition="fast"
+      className={styles.jumpToLatestLoader}
+    >
+      <ButtonLoader tone={tone} size={size} />
+    </Box>
+  </Box>
+);
+
 export const Chat = ({
   children,
   footer,
@@ -60,6 +93,7 @@ export const Chat = ({
 }: ChatProps) => {
   const scrollerRef = useRef<HTMLElement>(null);
   const [jumpToLatestLeft, setJumpToLatestLeft] = useState<number>();
+  const [isStreaming, setStreaming] = useState(false);
 
   assert(
     validUserMessageAnchors.includes(userMessageAnchor),
@@ -123,9 +157,17 @@ export const Chat = ({
       hasFooter,
       setLog,
       updateTurns,
+      setStreaming,
       translations,
     }),
-    [userMessageAnchor, hasFooter, setLog, updateTurns, translations],
+    [
+      userMessageAnchor,
+      hasFooter,
+      setLog,
+      updateTurns,
+      setStreaming,
+      translations,
+    ],
   );
 
   return (
@@ -166,10 +208,11 @@ export const Chat = ({
           </ScrollContainer>
           <Box
             ref={jumpToLatestRef}
-            className={[
-              styles.jumpToLatest,
-              awayFromEnd ? undefined : styles.jumpToLatestHidden,
-            ]}
+            className={{
+              [styles.jumpToLatest]: true,
+              [styles.jumpToLatestHidden]: !awayFromEnd,
+              [styles.jumpToLatestStreaming]: isStreaming,
+            }}
             style={
               jumpToLatestLeft !== undefined
                 ? assignInlineVars({
@@ -187,7 +230,7 @@ export const Chat = ({
             <ButtonIcon
               variant="solid"
               tone="neutral"
-              icon={<IconArrow direction="down" />}
+              icon={<JumpToLatestIcon />}
               label={translations.jumpToLatest}
               tooltipPlacement="top"
               onClick={() => scrollToEnd()}
