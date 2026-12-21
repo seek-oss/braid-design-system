@@ -535,8 +535,11 @@ describe('turns', () => {
     expect(document.querySelectorAll('time')).toHaveLength(2);
     expect(dayStamp).toHaveAttribute('dateTime', '2026-10-23');
     expect(sent).toHaveAttribute('dateTime', sentAt.toISOString());
-    expect(bubbleFor('First')).toHaveClass(styles.radius.start);
-    expect(bubbleFor('Second')).toHaveClass(styles.radius.startJoined);
+    const largeRadius = classNamesFor({ borderRadius: 'large' });
+
+    expect(bubbleFor('First')).toHaveClass(...largeRadius);
+    expect(bubbleFor('First')).not.toHaveClass(styles.radius.start);
+    expect(bubbleFor('Second')).toHaveClass(...largeRadius, styles.radius.start);
   });
 
   it('keeps the user name for assistive technology only', () => {
@@ -555,16 +558,28 @@ describe('turns', () => {
     expect(screen.getByText('You')).toHaveClass(hiddenVisually);
   });
 
-  it('squares the user corner and joins later messages in the run', () => {
+  it('squares only the bottom sender corner on the last message in each turn', () => {
     render(
       <BraidTestProvider>
         <Chat>
           <ChatMessageList label="Conversation" type="group">
-            <ChatMessage sender="user" name="You">
-              <Text>First</Text>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              <Text>Solo participant</Text>
             </ChatMessage>
             <ChatMessage sender="user" name="You">
+              <Text>Solo user</Text>
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
+              <Text>First</Text>
+            </ChatMessage>
+            <ChatMessage sender="participant" name="Alex Nguyen">
               <Text>Second</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              <Text>Third</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              <Text>Fourth</Text>
             </ChatMessage>
           </ChatMessageList>
         </Chat>
@@ -574,26 +589,42 @@ describe('turns', () => {
     const largeRadius = classNamesFor({ borderRadius: 'large' });
 
     expect(document.querySelector(`.${CSS.escape(tight)}`)).not.toBeNull();
-    expect(bubbleFor('First').parentElement).toHaveClass(
+    expect(bubbleFor('Solo user').parentElement).toHaveClass(
       ...classNamesFor({ justifyContent: 'flexEnd' }),
     );
-    expect(bubbleFor('Second').parentElement).toHaveClass(
+    expect(bubbleFor('Third').parentElement).toHaveClass(
       ...classNamesFor({ justifyContent: 'flexEnd' }),
     );
-    expect(bubbleFor('First')).toHaveClass(...largeRadius, styles.radius.user);
-    expect(bubbleFor('Second')).toHaveClass(
-      ...largeRadius,
-      styles.radius.userJoined,
+    expect(bubbleFor('Fourth').parentElement).toHaveClass(
+      ...classNamesFor({ justifyContent: 'flexEnd' }),
     );
-    expect(
-      getComputedStyle(bubbleFor('First')).borderBottomRightRadius,
-    ).toContain('borderRadius-small');
-    expect(
-      getComputedStyle(bubbleFor('First')).borderTopRightRadius,
-    ).not.toContain('borderRadius-small');
-    expect(
-      getComputedStyle(bubbleFor('Second')).borderTopRightRadius,
-    ).toContain('borderRadius-small');
+
+    for (const text of ['Solo participant', 'Second']) {
+      const style = getComputedStyle(bubbleFor(text));
+      expect(bubbleFor(text)).toHaveClass(...largeRadius, styles.radius.start);
+      expect(style.borderBottomLeftRadius).not.toBe(style.borderTopLeftRadius);
+      expect(style.borderBottomRightRadius).toBe(style.borderTopLeftRadius);
+    }
+
+    for (const text of ['Solo user', 'Fourth']) {
+      const style = getComputedStyle(bubbleFor(text));
+      expect(bubbleFor(text)).toHaveClass(...largeRadius, styles.radius.user);
+      expect(style.borderBottomRightRadius).not.toBe(
+        style.borderTopRightRadius,
+      );
+      expect(style.borderBottomLeftRadius).toBe(style.borderTopRightRadius);
+    }
+
+    for (const text of ['First', 'Third']) {
+      const style = getComputedStyle(bubbleFor(text));
+      expect(bubbleFor(text)).toHaveClass(...largeRadius);
+      expect(bubbleFor(text)).not.toHaveClass(
+        styles.radius.start,
+        styles.radius.user,
+      );
+      expect(style.borderBottomLeftRadius).toBe(style.borderTopLeftRadius);
+      expect(style.borderBottomRightRadius).toBe(style.borderTopRightRadius);
+    }
   });
 
   it('shows the avatar in its own column, beside the end of the bubbles', () => {
@@ -1658,7 +1689,7 @@ describe('ChatMessage', () => {
     expect(screen.getByText('Reply')).toHaveClass(textSizeTrimmed.small);
   });
 
-  it('joins bubbles after custom content within the same turn', () => {
+  it('squares only the last bubble after custom content within the same turn', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -1681,12 +1712,15 @@ describe('ChatMessage', () => {
       </BraidTestProvider>,
     );
 
+    const largeRadius = classNamesFor({ borderRadius: 'large' });
+
     expect(screen.getByText('Attachment')).toBeVisible();
     expect(screen.getByText('Attachment').parentElement).toHaveClass(
       styles.maxWidth,
     );
-    expect(bubbleFor('First')).toHaveClass(styles.radius.startJoined);
-    expect(bubbleFor('Second')).toHaveClass(styles.radius.startJoined);
+    expect(bubbleFor('First')).toHaveClass(...largeRadius);
+    expect(bubbleFor('First')).not.toHaveClass(styles.radius.start);
+    expect(bubbleFor('Second')).toHaveClass(...largeRadius, styles.radius.start);
   });
 
   it('aligns custom user content to the end with the message max width', () => {

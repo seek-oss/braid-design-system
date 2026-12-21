@@ -282,7 +282,7 @@ export const ChatMessageTurn = ({
       {chatMessages.map((message, index) => (
         <ChatMessageTurnContext.Provider
           key={message.key}
-          value={{ isFirst: index === 0 }}
+          value={{ isLast: index === chatMessages.length - 1 }}
         >
           {message}
         </ChatMessageTurnContext.Provider>

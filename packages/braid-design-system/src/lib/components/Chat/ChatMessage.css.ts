@@ -15,15 +15,7 @@ export const radius = {
   user: style({
     borderBottomRightRadius: vars.borderRadius.small,
   }),
-  userJoined: style({
-    borderTopRightRadius: vars.borderRadius.small,
-    borderBottomRightRadius: vars.borderRadius.small,
-  }),
   start: style({
-    borderBottomLeftRadius: vars.borderRadius.small,
-  }),
-  startJoined: style({
-    borderTopLeftRadius: vars.borderRadius.small,
     borderBottomLeftRadius: vars.borderRadius.small,
   }),
 };

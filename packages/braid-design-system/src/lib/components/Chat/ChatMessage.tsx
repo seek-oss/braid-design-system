@@ -106,7 +106,7 @@ export const ChatMessage = ({
     'ChatMessage streaming is for assistant messages. It marks a reply that is still being generated.',
   );
 
-  const { isFirst } = turn;
+  const { isLast } = turn;
 
   if (sender === 'system') {
     return (
@@ -141,12 +141,9 @@ export const ChatMessage = ({
   }
 
   const bubblePadding = list?.size === 'standard' ? 'medium' : 'small';
-  const joined = !isFirst;
-  const bubbleRadius = {
-    user: joined ? styles.radius.userJoined : styles.radius.user,
-    participant: joined ? styles.radius.startJoined : styles.radius.start,
-    assistant: joined ? styles.radius.startJoined : styles.radius.start,
-  }[sender];
+  const senderRadius =
+    sender === 'user' ? styles.radius.user : styles.radius.start;
+  const bubbleRadius = isLast ? senderRadius : undefined;
 
   return (
     <ChatMessageContext.Provider value={messageContext}>
