@@ -5,16 +5,23 @@ on:
     branches-ignore:
       - master
 
+permissions: {}
+
 jobs:
   preview:
     name: Build & Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      statuses: write
     env:
       CI: true
       SITE_PREVIEW_PATH: preview/${{ github.sha }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

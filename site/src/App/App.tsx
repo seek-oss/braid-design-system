@@ -26,7 +26,7 @@ import { DocSnippets } from './DocNavigation/DocSnippets';
 import { Navigation } from './Navigation/Navigation';
 import { AppMeta } from './Seo/AppMeta';
 import { ThemeSettingProvider } from './ThemeSetting';
-import { navSections } from './navigationSections';
+import { isRouterPath, navSections } from './navigationSections';
 import { Components } from './routes/components/Components';
 import foundations, { cssFoundationDocs } from './routes/foundations';
 import { Foundations } from './routes/foundations/Foundations';
@@ -53,7 +53,7 @@ import {
 
 const CustomLink = makeLinkComponent(
   ({ href, rel, onClick, ...restProps }, ref) =>
-    href[0] === '/' && !/\/playroom\/?($|#)/.test(href) ? (
+    isRouterPath(href) ? (
       <ReactRouterLink
         ref={ref}
         {...restProps}
