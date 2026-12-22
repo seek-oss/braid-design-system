@@ -1,7 +1,7 @@
 import { TitleLink } from '@braid-design-system/docs-ui';
 import source from '@braid-design-system/source.macro';
 import dedent from 'dedent';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Code from 'site/App/Code/Code';
 import type { ComponentDocs } from 'site/types';
 
@@ -16,7 +16,6 @@ import {
   Heading,
   IconLanguage,
   IconRefresh,
-  Inline,
   List,
   Notice,
   Stack,
@@ -26,6 +25,8 @@ import {
   Textarea,
 } from '../';
 import { Placeholder } from '../../playroom/components';
+import { IconContainer, type IconContainerProps } from '../icons/IconContainer';
+import type { SVGProps } from '../icons/SVGTypes';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
 import { chatAvatarSizePx } from './ChatMessageTurn.css';
@@ -91,15 +92,137 @@ const incomingMessages: Array<{
   },
 ];
 
+const PlayIconSvg = (props: SVGProps) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    focusable="false"
+    fill="currentColor"
+    width={16}
+    height={16}
+    {...props}
+  >
+    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+  </svg>
+);
+
+const PlayIcon = (props: IconContainerProps) => (
+  <IconContainer {...props}>
+    {(svgProps) => <Box component={PlayIconSvg} {...svgProps} />}
+  </IconContainer>
+);
+
+const PauseIconSvg = (props: SVGProps) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    focusable="false"
+    fill="currentColor"
+    width={16}
+    height={16}
+    {...props}
+  >
+    <path d="M7 4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H7Zm7 0a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3Z" />
+  </svg>
+);
+
+const PauseIcon = (props: IconContainerProps) => (
+  <IconContainer {...props}>
+    {(svgProps) => <Box component={PauseIconSvg} {...svgProps} />}
+  </IconContainer>
+);
+
+const hoverPlayDelayMs = 100;
+
+const useAutoPlayDemo = (onPlay?: () => void) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const hoverTimeoutRef = useRef<number | null>(null);
+  const manuallyPausedRef = useRef(false);
+  const startedByHoverRef = useRef(false);
+
+  const clearHoverTimeout = useCallback(() => {
+    if (hoverTimeoutRef.current !== null) {
+      window.clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearHoverTimeout, [clearHoverTimeout]);
+
+  const play = useCallback(() => {
+    clearHoverTimeout();
+    manuallyPausedRef.current = false;
+    startedByHoverRef.current = false;
+    onPlay?.();
+    setIsPlaying(true);
+  }, [clearHoverTimeout, onPlay]);
+
+  const pause = useCallback(() => {
+    clearHoverTimeout();
+    manuallyPausedRef.current = true;
+    startedByHoverRef.current = false;
+    setIsPlaying(false);
+  }, [clearHoverTimeout]);
+
+  const togglePlay = useCallback(() => {
+    if (isPlaying) {
+      pause();
+    } else {
+      play();
+    }
+  }, [isPlaying, pause, play]);
+
+  const onMouseEnter = useCallback(() => {
+    if (isPlaying || manuallyPausedRef.current) {
+      return;
+    }
+
+    clearHoverTimeout();
+    hoverTimeoutRef.current = window.setTimeout(() => {
+      hoverTimeoutRef.current = null;
+      startedByHoverRef.current = true;
+      onPlay?.();
+      setIsPlaying(true);
+    }, hoverPlayDelayMs);
+  }, [clearHoverTimeout, isPlaying, onPlay]);
+
+  const onMouseLeave = useCallback(() => {
+    clearHoverTimeout();
+    manuallyPausedRef.current = false;
+
+    if (startedByHoverRef.current) {
+      startedByHoverRef.current = false;
+      setIsPlaying(false);
+    }
+  }, [clearHoverTimeout]);
+
+  return {
+    isPlaying,
+    setIsPlaying,
+    play,
+    pause,
+    togglePlay,
+    hoverProps: {
+      onMouseEnter,
+      onMouseLeave,
+    },
+  };
+};
+
 const openingMessageCount = 1;
 
 const IncomingConversation = () => {
   const [messages, setMessages] = useState(() =>
     incomingMessages.slice(0, openingMessageCount),
   );
+  const { isPlaying, togglePlay, hoverProps } = useAutoPlayDemo();
 
   useEffect(() => {
-    const id = window.setInterval(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    const addNextMessage = () => {
       setMessages((current) => {
         const next = incomingMessages[current.length];
 
@@ -109,17 +232,33 @@ const IncomingConversation = () => {
 
         return [...current, next];
       });
-    }, 2200);
+    };
+
+    addNextMessage();
+
+    const id = window.setInterval(addNextMessage, 2200);
 
     return () => window.clearInterval(id);
-  }, []);
+  }, [isPlaying]);
 
   return (
-    <Stack space="medium">
-      <Text tone="secondary" size="small">
-        This example adds a message every two seconds, then starts again.
-      </Text>
-      <Box style={{ height: 280 }}>
+    <Stack space="large">
+      <Box display="flex" alignItems="center" gap="small">
+        <Box style={{ width: 100 }}>
+          <Button
+            size="small"
+            variant="ghost"
+            icon={isPlaying ? <PauseIcon /> : <PlayIcon />}
+            onClick={togglePlay}
+          >
+            {isPlaying ? 'Pause' : 'Play'}
+          </Button>
+        </Box>
+        <Text tone="secondary" size="small">
+          (Adds a message every two seconds, then start again)
+        </Text>
+      </Box>
+      <Box style={{ height: 280 }} {...hoverProps}>
         <Chat>
           <ChatMessageList label="Conversation" type="group">
             {messages.map((message, index) => (
@@ -272,17 +411,37 @@ const StreamingConversation = () => {
   const lastStep = totalSteps - 1;
   const isFinished = step >= lastStep;
 
-  useEffect(() => {
+  const handleBeforePlay = useCallback(() => {
     if (isFinished) {
+      setStep(0);
+      setRunKey((current) => current + 1);
+    }
+  }, [isFinished]);
+
+  const { isPlaying, setIsPlaying, play, togglePlay, hoverProps } =
+    useAutoPlayDemo(handleBeforePlay);
+
+  useEffect(() => {
+    if (isFinished && isPlaying) {
+      setIsPlaying(false);
+    }
+  }, [isFinished, isPlaying, setIsPlaying]);
+
+  useEffect(() => {
+    if (!isPlaying || isFinished) {
       return;
     }
 
-    const id = window.setInterval(() => {
+    const advanceStep = () => {
       setStep((current) => Math.min(current + 1, lastStep));
-    }, 350);
+    };
+
+    advanceStep();
+
+    const id = window.setInterval(advanceStep, 350);
 
     return () => window.clearInterval(id);
-  }, [isFinished, lastStep, runKey]);
+  }, [isPlaying, isFinished, lastStep, runKey]);
 
   const messages: Array<{
     sender: 'user' | 'assistant';
@@ -318,12 +477,38 @@ const StreamingConversation = () => {
   }
 
   return (
-    <Stack space="medium">
-      <Text tone="secondary" size="small">
-        This example streams a three-turn direct conversation once, with a
-        button to replay it.
-      </Text>
-      <Box style={{ height: 280 }}>
+    <Stack space="large">
+      <Box display="flex" alignItems="center" gap="small">
+        <Box style={{ width: 100 }}>
+          {isFinished ? (
+            <Button
+              size="small"
+              variant="ghost"
+              icon={<IconRefresh />}
+              onClick={() => {
+                setStep(0);
+                setRunKey((current) => current + 1);
+                play();
+              }}
+            >
+              Restart
+            </Button>
+          ) : (
+            <Button
+              size="small"
+              variant="ghost"
+              icon={isPlaying ? <PauseIcon /> : <PlayIcon />}
+              onClick={togglePlay}
+            >
+              {isPlaying ? 'Pause' : 'Play'}
+            </Button>
+          )}
+        </Box>
+        <Text tone="secondary" size="small">
+          (Streams a three-turn direct conversation)
+        </Text>
+      </Box>
+      <Box style={{ height: 280 }} {...hoverProps}>
         <Chat key={runKey} userMessageAnchor="top">
           <ChatMessageList label="Assistant conversation" type="direct">
             {messages.map((message, index) => (
@@ -345,20 +530,6 @@ const StreamingConversation = () => {
           </ChatMessageList>
         </Chat>
       </Box>
-      <Inline space="small">
-        <Button
-          size="small"
-          variant="transparent"
-          bleed
-          icon={<IconRefresh />}
-          onClick={() => {
-            setStep(0);
-            setRunKey((current) => current + 1);
-          }}
-        >
-          Start over
-        </Button>
-      </Inline>
     </Stack>
   );
 };
