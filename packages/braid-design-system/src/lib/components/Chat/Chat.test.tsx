@@ -738,8 +738,8 @@ describe('turns', () => {
     expect(second).not.toContainElement(slots[0] as HTMLElement);
     // The time is the next row in the message column, so the avatar lines up
     // with the last message rather than the time.
-    expect(sent).toHaveClass(sentRow);
-    expect(sent).toHaveStyle({ gridColumn: '2' });
+    expect(sent?.parentElement).toHaveClass(sentRow);
+    expect(sent?.parentElement).toHaveStyle({ gridColumn: '2' });
     expect(second).not.toContainElement(sent as HTMLElement);
     expect(grid).toContainElement(sent as HTMLElement);
     expect(screen.getByText('Alex Nguyen')).toHaveClass(hiddenVisually);
@@ -1063,7 +1063,7 @@ describe('turns', () => {
 
     expect(screen.getByText('Alex Nguyen')).toHaveClass(textSizeTrimmed.small);
     expect(
-      document.querySelector(`.${CSS.escape(sentRow)}`)?.firstElementChild,
+      document.querySelector(`.${CSS.escape(sentRow)} time`)?.firstElementChild,
     ).toHaveClass(textSizeTrimmed.small);
     expect(
       screen.getByText('Alex Nguyen joined the conversation.'),
@@ -1092,7 +1092,7 @@ describe('turns', () => {
 
     expect(screen.getByText('Alex Nguyen')).toHaveClass(textSizeTrimmed.xsmall);
     expect(
-      document.querySelector(`.${CSS.escape(sentRow)}`)?.firstElementChild,
+      document.querySelector(`.${CSS.escape(sentRow)} time`)?.firstElementChild,
     ).toHaveClass(textSizeTrimmed.xsmall);
     expect(
       screen.getByText('Alex Nguyen joined the conversation.'),
@@ -1223,8 +1223,8 @@ describe('turns', () => {
     expect(sources.closest(`.${styles.root}`)).toHaveStyle({
       gridColumn: '2',
     });
-    expect(sent).toHaveClass(sentRow);
-    expect(sent).toHaveStyle({ gridColumn: '2' });
+    expect(sent?.parentElement).toHaveClass(sentRow);
+    expect(sent?.parentElement).toHaveStyle({ gridColumn: '2' });
     expect(copy.closest(`.${styles.root}`)).toBeNull();
   });
 
