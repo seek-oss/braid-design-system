@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import { setChromatic } from 'braid-storybook/chromatic';
 
 import {
+  Avatar,
   Box,
   Card,
   Chat,
@@ -155,7 +156,7 @@ export const WithAvatars: Story = {
         <ChatMessage
           sender="participant"
           name="Alex Nguyen"
-          avatarUrl={photoPlaceholderUrl}
+          avatar={<Avatar imageUrl={photoPlaceholderUrl} />}
           sentDate={new Date('2026-10-23T09:40:00')}
         >
           <Text>Can you summarise this role?</Text>

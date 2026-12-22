@@ -23,7 +23,6 @@ export interface ChatMessageGroup {
   sender: ChatMessageSender;
   name?: string;
   avatar?: ReactNode;
-  avatarUrl?: string;
   sentDate?: ChatMessageSentDate;
   onCopy?: ChatMessageProps['onCopy'];
   onFeedback?: ChatMessageProps['onFeedback'];
@@ -43,8 +42,8 @@ const senderList = validChatMessageSenders
  * when a dated message is more than five minutes from the previous dated
  * message in the turn, regardless of day. A message without a `sentDate` joins
  * the current turn.
- * The turn keeps the first `name`, and the last `avatar`, `avatarUrl`,
- * `sentDate`, `onCopy` and `onFeedback` that were set.
+ * The turn keeps the first `name`, and the last `avatar`, `sentDate`,
+ * `onCopy` and `onFeedback` that were set.
  */
 export const groupChatMessages = (
   messages: ChatMessageElement[],
@@ -53,7 +52,7 @@ export const groupChatMessages = (
   let lastSentTime: number | undefined;
 
   for (const message of messages) {
-    const { sender, name, avatar, avatarUrl, sentDate, onCopy, onFeedback } =
+    const { sender, name, avatar, sentDate, onCopy, onFeedback } =
       message.props;
 
     assert(
@@ -91,10 +90,6 @@ export const groupChatMessages = (
 
     if (avatar !== undefined) {
       group.avatar = avatar;
-    }
-
-    if (avatarUrl !== undefined) {
-      group.avatarUrl = avatarUrl;
     }
 
     if (sentDate !== undefined) {

@@ -37,7 +37,6 @@ export const ChatMessage: FC<
     | 'variant'
     | 'name'
     | 'avatar'
-    | 'avatarUrl'
     | 'sentDate'
     | 'onCopy'
     | 'onFeedback'
@@ -47,7 +46,6 @@ export const ChatMessage: FC<
     variant?: string | boolean;
     name?: string | boolean;
     avatar?: ChatMessageProps['avatar'] | boolean;
-    avatarUrl?: string | boolean;
     sentDate?: ChatMessageProps['sentDate'] | boolean;
     onCopy?: ChatMessageProps['onCopy'] | boolean;
     onFeedback?: ChatMessageProps['onFeedback'] | boolean;
@@ -57,7 +55,6 @@ export const ChatMessage: FC<
   variant,
   name,
   avatar,
-  avatarUrl,
   sentDate,
   onCopy,
   onFeedback,
@@ -86,15 +83,6 @@ export const ChatMessage: FC<
         typeof name === 'string' && name.length > 0 ? name : placeholderName
       }
       avatar={resolvedAvatar}
-      // An avatar element replaces the Avatar, so a URL would be ignored.
-      avatarUrl={
-        showsAvatar &&
-        !resolvedAvatar &&
-        typeof avatarUrl === 'string' &&
-        avatarUrl.length > 0
-          ? avatarUrl
-          : undefined
-      }
       sentDate={isSentDate(sentDate) ? sentDate : undefined}
       onCopy={isHandler(onCopy) ? onCopy : undefined}
       onFeedback={isHandler(onFeedback) ? onFeedback : undefined}

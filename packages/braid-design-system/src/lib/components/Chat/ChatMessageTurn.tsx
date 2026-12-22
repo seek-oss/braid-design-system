@@ -50,7 +50,6 @@ interface ChatMessageTurnProps {
   sender: ChatMessageSender;
   name?: string;
   avatar?: ReactNode;
-  avatarUrl?: string;
   sentDate?: ChatMessageSentDate;
   onCopy?: () => void | Promise<void>;
   onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
@@ -73,7 +72,7 @@ const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   value !== null &&
   typeof (value as { then?: unknown }).then === 'function';
 
-const avatarForTurn = (avatar: ReactNode) => {
+const avatarForTurn = (avatar: ReactNode, name: string | undefined) => {
   if (!isBraidAvatar(avatar)) {
     return avatar;
   }
@@ -83,7 +82,10 @@ const avatarForTurn = (avatar: ReactNode) => {
     'ChatMessage avatar sets the Avatar size so it lines up with the surrounding messages. Remove the size prop.',
   );
 
-  return cloneElement(avatar, { size: styles.avatarSize });
+  return cloneElement(avatar, {
+    size: styles.avatarSize,
+    name: avatar.props.name ?? name,
+  });
 };
 
 /**
@@ -94,7 +96,6 @@ export const ChatMessageTurn = ({
   sender,
   name,
   avatar,
-  avatarUrl,
   sentDate,
   onCopy,
   onFeedback,
@@ -152,29 +153,24 @@ export const ChatMessageTurn = ({
   const date = parseSentDate(sentDate);
 
   assert(
-    showAvatars || (avatar === undefined && avatarUrl === undefined),
-    'ChatMessage avatar and avatarUrl are only available when ChatMessageList showAvatars is set.',
+    showAvatars || avatar === undefined,
+    'ChatMessage avatar is only available when ChatMessageList showAvatars is set.',
   );
 
   assert(
-    sender !== 'user' || (avatar === undefined && avatarUrl === undefined),
-    'ChatMessage avatar and avatarUrl are for participant and assistant messages. User turns stay end-aligned.',
+    sender !== 'user' || avatar === undefined,
+    'ChatMessage avatar is for participant and assistant messages. User turns stay end-aligned.',
   );
 
   assert(
-    sender !== 'system' || (avatar === undefined && avatarUrl === undefined),
-    'ChatMessage avatar and avatarUrl are for participant and assistant messages. System turns are centered text.',
-  );
-
-  assert(
-    avatar === undefined || avatarUrl === undefined,
-    'ChatMessage avatar replaces the Avatar, so avatarUrl would be ignored. Pass one or the other.',
+    sender !== 'system' || avatar === undefined,
+    'ChatMessage avatar is for participant and assistant messages. System turns are centered text.',
   );
 
   const showsIdentity = sender === 'participant' || sender === 'assistant';
   const resolvedAvatar =
     showAvatars && showsIdentity && name !== undefined
-      ? (avatar ?? <Avatar name={name} imageUrl={avatarUrl} />)
+      ? (avatar ?? <Avatar name={name} />)
       : undefined;
   const showName = type === 'group' && showsIdentity;
   // Assistant and system text have no bubble padding, so they use the `small`
@@ -410,7 +406,7 @@ export const ChatMessageTurn = ({
               nameHeading ? styles.avatarSlotWithName : undefined,
             ]}
           >
-            {avatarForTurn(resolvedAvatar)}
+            {avatarForTurn(resolvedAvatar, name)}
           </Box>
           {messages}
           {trailing}

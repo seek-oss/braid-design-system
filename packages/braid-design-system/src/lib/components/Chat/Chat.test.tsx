@@ -908,48 +908,7 @@ describe('turns', () => {
     ).toThrow(/showAvatars/);
   });
 
-  it('rejects an avatarUrl when the list does not show avatars', () => {
-    expect(() =>
-      render(
-        <BraidTestProvider>
-          <Chat>
-            <ChatMessageList label="Conversation" type="group">
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                avatarUrl="alex.png"
-              >
-                Hello
-              </ChatMessage>
-            </ChatMessageList>
-          </Chat>
-        </BraidTestProvider>,
-      ),
-    ).toThrow(/showAvatars/);
-  });
-
-  it('rejects an avatar and an avatarUrl together', () => {
-    expect(() =>
-      render(
-        <BraidTestProvider>
-          <Chat>
-            <ChatMessageList label="Conversation" type="direct" showAvatars>
-              <ChatMessage
-                sender="participant"
-                name="Alex Nguyen"
-                avatar={<Avatar name="Alex Nguyen" />}
-                avatarUrl="alex.png"
-              >
-                Hello
-              </ChatMessage>
-            </ChatMessageList>
-          </Chat>
-        </BraidTestProvider>,
-      ),
-    ).toThrow(/avatarUrl would be ignored/);
-  });
-
-  it('passes the name and avatarUrl to the Avatar the list shows', () => {
+  it('passes the message name to a Braid Avatar when Avatar has no name', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -957,7 +916,7 @@ describe('turns', () => {
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              avatarUrl="alex.png"
+              avatar={<Avatar />}
             >
               Hello
             </ChatMessage>
@@ -968,7 +927,30 @@ describe('turns', () => {
 
     const slot = document.querySelector(`.${CSS.escape(avatarSlot)}`);
 
-    expect(slot?.querySelector('img')).toHaveAttribute('src', 'alex.png');
+    expect(slot).toContainElement(screen.getByText('A'));
+    expect(slot?.firstElementChild).toHaveClass(avatarSizes.small);
+  });
+
+  it('keeps the name provided on a Braid Avatar instead of the message name', () => {
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct" showAvatars>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatar={<Avatar name="Sam Taylor" />}
+            >
+              Hello
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const slot = document.querySelector(`.${CSS.escape(avatarSlot)}`);
+
+    expect(slot).toContainElement(screen.getByText('S'));
     expect(slot?.firstElementChild).toHaveClass(avatarSizes.small);
   });
 
@@ -1518,7 +1500,7 @@ describe('grouping', () => {
     expect(turnSizes()).toEqual([3]);
   });
 
-  it('takes the avatarUrl from the last message that has one', () => {
+  it('takes the avatar from the last message that has one', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -1526,14 +1508,14 @@ describe('grouping', () => {
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              avatarUrl="first.png"
+              avatar={<Avatar imageUrl="first.png" />}
             >
               One
             </ChatMessage>
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              avatarUrl="second.png"
+              avatar={<Avatar imageUrl="second.png" />}
             >
               Two
             </ChatMessage>

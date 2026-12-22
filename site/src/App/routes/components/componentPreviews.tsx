@@ -481,14 +481,14 @@ export const componentPreviews: Partial<
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              avatarUrl={photoExampleUrl}
+              avatar={<Avatar imageUrl={photoExampleUrl} />}
             >
               <Text>I sent you the new role.</Text>
             </ChatMessage>
             <ChatMessage
               sender="participant"
               name="Alex Nguyen"
-              avatarUrl={photoExampleUrl}
+              avatar={<Avatar imageUrl={photoExampleUrl} />}
             >
               <Text>Have a look when you have time.</Text>
             </ChatMessage>

@@ -6,6 +6,7 @@ import Code from 'site/App/Code/Code';
 import type { ComponentDocs } from 'site/types';
 
 import {
+  Avatar,
   Box,
   Button,
   Card,
@@ -676,15 +677,18 @@ const docs: ComponentDocs = {
               <Strong>participant</Strong> and <Strong>assistant</Strong> turn.
             </Text>
             <Text>
-              Uses the <Strong>name</Strong> and <Strong>avatarUrl</Strong> (if
-              provided) provided to the <Strong>ChatMessage</Strong>.
+              By default, renders an{' '}
+              <TextLink href="/components/Avatar">Avatar</TextLink> using the{' '}
+              <Strong>name</Strong> from the <Strong>ChatMessage</Strong>.
             </Text>
             <Text>
-              To use your own component, pass <Strong>avatar</Strong> to a
-              message instead. It replaces the <Strong>Avatar</Strong>, and
-              cannot be used together with <Strong>avatarUrl</Strong>. Custom
-              avatars should be no larger than {chatAvatarSizePx} by{' '}
-              {chatAvatarSizePx}.
+              To customise further, provide the <Strong>avatar</Strong> prop.
+              For example, to show an image, pass an{' '}
+              <TextLink href="/components/Avatar">Avatar</TextLink> with an{' '}
+              <Strong>imageUrl</Strong>. The <Strong>name</Strong> is inherited
+              from the <Strong>ChatMessage</Strong> unless overridden on the{' '}
+              <Strong>Avatar</Strong>. You can also pass a custom element, which
+              should be no larger than {chatAvatarSizePx} by {chatAvatarSizePx}.
             </Text>
           </Stack>
         ),
@@ -701,11 +705,14 @@ const docs: ComponentDocs = {
                 <ChatMessage
                   sender="participant"
                   name="Alex Nguyen"
-                  avatarUrl="https://images.unsplash.com/photo-1786908432787-3d7747c0707d?w=192&h=192&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.35&fp-z=2.25"
+                  avatar={
+                    <Avatar imageUrl="https://images.unsplash.com/photo-1786908432787-3d7747c0707d" />
+                  }
                 >
                   <Text>
-                    Passes the <Strong>avatarUrl</Strong> to the{' '}
-                    <TextLink href="/components/Avatar">Avatar</TextLink>.
+                    Composes a Braid{' '}
+                    <TextLink href="/components/Avatar">Avatar</TextLink> with
+                    an image.
                   </Text>
                 </ChatMessage>
                 <ChatMessage
@@ -787,9 +794,8 @@ const docs: ComponentDocs = {
               separate messages that include a <Strong>sentDate</Strong>.
               Messages without a <Strong>sentDate</Strong> stay in the current
               turn. The turn uses the first <Strong>name</Strong>, and the last{' '}
-              <Strong>avatar</Strong>, <Strong>avatarUrl</Strong>,{' '}
-              <Strong>sentDate</Strong>, <Strong>onCopy</Strong> and{' '}
-              <Strong>onFeedback</Strong>.
+              <Strong>avatar</Strong>, <Strong>sentDate</Strong>,{' '}
+              <Strong>onCopy</Strong> and <Strong>onFeedback</Strong>.
             </Text>
             <Code>
               {dedent`

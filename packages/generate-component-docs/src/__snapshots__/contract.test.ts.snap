@@ -2871,7 +2871,6 @@ exports[`ChatMessage 1`] = `
   exportType: component,
   props: {
     avatar?: ReactNode
-    avatarUrl?: string
     children: ReactNode
     data?: DataAttributeMap
     name?: string

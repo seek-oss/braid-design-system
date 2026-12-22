@@ -25,8 +25,8 @@ const isSize = (size: unknown): size is ChatMessageListProps['size'] =>
 // off, so toggling the list in Playroom does not trigger an error.
 const withoutAvatars = (children: ChatMessageListProps['children']) =>
   Children.map(children, (child) =>
-    isValidElement<{ avatar?: unknown; avatarUrl?: unknown }>(child)
-      ? cloneElement(child, { avatar: undefined, avatarUrl: undefined })
+    isValidElement<{ avatar?: unknown }>(child)
+      ? cloneElement(child, { avatar: undefined })
       : child,
   );
 
