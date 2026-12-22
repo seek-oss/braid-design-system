@@ -10,7 +10,8 @@ import * as styles from './FloatingToc.css';
 
 export const floatingTocMinimapId = 'doc-toc-minimap';
 
-const SCROLL_IDLE_MS = 2500;
+const scrollIdleMs = 2500;
+const scrollCloseThresholdPx = 300;
 
 const TocMinimapLine = ({
   isChild,
@@ -120,6 +121,7 @@ const FloatingTocContent = ({
   const paused = isOpen || isInteracting;
   const { y } = useWindowScroll();
   const previousYRef = useRef(y);
+  const openScrollYRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (previousYRef.current === y) {
@@ -128,6 +130,15 @@ const FloatingTocContent = ({
 
     previousYRef.current = y;
     setIsScrolling(true);
+
+    if (
+      openScrollYRef.current !== null &&
+      Math.abs(y - openScrollYRef.current) >= scrollCloseThresholdPx
+    ) {
+      openScrollYRef.current = null;
+      setIsOpen(false);
+      setIsInteracting(false);
+    }
   }, [y]);
 
   useEffect(() => {
@@ -137,7 +148,7 @@ const FloatingTocContent = ({
 
     const timeout = window.setTimeout(
       () => setIsScrolling(false),
-      SCROLL_IDLE_MS,
+      scrollIdleMs,
     );
     return () => window.clearTimeout(timeout);
   }, [y, isScrolling, paused]);
@@ -156,10 +167,14 @@ const FloatingTocContent = ({
 
   useEffect(() => {
     if (isOpen) {
+      openScrollYRef.current = window.scrollY;
       windowRef.current?.querySelector('a')?.focus();
-    } else if (restoreFocusRef.current) {
-      restoreFocusRef.current = false;
-      minimapRef.current?.focus();
+    } else {
+      openScrollYRef.current = null;
+      if (restoreFocusRef.current) {
+        restoreFocusRef.current = false;
+        minimapRef.current?.focus();
+      }
     }
   }, [isOpen]);
 
