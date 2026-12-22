@@ -484,7 +484,7 @@ function extractTypeInfo(
   }
 }
 
-export default () => {
+function readCompilerOptions() {
   const basePath = path.dirname(tsconfigPath);
   const { config, error } = ts.readConfigFile(tsconfigPath, (filename) =>
     // eslint-disable-next-line no-sync
@@ -509,9 +509,19 @@ export default () => {
     throw errors[0];
   }
 
+  return options;
+}
+
+export const generateIconProps = () =>
+  extractTypeInfo(useIconFile, readCompilerOptions(), {
+    UseIconProps: 'Icon',
+  }) ?? {};
+
+export default () => {
+  const options = readCompilerOptions();
+
   return {
     ...extractTypeInfo(componentsFile, options),
     ...extractTypeInfo(testComponentsFile, options),
-    ...extractTypeInfo(useIconFile, options, { UseIconProps: 'Icon' }),
   };
 };

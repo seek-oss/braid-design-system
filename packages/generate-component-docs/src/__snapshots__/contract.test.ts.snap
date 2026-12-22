@@ -3648,37 +3648,6 @@ exports[`HiddenVisually 1`] = `
 }
 `;
 
-exports[`Icon 1`] = `
-{
-  exportType: component,
-  props: {
-    alignY?: 
-        | "lowercase"
-        | "uppercase"
-    data?: DataAttributeMap
-    size?: 
-        | "fill"
-        | "large"
-        | "small"
-        | "standard"
-        | "xsmall"
-    title?: string
-    titleId?: string
-    tone?: 
-        | "brandAccent"
-        | "caution"
-        | "critical"
-        | "formAccent"
-        | "info"
-        | "link"
-        | "neutral"
-        | "positive"
-        | "promote"
-        | "secondary"
-},
-}
-`;
-
 exports[`IconAI 1`] = `
 {
   exportType: component,
