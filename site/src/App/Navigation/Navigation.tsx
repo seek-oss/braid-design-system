@@ -236,6 +236,9 @@ export const Navigation = () => {
         </Box>
       </RemoveScroll>
       <Box
+        component="main"
+        id="main-content"
+        tabIndex={-1}
         background={{ lightMode: 'surface', darkMode: 'bodyDark' }}
         position="relative"
         paddingX={{
