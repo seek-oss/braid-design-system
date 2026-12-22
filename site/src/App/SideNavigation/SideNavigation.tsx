@@ -3,7 +3,6 @@ import { Box, Stack } from 'braid-design-system';
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 
-import { useConfig } from '../ConfigContext';
 import { isNew } from '../Updates';
 import {
   allTemplateDocs,
@@ -21,6 +20,7 @@ import { foundationNavItems } from '../routes/foundations';
 import guides from '../routes/guides';
 import { howToNavItems, patternNavItems } from '../routes/patterns';
 import { templateGroupPath } from '../routes/templates/templateDocs';
+import { useResourceLinks } from '../useResourceLinks/useResourceLinks';
 
 import { SectionToggle } from './SectionToggle';
 
@@ -77,7 +77,7 @@ export const SideNavigation = ({
   menuOpen = false,
   wideLayout = true,
 }: SideNavigationProps) => {
-  const { playroomUrl } = useConfig();
+  const resourceLinks = useResourceLinks();
   const { pathname: currentPath } = useLocation();
   const menuSessionKey = `${currentPath}:${menuOpen}`;
   const [expandedSections, setExpandedSections] = useState<ExpandedSections>({
@@ -258,26 +258,11 @@ export const SideNavigation = ({
           <SideNavigationSection
             title="Resources"
             hideTitle={true}
-            items={[
-              {
-                name: 'Releases',
-                path: '/releases',
-                active: isActive('/releases'),
-                onClick: onSelect,
-              },
-              {
-                name: 'Gallery',
-                path: '/gallery',
-              },
-              {
-                name: 'Playroom',
-                path: playroomUrl,
-              },
-              {
-                name: 'GitHub',
-                path: 'https://github.com/seek-oss/braid-design-system',
-              },
-            ]}
+            items={resourceLinks.map((link) => ({
+              ...link,
+              active: isActive(link.path),
+              onClick: onSelect,
+            }))}
           />
         )}
 
