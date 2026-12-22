@@ -1,6 +1,12 @@
 import assert from 'assert';
 
-import { isValidElement, useContext, useMemo } from 'react';
+import {
+  isValidElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { useIsomorphicLayoutEffect } from '../../hooks/useIsomorphicLayoutEffect';
 import flattenChildren from '../../utils/flattenChildren';
@@ -20,7 +26,11 @@ import {
   validChatMessageListTypes,
 } from './ChatMessageListContext';
 import { ChatMessageTurn } from './ChatMessageTurn';
-import { getDayKey, parseSentDate } from './chatMessageDay';
+import {
+  getDayKey,
+  isWithinRelativeTimeWindow,
+  parseSentDate,
+} from './chatMessageDay';
 import {
   type ChatMessageElement,
   type ChatMessageGroup,
@@ -28,6 +38,9 @@ import {
 } from './groupChatMessages';
 
 import * as styles from './ChatMessageList.css';
+
+// How often relative sent times ("2m ago") are refreshed while one is showing.
+const relativeTimeRefreshMs = 30 * 1000;
 
 export interface ChatMessageListProps {
   label: string;
@@ -58,7 +71,12 @@ export interface ChatMessageListProps {
    * Formats the sent time under a turn, in place of the default.
    * Use it to match a time format shared across the app.
    */
-  formatTime?: (date: Date) => string;
+  formatTimeStamp?: (date: Date) => string;
+  /**
+   * Formats the exact date and time shown in a tooltip when hovering or
+   * focusing the sent time under a turn, in place of the default.
+   */
+  formatExactTime?: (date: Date) => string;
   children: ReactNodeNoStrings;
   data?: DataAttributeMap;
 }
@@ -102,7 +120,8 @@ export const ChatMessageList = ({
   showAvatars = false,
   size = 'standard',
   formatDayStamp,
-  formatTime,
+  formatTimeStamp,
+  formatExactTime,
   children,
   data,
   ...restProps
@@ -175,6 +194,36 @@ export const ChatMessageList = ({
     return () => setStreaming(false);
   }, [setStreaming, isBusy]);
 
+  const [now, setNow] = useState<Date | undefined>(undefined);
+
+  useEffect(() => {
+    setNow(new Date());
+  }, []);
+
+  const hasRecentMessage = useMemo(() => {
+    if (!now || formatTimeStamp) {
+      return false;
+    }
+
+    return groups.some((group) => {
+      const sentDate = parseSentDate(group.sentDate);
+
+      return sentDate ? isWithinRelativeTimeWindow(sentDate, now) : false;
+    });
+  }, [groups, now, formatTimeStamp]);
+
+  useEffect(() => {
+    if (!hasRecentMessage) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setNow(new Date());
+    }, relativeTimeRefreshMs);
+
+    return () => clearInterval(interval);
+  }, [hasRecentMessage]);
+
   const daysStarted = daysStartedByGroup(groups);
   const context = useMemo(
     () => ({
@@ -183,9 +232,20 @@ export const ChatMessageList = ({
       size,
       translations,
       formatDayStamp,
-      formatTime,
+      formatTimeStamp,
+      formatExactTime,
+      now,
     }),
-    [type, showAvatars, size, translations, formatDayStamp, formatTime],
+    [
+      type,
+      showAvatars,
+      size,
+      translations,
+      formatDayStamp,
+      formatTimeStamp,
+      formatExactTime,
+      now,
+    ],
   );
 
   return (

@@ -13,8 +13,8 @@ export const messages = style({
   minHeight: '100%',
   overflowX: 'visible',
   overflowY: 'clip',
-  paddingTop: 2,
-  paddingBottom: 2,
+  paddingTop: vars.grid,
+  paddingBottom: vars.grid,
 });
 
 /**

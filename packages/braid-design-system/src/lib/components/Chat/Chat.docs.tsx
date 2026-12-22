@@ -27,7 +27,6 @@ import {
 import { Placeholder } from '../../playroom/components';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
-import { photoExampleUrl } from '../Avatar/photoPlaceholder.css';
 import { chatAvatarSizePx } from './ChatMessageTurn.css';
 
 const incomingMessages: Array<{
@@ -702,7 +701,7 @@ const docs: ComponentDocs = {
                 <ChatMessage
                   sender="participant"
                   name="Alex Nguyen"
-                  avatarUrl={photoExampleUrl}
+                  avatarUrl="https://images.unsplash.com/photo-1786908432787-3d7747c0707d?w=192&h=192&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.35&fp-z=2.25"
                 >
                   <Text>
                     Passes the <Strong>avatarUrl</Strong> to the{' '}
@@ -792,7 +791,7 @@ const docs: ComponentDocs = {
               <Strong>sentDate</Strong>, <Strong>onCopy</Strong> and{' '}
               <Strong>onFeedback</Strong>.
             </Text>
-            <Code playroom={false}>
+            <Code>
               {dedent`
                 import {
                   Chat,
@@ -864,6 +863,7 @@ const docs: ComponentDocs = {
       },
       {
         label: 'Scrolling',
+        code: false,
         description: (
           <>
             <Text>
@@ -942,6 +942,7 @@ const docs: ComponentDocs = {
       },
       {
         label: 'Streaming',
+        code: false,
         description: (
           <Stack space="large">
             <Text>
@@ -969,26 +970,7 @@ const docs: ComponentDocs = {
             </Notice>
           </Stack>
         ),
-        Example: () => ({
-          code: dedent`
-            <Box style={{ height: 280 }}>
-              <Chat userMessageAnchor="top">
-                <ChatMessageList label="Assistant conversation" type="direct">
-                  <ChatMessage sender="user" name="You">
-                    <Text>Can you summarise this role?</Text>
-                  </ChatMessage>
-                  <ChatMessage sender="assistant" name="Assistant" streaming>
-                    <Text>
-                      This is a product designer role working with the hiring
-                      team on candidate experience.
-                    </Text>
-                  </ChatMessage>
-                </ChatMessageList>
-              </Chat>
-            </Box>
-          `,
-          value: <StreamingConversation />,
-        }),
+        Example: () => source(<StreamingConversation />),
       },
     ],
     interaction: [
@@ -1057,7 +1039,8 @@ const docs: ComponentDocs = {
             <Text>
               By default, the day stamp uses the reader&rsquo;s locale, and the
               sent time uses a 12-hour clock. Pass{' '}
-              <Strong>formatDayStamp</Strong> and <Strong>formatTime</Strong> to{' '}
+              <Strong>formatDayStamp</Strong>, <Strong>formatTimeStamp</Strong>,
+              and <Strong>formatExactTime</Strong> to{' '}
               <Strong>ChatMessageList</Strong> to match a format your app
               already uses.
             </Text>
@@ -1087,10 +1070,16 @@ const docs: ComponentDocs = {
                     dateStyle: 'medium',
                   }).format(date)
                 }
-                formatTime={(date) =>
+                formatTimeStamp={(date) =>
                   new Intl.DateTimeFormat('es', {
                     hour: 'numeric',
                     minute: '2-digit',
+                  }).format(date)
+                }
+                formatExactTime={(date) =>
+                  new Intl.DateTimeFormat('es', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
                   }).format(date)
                 }
               >

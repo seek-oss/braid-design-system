@@ -2901,7 +2901,8 @@ exports[`ChatMessageList 1`] = `
     children: ReactNodeNoStrings
     data?: DataAttributeMap
     formatDayStamp?: (date: Date) => string
-    formatTime?: (date: Date) => string
+    formatExactTime?: (date: Date) => string
+    formatTimeStamp?: (date: Date) => string
     label: string
     showAvatars?: boolean
     size?: 

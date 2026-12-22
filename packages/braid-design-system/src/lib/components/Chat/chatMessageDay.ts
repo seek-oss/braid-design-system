@@ -2,26 +2,68 @@ import assert from 'assert';
 
 export type ChatMessageSentDate = Date | string | number;
 
+const millisecondsPerMinute = 60 * 1000;
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
+const relativeTimeWindowMs = 5 * millisecondsPerMinute;
 
 const relativeDayFormat = new Intl.RelativeTimeFormat(undefined, {
   numeric: 'auto',
 });
 
+const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, {
+  numeric: 'auto',
+  style: 'narrow',
+});
+
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 // `hourCycle` is set so the default is a 12-hour clock in every browser. Pass
-// `formatTime` to use a different format.
+// `formatTimeStamp` to use a different format.
 const timeFormat = new Intl.DateTimeFormat(undefined, {
   hour: 'numeric',
   minute: '2-digit',
   hourCycle: 'h12',
 });
 
+const exactTimeFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  hourCycle: 'h12',
+});
+
 /**
- * The default sent time: a 12-hour clock in the reader's language.
+ * The default exact date and time shown in the sent time tooltip.
  */
-export const formatSentTime = (date: Date): string => timeFormat.format(date);
+export const formatExactSentTime = (date: Date): string =>
+  exactTimeFormat.format(date);
+
+/**
+ * Whether `date` falls within the last 5 minutes relative to `now`.
+ */
+export const isWithinRelativeTimeWindow = (date: Date, now: Date): boolean => {
+  const diffMs = now.getTime() - date.getTime();
+
+  return diffMs >= 0 && diffMs < relativeTimeWindowMs;
+};
+
+/**
+ * The default sent time: a relative time ("now", "2m ago") when `now` is
+ * provided and `date` is within the last 5 minutes, otherwise a 12-hour clock
+ * in the reader's language.
+ */
+export const formatSentTime = (date: Date, now?: Date): string => {
+  if (now && isWithinRelativeTimeWindow(date, now)) {
+    const minutes = Math.floor(
+      (now.getTime() - date.getTime()) / millisecondsPerMinute,
+    );
+
+    return minutes === 0
+      ? relativeTimeFormat.format(0, 'second')
+      : relativeTimeFormat.format(-minutes, 'minute');
+  }
+
+  return timeFormat.format(date);
+};
 
 /**
  * Parses a `sentDate` the same way `ChatMessageTurn` does, and throws if it is not a valid date.

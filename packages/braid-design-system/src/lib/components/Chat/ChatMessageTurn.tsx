@@ -20,6 +20,7 @@ import { ButtonIcon } from '../ButtonIcon/ButtonIcon';
 import { HiddenVisually } from '../HiddenVisually/HiddenVisually';
 import { Inline } from '../Inline/Inline';
 import { Text } from '../Text/Text';
+import { TooltipRenderer } from '../TooltipRenderer/TooltipRenderer';
 import { IconCopy, IconThumb, IconTick } from '../icons';
 import { Announcement } from '../private/Announcement/Announcement';
 import { DefaultTextPropsProvider } from '../private/defaultTextProps';
@@ -36,6 +37,7 @@ import {
 import {
   type ChatMessageSentDate,
   formatDayLabel,
+  formatExactSentTime,
   formatSentTime,
   getDayKey,
   parseSentDate,
@@ -133,8 +135,16 @@ export const ChatMessageTurn = ({
     return null;
   }
 
-  const { type, showAvatars, size, translations, formatDayStamp, formatTime } =
-    list;
+  const {
+    type,
+    showAvatars,
+    size,
+    translations,
+    formatDayStamp,
+    formatTimeStamp,
+    formatExactTime,
+    now,
+  } = list;
   // Names, sent times and system text are `small` in the default size. The
   // `small` size scales them down to `xsmall`.
   const captionSize = size === 'standard' ? 'small' : 'xsmall';
@@ -226,8 +236,17 @@ export const ChatMessageTurn = ({
   let sentTimeLabel: string | undefined;
 
   if (showSent && date) {
-    sentTimeLabel = formatTime ? formatTime(date) : formatSentTime(date);
+    sentTimeLabel = formatTimeStamp
+      ? formatTimeStamp(date)
+      : formatSentTime(date, now);
   }
+
+  const exactTimeLabel =
+    sentTimeLabel && date
+      ? formatExactTime
+        ? formatExactTime(date)
+        : formatExactSentTime(date)
+      : undefined;
 
   const sentTime = sentTimeLabel ? (
     <Text size={captionSize} tone="secondary" align={align}>
@@ -308,13 +327,36 @@ export const ChatMessageTurn = ({
         </Announcement>
       ) : null}
       {sentTime && date ? (
-        <Box
-          component="time"
-          dateTime={date.toISOString()}
-          className={styles.sentRow}
-        >
-          {sentTime}
-        </Box>
+        exactTimeLabel ? (
+          <Box
+            display="flex"
+            justifyContent={sender === 'user' ? 'flexEnd' : 'flexStart'}
+            className={styles.sentRow}
+          >
+            <TooltipRenderer tooltip={<Text size="small">{exactTimeLabel}</Text>}>
+              {({ triggerProps }) => (
+                <Box
+                  component="time"
+                  dateTime={date.toISOString()}
+                  display="inlineBlock"
+                  outline="focus"
+                  borderRadius="standard"
+                  {...triggerProps}
+                >
+                  {sentTime}
+                </Box>
+              )}
+            </TooltipRenderer>
+          </Box>
+        ) : (
+          <Box
+            component="time"
+            dateTime={date.toISOString()}
+            className={styles.sentRow}
+          >
+            {sentTime}
+          </Box>
+        )
       ) : null}
       {actions}
     </>

@@ -2222,8 +2222,8 @@ describe('date stamps', () => {
     expect(stamps[1]).toHaveTextContent(titleCase(relative.format(-1, 'day')));
   });
 
-  it('formats the sent time with formatTime instead of the default', () => {
-    const formatTime = vi.fn(
+  it('formats the sent time with formatTimeStamp instead of the default', () => {
+    const formatTimeStamp = vi.fn(
       (date: Date) => `at ${date.getHours()}h${date.getMinutes()}`,
     );
 
@@ -2233,7 +2233,7 @@ describe('date stamps', () => {
           <ChatMessageList
             label="Conversation"
             type="group"
-            formatTime={formatTime}
+            formatTimeStamp={formatTimeStamp}
           >
             <ChatMessage sender="user" name="You" sentDate={sentAt}>
               <Text>Hello</Text>
@@ -2248,9 +2248,95 @@ describe('date stamps', () => {
     );
 
     expect(sent).toHaveTextContent('at 9h41');
-    expect(formatTime).toHaveBeenCalledWith(sentAt);
+    expect(formatTimeStamp).toHaveBeenCalledWith(sentAt);
     // The day stamp keeps its default.
     expect(document.querySelector('li > time')).not.toHaveTextContent('at ');
+  });
+
+  it('shows relative sent times within the last 5 minutes after hydration', () => {
+    vi.useFakeTimers();
+    const now = new Date('2026-10-23T10:05:00');
+    vi.setSystemTime(now);
+
+    const justNow = new Date('2026-10-23T10:04:40');
+    const twoMinutesAgo = new Date('2026-10-23T10:03:00');
+    const fiveMinutesAgo = new Date('2026-10-23T10:00:00');
+
+    try {
+      render(
+        <BraidTestProvider>
+          <Chat>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="user" name="You" sentDate={fiveMinutesAgo}>
+                <Text>Earlier</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex"
+                sentDate={twoMinutesAgo}
+              >
+                <Text>Recent</Text>
+              </ChatMessage>
+              <ChatMessage sender="user" name="You" sentDate={justNow}>
+                <Text>Latest</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      const relative = new Intl.RelativeTimeFormat(undefined, {
+        numeric: 'auto',
+        style: 'narrow',
+      });
+
+      const justNowEl = document.querySelector(
+        `time[datetime="${justNow.toISOString()}"]`,
+      );
+      const twoMinutesAgoEl = document.querySelector(
+        `time[datetime="${twoMinutesAgo.toISOString()}"]`,
+      );
+      const fiveMinutesAgoEl = document.querySelector(
+        `time[datetime="${fiveMinutesAgo.toISOString()}"]`,
+      );
+
+      expect(justNowEl).toHaveTextContent(relative.format(0, 'second'));
+      expect(justNowEl).toHaveAttribute('aria-describedby');
+      expect(twoMinutesAgoEl).toHaveTextContent(relative.format(-2, 'minute'));
+      expect(twoMinutesAgoEl).toHaveAttribute('aria-describedby');
+      expect(fiveMinutesAgoEl).toHaveTextContent(/\d{1,2}:\d{2}\s?(AM|PM)/i);
+      expect(fiveMinutesAgoEl).toHaveAttribute('aria-describedby');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('adds a tooltip to the sent time when formatExactTime is provided', () => {
+    const formatExactTime = vi.fn(() => '9 Mar 2020, 9:41 am');
+
+    render(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="group"
+            formatExactTime={formatExactTime}
+          >
+            <ChatMessage sender="user" name="You" sentDate={sentAt}>
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    const sent = document.querySelector(
+      `time[datetime="${sentAt.toISOString()}"]`,
+    );
+
+    expect(formatExactTime).toHaveBeenCalledWith(sentAt);
+    expect(sent).toHaveAttribute('tabindex', '0');
+    expect(sent).toHaveAttribute('aria-describedby');
   });
 
   it('shows the sent time on a 12-hour clock by default', () => {
@@ -2309,7 +2395,7 @@ describe('date stamps', () => {
           <ChatMessageList
             label="Conversation"
             type="group"
-            formatTime={() => ''}
+            formatTimeStamp={() => ''}
             formatDayStamp={() => ''}
           >
             <ChatMessage sender="user" name="You" sentDate={sentAt}>

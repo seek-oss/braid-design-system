@@ -15,8 +15,10 @@ export interface ChatMessageListContextValue {
   showAvatars: boolean;
   size: ChatMessageListSize;
   translations: ChatTranslations;
-  formatTime: ((date: Date) => string) | undefined;
+  formatTimeStamp: ((date: Date) => string) | undefined;
+  formatExactTime: ((date: Date) => string) | undefined;
   formatDayStamp: ((date: Date) => string) | undefined;
+  now: Date | undefined;
 }
 
 export const ChatMessageListContext =
