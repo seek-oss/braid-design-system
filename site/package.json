@@ -47,7 +47,7 @@
     "lodash.partition": "^4.6.0",
     "mini-css-extract-plugin": "^2.6.0",
     "panzoom": "^9.4.2",
-    "playroom": "1.4.0",
+    "playroom": "1.5.0",
     "polished": "^4.1.0",
     "prettier": "^3.9.5",
     "react": "^19.1.0",

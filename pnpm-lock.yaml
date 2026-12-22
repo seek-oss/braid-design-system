@@ -416,8 +416,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1
       playroom:
-        specifier: 1.4.0
-        version: 1.4.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0)
+        specifier: 1.5.0
+        version: 1.5.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0)
       prettier:
         specifier: ^3.9.5
         version: 3.10.3
@@ -652,8 +652,8 @@ importers:
         specifier: ^9.4.2
         version: 9.4.4
       playroom:
-        specifier: 1.4.0
-        version: 1.4.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0)
+        specifier: 1.5.0
+        version: 1.5.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0)
       polished:
         specifier: ^4.1.0
         version: 4.3.1
@@ -4937,9 +4937,6 @@ packages:
     resolution: {integrity: sha512-nrUSn7hzt7J6JWgWGz78ZYI8wj+gdIJdk0Ynjpp8l+trkn58Uqsf6RYrYkEK+3X18EX+TNdtJI0WxAtc+L84SQ==}
     hasBin: true
 
-  '@zumer/snapdom@3.11.0':
-    resolution: {integrity: sha512-bB7eaG15KSAh5fanmUvwHIAedxJKIRol1AbnNzecoJpUKD1j9pZGqwBS3w4+BMGh7z4iv1kEFxLpWRwuVBFw1A==}
-
   accepts@1.3.9:
     resolution: {integrity: sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==}
     engines: {node: '>= 0.6'}
@@ -7586,10 +7583,14 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@0.541.0:
-    resolution: {integrity: sha512-s0Vircsu5WaGv2KoJZ5+SoxiAJ3UXV5KqEM3eIFDHaHkcLIFdIWgXtZ412+Gh02UsdS7Was+jvEpBvPCWQISlg==}
+  lucide-react@1.94.0:
+    resolution: {integrity: sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ==}
     peerDependencies:
+      '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -8362,8 +8363,8 @@ packages:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
 
-  playroom@1.4.0:
-    resolution: {integrity: sha512-/QJ8jYJapp72k87HxPjq6rPYjCu/W625umuzGte8sRQ1/y7k0NWaZBEAeKpbaU08OVD/Fqi6464wJ0NkDgW/Pw==}
+  playroom@1.5.0:
+    resolution: {integrity: sha512-7i2Al/SSnXJtMgl71DY4LDT3Dw77xGfeSsEH2FLUkge1wRFGo2CgdlVeM6ay5+i8pCdgBrWcSd+fmCDUc8b8kg==}
     engines: {node: '>=18.12.0'}
     hasBin: true
     peerDependencies:
@@ -8580,10 +8581,14 @@ packages:
       react-dom: ^19.0.0
       react-is: ^19.0.0
 
-  react-error-boundary@4.1.2:
-    resolution: {integrity: sha512-GQDxZ5Jd+Aq/qUxbCm1UtzmL/s++V7zKgE8yMktJiCQXCCFZnMZh9ng+6/Ne6PjNSXH0L9CjeOEREfRnq6Duag==}
+  react-error-boundary@6.1.7:
+    resolution: {integrity: sha512-S/Z7kh0Sf728dN4+ZM7lUineLs8eaifIeYCqJBpRPqLfazWPLP97b+/Gi+hDiEuvvAiuxW9Blshh1BZQkLOKfA==}
     peerDependencies:
-      react: '>=16.13.1'
+      '@types/react': ^18.0.0 || ^19.0.0
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-fast-compare@3.2.4:
     resolution: {integrity: sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw==}
@@ -14398,8 +14403,6 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  '@zumer/snapdom@3.11.0': {}
-
   accepts@1.3.9:
     dependencies:
       mime-types: 2.1.35
@@ -17473,9 +17476,11 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@0.541.0(react@19.3.1):
+  lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   lz-string@1.5.0: {}
 
@@ -18592,7 +18597,7 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.9.1
 
-  playroom@1.4.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0):
+  playroom@1.5.0(@swc/core@1.16.32)(@types/react@19.3.4)(babel-plugin-macros@3.1.0)(clean-css@5.3.3)(csso@5.0.5)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@4.1.0):
     dependencies:
       '@babel/core': 7.29.21(supports-color@8.1.1)
       '@babel/parser': 7.29.21
@@ -18601,7 +18606,6 @@ snapshots:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(date-fns@2.30.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@soda/friendly-errors-webpack-plugin': 1.8.1(webpack@5.114.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       '@vanilla-extract/dynamic': 2.1.5
-      '@zumer/snapdom': 3.11.0
       babel-loader: 10.1.1(@babel/core@7.29.21(supports-color@8.1.1))(webpack@5.114.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       clsx: 2.1.1
       cmdk-base: 1.0.0(@base-ui/react@1.10.0(@types/react@19.3.4)(date-fns@2.30.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18614,7 +18618,7 @@ snapshots:
       history: 5.3.0
       html-webpack-plugin: 5.6.8(webpack@5.114.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       localforage: 1.10.0
-      lucide-react: 0.541.0(react@19.3.1)
+      lucide-react: 1.94.0(@types/react@19.3.4)(react@19.3.1)
       lz-string: 1.5.0
       memoize-one: 6.0.0
       mini-css-extract-plugin: 2.10.2(webpack@5.114.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
@@ -18625,9 +18629,10 @@ snapshots:
       react: 19.3.1
       react-docgen-typescript: 2.4.0(typescript@6.0.3)
       react-dom: 19.3.1(react@19.3.1)
-      react-error-boundary: 4.1.2(react@19.3.1)
+      react-error-boundary: 6.1.7(@types/react@19.3.4)(react@19.3.1)
       scope-eval: 1.0.0
       sucrase: 3.35.1
+      terser-webpack-plugin: 5.6.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.114.1(@swc/core@1.16.32)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       tinyglobby: 0.2.17
       typescript: 6.0.3
       use-debounce: 10.1.1(react@19.3.1)
@@ -18879,10 +18884,11 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-is: 19.3.1
 
-  react-error-boundary@4.1.2(react@19.3.1):
+  react-error-boundary@6.1.7(@types/react@19.3.4)(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.20
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   react-fast-compare@3.2.4: {}
 
