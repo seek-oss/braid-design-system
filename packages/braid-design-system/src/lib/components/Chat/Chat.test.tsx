@@ -2235,21 +2235,33 @@ describe('date stamps', () => {
     expect(document.querySelector('li > time')).not.toHaveTextContent('at ');
   });
 
-  it('shows relative sent times within the last 5 minutes after hydration', () => {
+  it('shows relative sent times within the last 24 hours after hydration', () => {
     vi.useFakeTimers();
     const now = new Date('2026-10-23T10:05:00');
     vi.setSystemTime(now);
 
     const justNow = new Date('2026-10-23T10:04:40');
     const twoMinutesAgo = new Date('2026-10-23T10:03:00');
-    const fiveMinutesAgo = new Date('2026-10-23T10:00:00');
+    const threeHoursAgo = new Date('2026-10-23T07:05:00');
+    const twentyFourHoursAgo = new Date('2026-10-22T10:05:00');
 
     try {
       render(
         <BraidTestProvider>
           <Chat>
             <ChatMessageList label="Conversation" type="group">
-              <ChatMessage sender="user" name="You" sentDate={fiveMinutesAgo}>
+              <ChatMessage
+                sender="user"
+                name="You"
+                sentDate={twentyFourHoursAgo}
+              >
+                <Text>Yesterday</Text>
+              </ChatMessage>
+              <ChatMessage
+                sender="participant"
+                name="Alex"
+                sentDate={threeHoursAgo}
+              >
                 <Text>Earlier</Text>
               </ChatMessage>
               <ChatMessage
@@ -2267,7 +2279,7 @@ describe('date stamps', () => {
         </BraidTestProvider>,
       );
 
-      const relativeFormat = new Intl.RelativeTimeFormat(undefined, {
+      const relativeFormat = new Intl.RelativeTimeFormat('en-US', {
         numeric: 'auto',
         style: 'narrow',
       });
@@ -2278,8 +2290,11 @@ describe('date stamps', () => {
       const twoMinutesAgoEl = document.querySelector(
         `time[datetime="${twoMinutesAgo.toISOString()}"]`,
       );
-      const fiveMinutesAgoEl = document.querySelector(
-        `time[datetime="${fiveMinutesAgo.toISOString()}"]`,
+      const threeHoursAgoEl = document.querySelector(
+        `time[datetime="${threeHoursAgo.toISOString()}"]`,
+      );
+      const twentyFourHoursAgoEl = document.querySelector(
+        `time[datetime="${twentyFourHoursAgo.toISOString()}"]`,
       );
 
       expect(justNowEl).toHaveTextContent(relativeFormat.format(0, 'second'));
@@ -2288,8 +2303,14 @@ describe('date stamps', () => {
         relativeFormat.format(-2, 'minute'),
       );
       expect(twoMinutesAgoEl).toHaveAttribute('aria-describedby');
-      expect(fiveMinutesAgoEl).toHaveTextContent(/\d{1,2}:\d{2}\s?(AM|PM)/i);
-      expect(fiveMinutesAgoEl).toHaveAttribute('aria-describedby');
+      expect(threeHoursAgoEl).toHaveTextContent(
+        relativeFormat.format(-3, 'hour'),
+      );
+      expect(threeHoursAgoEl).toHaveAttribute('aria-describedby');
+      expect(twentyFourHoursAgoEl).toHaveTextContent(
+        /\d{1,2}:\d{2}\s?(AM|PM)/i,
+      );
+      expect(twentyFourHoursAgoEl).toHaveAttribute('aria-describedby');
     } finally {
       vi.useRealTimers();
     }

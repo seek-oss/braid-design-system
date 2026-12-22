@@ -3,14 +3,18 @@ import assert from 'assert';
 export type ChatMessageSentDate = Date | string | number;
 
 const millisecondsPerMinute = 60 * 1000;
-const millisecondsPerDay = 24 * 60 * 60 * 1000;
-const relativeTimeWindowMs = 5 * millisecondsPerMinute;
+const millisecondsPerHour = 60 * millisecondsPerMinute;
+const millisecondsPerDay = 24 * millisecondsPerHour;
+const relativeTimeWindowMs = millisecondsPerDay;
 
 const relativeDayFormat = new Intl.RelativeTimeFormat(undefined, {
   numeric: 'auto',
 });
 
-const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, {
+// `en-US` is used so `style: 'narrow'` produces compact units like "2m ago" and
+// "3h ago" instead of longer forms like "2 min ago" / "3 hr ago" in locales
+// such as `en-AU` and `en-GB`. Pass `formatTimeStamp` to localise or customise.
+const relativeTimeFormat = new Intl.RelativeTimeFormat('en-US', {
   numeric: 'auto',
   style: 'narrow',
 });
@@ -38,7 +42,7 @@ export const formatExactSentTime = (date: Date): string =>
   exactTimeFormat.format(date);
 
 /**
- * Whether `date` falls within the last 5 minutes relative to `now`.
+ * Whether `date` falls within the last 24 hours relative to `now`.
  */
 export const isWithinRelativeTimeWindow = (date: Date, now: Date): boolean => {
   const diffMs = now.getTime() - date.getTime();
@@ -47,19 +51,26 @@ export const isWithinRelativeTimeWindow = (date: Date, now: Date): boolean => {
 };
 
 /**
- * The default sent time: a relative time ("now", "2m ago") when `now` is
- * provided and `date` is within the last 5 minutes, otherwise a 12-hour clock
+ * The default sent time: a relative time ("now", "2m ago", "3h ago") when `now`
+ * is provided and `date` is within the last 24 hours, otherwise a 12-hour clock
  * in the reader's language.
  */
 export const formatSentTime = (date: Date, now?: Date): string => {
   if (now && isWithinRelativeTimeWindow(date, now)) {
-    const minutes = Math.floor(
-      (now.getTime() - date.getTime()) / millisecondsPerMinute,
-    );
+    const diffMs = now.getTime() - date.getTime();
+    const minutes = Math.floor(diffMs / millisecondsPerMinute);
 
-    return minutes === 0
-      ? relativeTimeFormat.format(0, 'second')
-      : relativeTimeFormat.format(-minutes, 'minute');
+    if (minutes === 0) {
+      return relativeTimeFormat.format(0, 'second');
+    }
+
+    if (minutes < 60) {
+      return relativeTimeFormat.format(-minutes, 'minute');
+    }
+
+    const hours = Math.floor(diffMs / millisecondsPerHour);
+
+    return relativeTimeFormat.format(-hours, 'hour');
   }
 
   return timeFormat.format(date);
