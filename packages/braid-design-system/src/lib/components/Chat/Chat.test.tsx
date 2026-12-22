@@ -2267,7 +2267,7 @@ describe('date stamps', () => {
         </BraidTestProvider>,
       );
 
-      const relative = new Intl.RelativeTimeFormat(undefined, {
+      const relativeFormat = new Intl.RelativeTimeFormat(undefined, {
         numeric: 'auto',
         style: 'narrow',
       });
@@ -2282,9 +2282,11 @@ describe('date stamps', () => {
         `time[datetime="${fiveMinutesAgo.toISOString()}"]`,
       );
 
-      expect(justNowEl).toHaveTextContent(relative.format(0, 'second'));
+      expect(justNowEl).toHaveTextContent(relativeFormat.format(0, 'second'));
       expect(justNowEl).toHaveAttribute('aria-describedby');
-      expect(twoMinutesAgoEl).toHaveTextContent(relative.format(-2, 'minute'));
+      expect(twoMinutesAgoEl).toHaveTextContent(
+        relativeFormat.format(-2, 'minute'),
+      );
       expect(twoMinutesAgoEl).toHaveAttribute('aria-describedby');
       expect(fiveMinutesAgoEl).toHaveTextContent(/\d{1,2}:\d{2}\s?(AM|PM)/i);
       expect(fiveMinutesAgoEl).toHaveAttribute('aria-describedby');

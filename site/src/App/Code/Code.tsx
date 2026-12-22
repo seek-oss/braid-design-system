@@ -277,7 +277,7 @@ const Code = ({
                 </Hidden>
               </CodeButton>
             ) : null}
-            {(!/^import/m.test(code) && playroom) && (
+            {!/^import/m.test(code) && playroom && (
               <CodeButton
                 component="a"
                 target="_blank"

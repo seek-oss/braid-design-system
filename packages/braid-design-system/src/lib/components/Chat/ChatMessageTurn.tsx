@@ -237,12 +237,13 @@ export const ChatMessageTurn = ({
       : formatSentTime(date, now);
   }
 
-  const exactTimeLabel =
-    sentTimeLabel && date
-      ? formatExactTime
-        ? formatExactTime(date)
-        : formatExactSentTime(date)
-      : undefined;
+  let exactTimeLabel: string | undefined;
+
+  if (sentTimeLabel && date) {
+    exactTimeLabel = formatExactTime
+      ? formatExactTime(date)
+      : formatExactSentTime(date);
+  }
 
   const sentTime = sentTimeLabel ? (
     <Text size={captionSize} tone="secondary" align={align}>
@@ -310,6 +311,41 @@ export const ChatMessageTurn = ({
     </DefaultTextPropsProvider>
   );
 
+  let sentTimeRow: ReactNode = null;
+
+  if (sentTime && date) {
+    sentTimeRow = exactTimeLabel ? (
+      <Box
+        display="flex"
+        justifyContent={sender === 'user' ? 'flexEnd' : 'flexStart'}
+        className={styles.sentRow}
+      >
+        <TooltipRenderer tooltip={<Text size="small">{exactTimeLabel}</Text>}>
+          {({ triggerProps }) => (
+            <Box
+              component="time"
+              dateTime={date.toISOString()}
+              display="inlineBlock"
+              outline="focus"
+              borderRadius="standard"
+              {...triggerProps}
+            >
+              {sentTime}
+            </Box>
+          )}
+        </TooltipRenderer>
+      </Box>
+    ) : (
+      <Box
+        component="time"
+        dateTime={date.toISOString()}
+        className={styles.sentRow}
+      >
+        {sentTime}
+      </Box>
+    );
+  }
+
   // The sent time and actions follow every message, so they still show when
   // the last message is custom content. In the avatar grid they are later
   // children, placed in the message column by the grid.
@@ -322,38 +358,7 @@ export const ChatMessageTurn = ({
           {copied ? translations.copySuccess : undefined}
         </Announcement>
       ) : null}
-      {sentTime && date ? (
-        exactTimeLabel ? (
-          <Box
-            display="flex"
-            justifyContent={sender === 'user' ? 'flexEnd' : 'flexStart'}
-            className={styles.sentRow}
-          >
-            <TooltipRenderer tooltip={<Text size="small">{exactTimeLabel}</Text>}>
-              {({ triggerProps }) => (
-                <Box
-                  component="time"
-                  dateTime={date.toISOString()}
-                  display="inlineBlock"
-                  outline="focus"
-                  borderRadius="standard"
-                  {...triggerProps}
-                >
-                  {sentTime}
-                </Box>
-              )}
-            </TooltipRenderer>
-          </Box>
-        ) : (
-          <Box
-            component="time"
-            dateTime={date.toISOString()}
-            className={styles.sentRow}
-          >
-            {sentTime}
-          </Box>
-        )
-      ) : null}
+      {sentTimeRow}
       {actions}
     </>
   );
