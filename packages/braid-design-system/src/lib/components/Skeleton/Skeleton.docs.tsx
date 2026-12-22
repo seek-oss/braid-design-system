@@ -33,7 +33,7 @@ import {
 } from '../icons';
 import { dataAttributeDocs } from '../private/dataAttribute.docs';
 
-import { CoverageRecipe, coveragePlayroom } from './Skeleton.coverage';
+import { CoverageRecipe, coverageCode } from './Skeleton.coverage';
 
 import { animationDelayValueInMs } from './Skeleton.css';
 
@@ -111,10 +111,10 @@ const docs: ComponentDocs = {
   category: 'Content',
   description: (
     <Text>
-      Wrap existing Braid UI in <Strong>Skeleton</Strong> while a region is
-      loading. Wired components paint a matching bone from their own props. For
-      a custom rectangle, set <Strong>background=&quot;shimmer&quot;</Strong> on
-      a <TextLink href="/components/Box">Box</TextLink>.
+      A placeholder that holds the shape of your content while it loads. Wrap
+      your existing layout in a <Strong>Skeleton</Strong> and any supported
+      components inside will be replaced with placeholders of the same size,
+      preventing the page from shifting when the content arrives.
     </Text>
   ),
   Example: () =>
@@ -135,9 +135,13 @@ const docs: ComponentDocs = {
   accessibility: (
     <Stack space="large">
       <Text>
-        Put an <Strong>aria-label</Strong> on the Skeleton wrapper so the region
-        is announced once as a polite status. Wired leaves are hidden from
-        assistive technologies while loading.
+        Provide an <Strong>aria-label</Strong> to describe what is loading. This
+        will be announced to screen reader users with a{' '}
+        <TextLink href="https://www.w3.org/TR/wai-aria/#aria-live">
+          polite
+        </TextLink>{' '}
+        level of importance, while the placeholders themselves are hidden from
+        assistive technology.
       </Text>
       <Code playroom={false}>
         {
@@ -160,31 +164,41 @@ const docs: ComponentDocs = {
     {
       name: 'Loader',
       description:
-        'For a compact spinner on small, simple, or short in-place waits.',
+        'For indicating a short wait, or when the layout of the content is not known.',
     },
     {
       name: 'Button',
       description:
-        'For an in-place spinner on a control that is already on screen.',
+        'For indicating progress on an action the user has just taken, using its loading state.',
     },
   ],
   additional: [
     {
-      label: 'Wrapper',
+      label: 'Supported components',
       description: (
-        <Text>
-          Set <Strong>loading</Strong> on <Strong>Skeleton</Strong> to paint
-          wired children — currently{' '}
-          <TextLink href="/components/Avatar">Avatar</TextLink>,{' '}
-          <TextLink href="/components/Text">Text</TextLink>,{' '}
-          <TextLink href="/components/Heading">Heading</TextLink>,{' '}
-          <TextLink href="/components/Button">Button</TextLink>,{' '}
-          <TextLink href="/components/Badge">Badge</TextLink>,{' '}
-          <TextLink href="/components/Rating">Rating</TextLink> and{' '}
-          <TextLink href="/components/List">List</TextLink> — using the same
-          shimmer. Nested <Strong>Skeleton loading={`{false}`}</Strong> turns
-          bones off for a region that has already arrived.
-        </Text>
+        <>
+          <Text>
+            The following components are replaced with a placeholder when inside
+            a Skeleton: <TextLink href="/components/Avatar">Avatar</TextLink>,{' '}
+            <TextLink href="/components/Badge">Badge</TextLink>,{' '}
+            <TextLink href="/components/Button">Button</TextLink>,{' '}
+            <TextLink href="/components/Heading">Heading</TextLink>,{' '}
+            <TextLink href="/components/List">List</TextLink>,{' '}
+            <TextLink href="/components/Rating">Rating</TextLink> and{' '}
+            <TextLink href="/components/Text">Text</TextLink>.
+          </Text>
+          <Text>
+            For other components, only the text inside them is replaced. For
+            example, a <TextLink href="/components/Checkbox">Checkbox</TextLink>{' '}
+            will have a placeholder for its label, but the checkbox itself will
+            still be visible.
+          </Text>
+          <Text>
+            If part of the layout is ready before the rest, wrap it in another
+            Skeleton with <Strong>loading</Strong> set to <Strong>false</Strong>{' '}
+            to show its content.
+          </Text>
+        </>
       ),
       Example: () =>
         source(
@@ -203,16 +217,24 @@ const docs: ComponentDocs = {
         ),
     },
     {
-      label: 'Empty content',
+      label: 'Content that is not available yet',
       description: (
-        <Text>
-          When a wrapped <TextLink href="/components/Heading">Heading</TextLink>{' '}
-          or <TextLink href="/components/Text">Text</TextLink> has no copy yet,
-          it still paints a default bar at that size. An empty{' '}
-          <TextLink href="/components/List">List</TextLink> paints three rows.
-          Use optional chaining so the tree still mounts, e.g.{' '}
-          <Strong>{`{data?.title}`}</Strong>.
-        </Text>
+        <>
+          <Text>
+            You don&rsquo;t need to provide sample content while you wait for
+            data. An empty{' '}
+            <TextLink href="/components/Heading">Heading</TextLink> or{' '}
+            <TextLink href="/components/Text">Text</TextLink> will show a single
+            line at the correct size, and an empty{' '}
+            <TextLink href="/components/List">List</TextLink> will show three
+            items.
+          </Text>
+          <Text>
+            This means the same layout can be used before and after the data
+            arrives, by using optional chaining for any missing values, e.g.{' '}
+            <Strong>{`{data?.title}`}</Strong>.
+          </Text>
+        </>
       ),
       Example: () => {
         const data: {
@@ -237,13 +259,15 @@ const docs: ComponentDocs = {
       },
     },
     {
-      label: 'Custom box',
+      label: 'Custom placeholders',
       description: (
         <Text>
-          When wrapping real UI is not enough, set{' '}
-          <Strong>background=&quot;shimmer&quot;</Strong> on a{' '}
-          <TextLink href="/components/Box">Box</TextLink> and set width, height
-          and radius yourself — for example an image slot.
+          For anything that isn&rsquo;t a supported component, such as an image,
+          you can create your own placeholder by setting the{' '}
+          <Strong>background</Strong> of a{' '}
+          <TextLink href="/components/Box">Box</TextLink> to{' '}
+          <Strong>shimmer</Strong>. Choose a size and border radius that matches
+          the content it stands in for.
         </Text>
       ),
       Example: () =>
@@ -256,13 +280,19 @@ const docs: ComponentDocs = {
         ),
     },
     {
-      label: 'Button',
+      label: 'Buttons',
       description: (
-        <Text>
-          Wrap a <TextLink href="/components/Button">Button</TextLink> to paint
-          a bone at the same size. Once the control is on screen and waiting on
-          an action, use the Button <Strong>loading</Strong> spinner instead.
-        </Text>
+        <>
+          <Text>
+            A <TextLink href="/components/Button">Button</TextLink> inside a
+            Skeleton is replaced with a placeholder of the same size, and
+            can&rsquo;t be interacted with until loading is complete.
+          </Text>
+          <Text>
+            If the button is already on screen and the user is waiting on its
+            action, use the <Strong>loading</Strong> prop on Button instead.
+          </Text>
+        </>
       ),
       Example: () =>
         source(
@@ -284,13 +314,13 @@ const docs: ComponentDocs = {
         <>
           <Text>
             If content loads quickly, users are likely to see a quick flash of
-            the placeholder. In order to reduce this visual noise, you can opt
+            the placeholders. In order to reduce this visual noise, you can opt
             to delay the visibility of the skeleton by {animationDelayValueInMs}
             ms via the <Strong>delayVisibility</Strong> prop.
           </Text>
           <Text>
-            Apply it to the wrapper. A shimmer is shown by default, and stays
-            static when the user prefers reduced motion.
+            For users who prefer reduced motion, the skeleton is shown straight
+            away and is not animated.
           </Text>
         </>
       ),
@@ -324,18 +354,20 @@ const docs: ComponentDocs = {
         ),
     },
     {
-      label: 'Composing a region',
+      label: 'Designing the loading state',
       description: (
-        <Text>
-          Wrap the loaded layout in{' '}
-          <TextLink href="/components/Skeleton">Skeleton</TextLink>. Match the
-          spacing and hierarchy of{' '}
-          <TextLink href="/components/Stack">Stack</TextLink>,{' '}
-          <TextLink href="/components/Card">Card</TextLink> and{' '}
-          <TextLink href="/components/Inline">Inline</TextLink>. If a request
-          fails, replace the skeleton with an inline error rather than leaving
-          it on screen.
-        </Text>
+        <>
+          <Text>
+            Where possible, wrap the same layout you will show once the content
+            has loaded. Keeping the heading levels, text sizes and spacing the
+            same ensures that nothing moves when the content arrives. The length
+            of the text only needs to be a rough match.
+          </Text>
+          <Text>
+            If the content fails to load, replace the skeleton with an error
+            message rather than leaving it on screen.
+          </Text>
+        </>
       ),
       Example: () =>
         source(
@@ -357,15 +389,13 @@ const docs: ComponentDocs = {
       description: (
         <>
           <Text>
-            This card follows the{' '}
-            <TextLink href="/examples/job-summary">Job Summary</TextLink>{' '}
-            example, with a skeleton in each slot. Widths can be approximate;
-            heading level, text size and spacing should match so the layout
-            holds when content arrives.
+            This example is based on the{' '}
+            <TextLink href="/examples/job-summary">Job Summary</TextLink>, and
+            alternates between its loading and loaded states.
           </Text>
           <Text>
-            Controls that are already on screen, such as the save action, can
-            stay in place. The preview loops between loading and content.
+            Notice that the save button stays visible throughout. Controls that
+            don&rsquo;t depend on the content being loaded can remain in place.
           </Text>
         </>
       ),
@@ -382,18 +412,25 @@ const docs: ComponentDocs = {
     {
       label: 'Coverage',
       description: (
-        <Text>
-          A proof of concept of in-flow components swapping to content. Where
-          there is no Skeleton type, space is held with a rectangle over the
-          real control. Overlays such as{' '}
-          <TextLink href="/components/Dialog">Dialog</TextLink> and{' '}
-          <TextLink href="/components/Drawer">Drawer</TextLink> show a
-          placeholder for the trigger. The preview loops; Playroom shows a small
-          sample.
-        </Text>
+        <>
+          <Text>
+            A preview of how components could look while loading, alternating
+            between their loading and loaded states. Components that
+            aren&rsquo;t supported yet, such as form fields, use custom
+            placeholders to match their shape.
+          </Text>
+          <Text>
+            For{' '}
+            <TextLink href="/components/TooltipRenderer">
+              TooltipRenderer
+            </TextLink>
+            , only the element that opens the tooltip is shown. The code shows
+            the loading state of each component.
+          </Text>
+        </>
       ),
       Example: () => ({
-        code: coveragePlayroom.code,
+        code: coverageCode,
         value: <CoverageRecipe />,
       }),
     },
@@ -402,32 +439,29 @@ const docs: ComponentDocs = {
       description: (
         <Stack space="xlarge">
           <Stack space="large">
-            <Text>Use a Skeleton:</Text>
+            <Text>Use a Skeleton if your content:</Text>
             <List space="large">
               <Text>
-                when the loaded UI is structured (cards, lists, forms, profiles)
-                and a shift would be noticeable
+                has a predictable layout, such as a card, list, form or profile
               </Text>
-              <Text>
-                to hold space for content that is not yet on screen, including
-                buttons that have not rendered.
-              </Text>
+              <Text>would noticeably shift the page when it arrives.</Text>
             </List>
           </Stack>
           <Stack space="large">
-            <Text>Don&rsquo;t use a Skeleton:</Text>
+            <Text>Don&rsquo;t use a Skeleton if:</Text>
             <List space="large">
               <Text>
-                for a compact, in-context wait (use a{' '}
+                the wait is short or only affects a small area (use a{' '}
                 <TextLink href="/components/Loader">Loader</TextLink> instead)
               </Text>
               <Text>
-                on a control that is already on screen (use the Button{' '}
-                <Strong>loading</Strong> prop instead)
+                the user is waiting on a button they have just clicked (use the{' '}
+                <Strong>loading</Strong> prop on{' '}
+                <TextLink href="/components/Button">Button</TextLink> instead)
               </Text>
               <Text>
-                after a request has failed (show an inline error and retry
-                instead).
+                the content has failed to load (show an error message and a way
+                to try again instead).
               </Text>
             </List>
           </Stack>

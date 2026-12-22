@@ -1,5 +1,5 @@
-import source from '@braid-design-system/source.macro';
-import { useEffect, useState, type ReactNode } from 'react';
+import source, { type Source } from '@braid-design-system/source.macro';
+import { useEffect, useState, type ReactElement } from 'react';
 
 import {
   Accordion,
@@ -9,6 +9,7 @@ import {
   Autosuggest,
   Avatar,
   Badge,
+  Bleed,
   Box,
   Button,
   ButtonIcon,
@@ -18,15 +19,13 @@ import {
   Column,
   Columns,
   Disclosure,
-  Divider,
   Dropdown,
   FieldLabel,
   FieldMessage,
   Heading,
+  Hidden,
   Inline,
   List,
-  MenuItem,
-  MenuRenderer,
   MonthPicker,
   Notice,
   Pagination,
@@ -34,14 +33,20 @@ import {
   RadioGroup,
   RadioItem,
   Rating,
+  Secondary,
   Skeleton,
   Stack,
+  Step,
+  Stepper,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Tabs,
+  TabsProvider,
   Tag,
   Text,
   TextDropdown,
@@ -53,465 +58,264 @@ import {
   Toggle,
   TooltipRenderer,
 } from '../';
-import { IconBookmark, IconChevron, IconHelp } from '../icons';
+import { IconBookmark, IconHelp, IconInfo } from '../icons';
 
-import * as typographyStyles from '../../css/typography.css';
-
-type CoverageRow = {
+interface CoverageRow {
   name: string;
-  loading: ReactNode;
-  loaded: ReactNode;
-};
-
-const noop = () => {};
-
-const Reserve = ({
-  children,
-  borderRadius = 'standard',
-  block = false,
-}: {
-  children: ReactNode;
-  borderRadius?: 'standard' | 'large' | 'full';
-  block?: boolean;
-}) => (
-  <Box
-    position="relative"
-    display={block ? undefined : 'flex'}
-    maxWidth={block ? undefined : 'content'}
-  >
-    <Box aria-hidden opacity={0} pointerEvents="none">
-      {children}
-    </Box>
-    <Box
-      position="absolute"
-      inset={0}
-      borderRadius={borderRadius}
-      background="shimmer"
-    />
-  </Box>
-);
-
-const touchableBone = (
-  <Box height="touchable" borderRadius="standard" background="shimmer" />
-);
-
-const fieldBone = (
-  <Stack space="small">
-    <Skeleton loading>
-      <Text size="small">Label</Text>
-    </Skeleton>
-    {touchableBone}
-  </Stack>
-);
-
-const PaginationPageBone = ({ current = false }: { current?: boolean }) =>
-  current ? (
-    <Reserve>
-      <Box width="touchable" height="touchable" />
-    </Reserve>
-  ) : (
-    <Box
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      width="touchable"
-      height="touchable"
-    >
-      <Reserve>
-        <Text baseline={false}>8</Text>
-      </Reserve>
-    </Box>
-  );
-
-const PaginationNavBone = ({ direction }: { direction: 'next' | 'prev' }) => {
-  const isNext = direction === 'next';
-
-  return (
-    <Reserve>
-      <Box
-        display="flex"
-        alignItems="center"
-        height="touchable"
-        paddingLeft={isNext ? 'small' : 'xsmall'}
-        paddingRight={isNext ? 'xsmall' : 'small'}
-      >
-        <Text>
-          {isNext ? null : <IconChevron direction="left" />}
-          <Box
-            component="span"
-            display={isNext ? undefined : ['none', 'inline']}
-            marginLeft={isNext ? undefined : 'xsmall'}
-            marginRight={isNext ? 'xsmall' : undefined}
-          >
-            {isNext ? 'Next' : 'Previous'}
-          </Box>
-          {isNext ? <IconChevron direction="right" /> : null}
-        </Text>
-      </Box>
-    </Reserve>
-  );
-};
+  example: Source<ReactElement>;
+  /** For components that Skeleton doesn't replace on its own. */
+  loading?: Source<ReactElement>;
+}
 
 const coverageRows: CoverageRow[] = [
   {
     name: 'Accordion',
-    loading: (
-      <Stack space="medium">
-        <Divider />
-        <Skeleton loading>
-          <Text size="large">First item</Text>
-        </Skeleton>
-        <Divider />
-        <Skeleton loading>
-          <Text size="large">Second item</Text>
-        </Skeleton>
-        <Divider />
-        <Skeleton loading>
-          <Text size="large">Third item</Text>
-        </Skeleton>
-        <Divider />
-      </Stack>
-    ),
-    loaded: (
+    example: source(
       <Accordion>
-        <AccordionItem label="First item">Hidden</AccordionItem>
-        <AccordionItem label="Second item">Hidden</AccordionItem>
-        <AccordionItem label="Third item">Hidden</AccordionItem>
-      </Accordion>
+        <AccordionItem label="First item">
+          <Text>Content</Text>
+        </AccordionItem>
+        <AccordionItem label="Second item">
+          <Text>Content</Text>
+        </AccordionItem>
+        <AccordionItem label="Third item">
+          <Text>Content</Text>
+        </AccordionItem>
+      </Accordion>,
     ),
   },
   {
     name: 'Actions',
-    loading: (
-      <Actions>
-        <Reserve>
-          <Button>Save</Button>
-        </Reserve>
-        <Reserve>
-          <Button variant="transparent">Cancel</Button>
-        </Reserve>
-      </Actions>
-    ),
-    loaded: (
+    example: source(
       <Actions>
         <Button>Save</Button>
         <Button variant="transparent">Cancel</Button>
-      </Actions>
+      </Actions>,
     ),
   },
   {
     name: 'Alert',
-    loading: (
-      <Reserve block borderRadius="large">
-        <Alert>
-          <Text>Short message</Text>
-        </Alert>
-      </Reserve>
+    loading: source(
+      <Box
+        background="infoLight"
+        borderRadius="large"
+        paddingX="gutter"
+        paddingY="medium"
+      >
+        <Columns space="small" alignY="center">
+          <Column width="content">
+            <Box
+              background="shimmer"
+              borderRadius="small"
+              style={{ height: 24.5, width: 24.5 }}
+            />
+          </Column>
+          <Column>
+            <Skeleton loading>
+              <Text>Short message</Text>
+            </Skeleton>
+          </Column>
+        </Columns>
+      </Box>,
     ),
-    loaded: (
+    example: source(
       <Alert>
         <Text>Short message</Text>
-      </Alert>
+      </Alert>,
     ),
   },
   {
     name: 'Autosuggest',
-    loading: fieldBone,
-    loaded: (
+    loading: source(
+      <Stack space="small">
+        <Skeleton loading>
+          <FieldLabel htmlFor={false} label="Label" />
+        </Skeleton>
+        <Box background="shimmer" borderRadius="standard" height="touchable" />
+      </Stack>,
+    ),
+    example: source(
       <Autosuggest
         label="Label"
         value={{ text: 'Value' }}
-        onChange={noop}
-        onClear={noop}
+        onChange={() => {}}
+        onClear={() => {}}
         suggestions={[]}
-      />
+      />,
     ),
   },
   {
     name: 'Avatar',
-    loading: (
-      <Skeleton loading>
-        <Avatar name="Jane Example" />
-      </Skeleton>
-    ),
-    loaded: <Avatar name="Jane Example" />,
+    example: source(<Avatar name="Jane Example" />),
   },
   {
     name: 'Badge',
-    loading: (
-      <Skeleton loading>
-        <Badge tone="positive">New</Badge>
-      </Skeleton>
-    ),
-    loaded: <Badge tone="positive">New</Badge>,
+    example: source(<Badge tone="positive">New</Badge>),
   },
   {
     name: 'Button',
-    loading: (
-      <Skeleton loading>
-        <Button>Action</Button>
-      </Skeleton>
-    ),
-    loaded: <Button>Action</Button>,
+    example: source(<Button>Action</Button>),
   },
   {
     name: 'ButtonIcon',
-    loading: (
-      <Reserve borderRadius="full">
-        <ButtonIcon icon={<IconBookmark />} label="Save" />
-      </Reserve>
+    loading: source(
+      <Box
+        background="shimmer"
+        borderRadius="full"
+        style={{ height: 40, width: 40 }}
+      />,
     ),
-    loaded: <ButtonIcon icon={<IconBookmark />} label="Save" />,
+    example: source(<ButtonIcon icon={<IconBookmark />} label="Save" />),
   },
   {
     name: 'ButtonLink',
-    loading: touchableBone,
-    loaded: <ButtonLink href="#">Action</ButtonLink>,
+    loading: source(
+      <Skeleton loading>
+        <Button>Action</Button>
+      </Skeleton>,
+    ),
+    example: source(<ButtonLink href="#">Action</ButtonLink>),
   },
   {
     name: 'Card',
-    loading: (
-      <Card>
-        <Skeleton loading>
-          <Text>Card body</Text>
-        </Skeleton>
-      </Card>
-    ),
-    loaded: (
+    example: source(
       <Card>
         <Text>Card body</Text>
-      </Card>
+      </Card>,
     ),
   },
   {
     name: 'Checkbox',
-    loading: (
-      <Box position="relative">
-        <Box aria-hidden opacity={0} pointerEvents="none">
-          <Checkbox checked={false} onChange={noop} label="Label" />
-        </Box>
-        <Box position="absolute" inset={0} display="flex" alignItems="center">
+    loading: source(
+      <Columns space="xsmall" alignY="center">
+        <Column width="content">
+          <Box
+            background="shimmer"
+            borderRadius="standard"
+            style={{ height: 24, width: 24 }}
+          />
+        </Column>
+        <Column>
           <Skeleton loading>
-            <Text icon={<IconBookmark />}>Label</Text>
+            <Text>Label</Text>
           </Skeleton>
-        </Box>
-      </Box>
+        </Column>
+      </Columns>,
     ),
-    loaded: <Checkbox checked={false} onChange={noop} label="Label" />,
-  },
-  {
-    name: 'Columns',
-    loading: (
-      <Columns space="small">
-        <Column>
-          <Skeleton loading>
-            <Text>One</Text>
-          </Skeleton>
-        </Column>
-        <Column>
-          <Skeleton loading>
-            <Text>Two</Text>
-          </Skeleton>
-        </Column>
-      </Columns>
-    ),
-    loaded: (
-      <Columns space="small">
-        <Column>
-          <Text>One</Text>
-        </Column>
-        <Column>
-          <Text>Two</Text>
-        </Column>
-      </Columns>
+    example: source(
+      <Checkbox checked={false} onChange={() => {}} label="Label" />,
     ),
   },
   {
     name: 'Disclosure',
-    loading: (
-      <Skeleton loading>
-        <Text>Show more</Text>
-      </Skeleton>
-    ),
-    loaded: (
+    example: source(
       <Disclosure
         expandLabel="Show more"
         collapseLabel="Show less"
         id="coverage-disclosure"
       >
-        Hidden
-      </Disclosure>
+        <Text>Content</Text>
+      </Disclosure>,
     ),
   },
   {
     name: 'Dropdown',
-    loading: fieldBone,
-    loaded: (
-      <Dropdown label="Label" onChange={noop} value="One">
+    loading: source(
+      <Stack space="small">
+        <Skeleton loading>
+          <FieldLabel htmlFor={false} label="Label" />
+        </Skeleton>
+        <Box background="shimmer" borderRadius="standard" height="touchable" />
+      </Stack>,
+    ),
+    example: source(
+      <Dropdown label="Label" onChange={() => {}} value="One">
         <option>One</option>
         <option>Two</option>
-      </Dropdown>
+      </Dropdown>,
     ),
   },
   {
     name: 'FieldLabel',
-    loading: (
-      <Skeleton loading>
-        <Text size="small">Label</Text>
-      </Skeleton>
-    ),
-    loaded: <FieldLabel htmlFor={false} label="Label" />,
+    example: source(<FieldLabel htmlFor={false} label="Label" />),
   },
   {
     name: 'FieldMessage',
-    loading: (
-      <Skeleton loading>
-        <Text size="small">Hint</Text>
-      </Skeleton>
+    example: source(
+      <FieldMessage id="coverage-field-message" message="Hint" />,
     ),
-    loaded: <FieldMessage id="coverage-field-message" message="Hint" />,
   },
   {
     name: 'Heading',
-    loading: (
-      <Skeleton loading>
-        <Heading level="4">Heading</Heading>
-      </Skeleton>
-    ),
-    loaded: <Heading level="4">Heading</Heading>,
+    example: source(<Heading level="4">Heading</Heading>),
   },
   {
     name: 'Inline',
-    loading: (
-      <Inline space="small">
-        <Skeleton loading>
-          <Text>One</Text>
-        </Skeleton>
-        <Skeleton loading>
-          <Text>Two</Text>
-        </Skeleton>
-      </Inline>
-    ),
-    loaded: (
+    example: source(
       <Inline space="small">
         <Text>One</Text>
         <Text>Two</Text>
-      </Inline>
+      </Inline>,
     ),
   },
   {
     name: 'List',
-    loading: (
-      <Skeleton loading>
-        <List>
-          {[].map((item) => (
-            <Text key={item}>{item}</Text>
-          ))}
-        </List>
-      </Skeleton>
-    ),
-    loaded: (
+    example: source(
       <List>
         <Text>One</Text>
         <Text>Two</Text>
-      </List>
-    ),
-  },
-  {
-    name: 'MenuRenderer',
-    loading: (
-      <Skeleton loading>
-        <Text>Menu</Text>
-      </Skeleton>
-    ),
-    loaded: (
-      <MenuRenderer
-        trigger={(triggerProps) => (
-          <Box cursor="pointer" {...triggerProps}>
-            <Text>Menu</Text>
-          </Box>
-        )}
-      >
-        <MenuItem onClick={noop}>Item</MenuItem>
-      </MenuRenderer>
+      </List>,
     ),
   },
   {
     name: 'MonthPicker',
-    loading: (
+    loading: source(
       <Stack space="small">
         <Skeleton loading>
-          <Text size="small">Label</Text>
+          <FieldLabel htmlFor={false} label="Label" />
         </Skeleton>
-        <Columns space="small">
-          <Column>{touchableBone}</Column>
-          <Column>{touchableBone}</Column>
+        <Columns space="xsmall">
+          <Column>
+            <Box
+              background="shimmer"
+              borderRadius="standard"
+              height="touchable"
+            />
+          </Column>
+          <Column>
+            <Box
+              background="shimmer"
+              borderRadius="standard"
+              height="touchable"
+            />
+          </Column>
         </Columns>
-      </Stack>
+      </Stack>,
     ),
-    loaded: (
+    example: source(
       <MonthPicker
         label="Label"
-        onChange={noop}
+        onChange={() => {}}
         value={{ month: 1, year: 2026 }}
-      />
+      />,
     ),
   },
   {
     name: 'Notice',
-    loading: (
+    loading: source(
       <Skeleton loading>
-        <Text>Short message</Text>
-      </Skeleton>
+        <Text icon={<IconInfo />}>Short message</Text>
+      </Skeleton>,
     ),
-    loaded: (
+    example: source(
       <Notice>
         <Text>Short message</Text>
-      </Notice>
+      </Notice>,
     ),
   },
   {
     name: 'Pagination',
-    loading: (
-      <Box display="flex" justifyContent="center" alignItems="center">
-        <Box
-          paddingRight={{ mobile: 'medium', tablet: 'xxsmall' }}
-          opacity={0}
-          pointerEvents="none"
-          aria-hidden
-        >
-          <PaginationNavBone direction="prev" />
-        </Box>
-        <Box paddingRight={{ tablet: 'xxsmall' }}>
-          <PaginationPageBone current />
-        </Box>
-        <Box
-          display={{ mobile: 'none', tablet: 'block' }}
-          paddingRight={{ tablet: 'xxsmall' }}
-        >
-          <PaginationPageBone />
-        </Box>
-        <Box
-          display={{ mobile: 'none', tablet: 'block' }}
-          paddingRight={{ tablet: 'xxsmall' }}
-        >
-          <PaginationPageBone />
-        </Box>
-        <Box
-          display={{ mobile: 'none', tablet: 'block' }}
-          paddingRight={{ tablet: 'xxsmall' }}
-        >
-          <PaginationPageBone />
-        </Box>
-        <Box display={{ mobile: 'none', tablet: 'block' }}>
-          <PaginationPageBone />
-        </Box>
-        <Box paddingLeft={{ mobile: 'medium', tablet: 'xxsmall' }}>
-          <PaginationNavBone direction="next" />
-        </Box>
-      </Box>
-    ),
-    loaded: (
+    example: source(
       <Pagination
         page={1}
         total={5}
@@ -520,90 +324,166 @@ const coverageRows: CoverageRow[] = [
           href: '#',
           onClick: (event) => event.preventDefault(),
         })}
-      />
+      />,
     ),
   },
   {
     name: 'PasswordField',
-    loading: fieldBone,
-    loaded: <PasswordField label="Label" onChange={noop} value="Value" />,
+    loading: source(
+      <Stack space="small">
+        <Skeleton loading>
+          <FieldLabel htmlFor={false} label="Label" />
+        </Skeleton>
+        <Box background="shimmer" borderRadius="standard" height="touchable" />
+      </Stack>,
+    ),
+    example: source(
+      <PasswordField label="Label" onChange={() => {}} value="Value" />,
+    ),
   },
   {
     name: 'RadioGroup',
-    loading: (
-      <Box position="relative">
-        <Box aria-hidden opacity={0} pointerEvents="none">
-          <RadioGroup value="1" onChange={noop} label="Label">
-            <RadioItem label="One" value="1" />
-            <RadioItem label="Two" value="2" />
-          </RadioGroup>
-        </Box>
-        <Box position="absolute" inset={0}>
-          <Stack space="small">
-            <Skeleton loading>
-              <Text size="small">Label</Text>
-            </Skeleton>
+    loading: source(
+      <Stack space="small">
+        <Skeleton loading>
+          <FieldLabel htmlFor={false} label="Label" />
+        </Skeleton>
+        <Columns space="xsmall" alignY="center">
+          <Column width="content">
+            <Box
+              background="shimmer"
+              borderRadius="full"
+              style={{ height: 24, width: 24 }}
+            />
+          </Column>
+          <Column>
             <Skeleton loading>
               <Text>One</Text>
             </Skeleton>
+          </Column>
+        </Columns>
+        <Columns space="xsmall" alignY="center">
+          <Column width="content">
+            <Box
+              background="shimmer"
+              borderRadius="full"
+              style={{ height: 24, width: 24 }}
+            />
+          </Column>
+          <Column>
             <Skeleton loading>
               <Text>Two</Text>
             </Skeleton>
-          </Stack>
-        </Box>
-      </Box>
+          </Column>
+        </Columns>
+      </Stack>,
     ),
-    loaded: (
-      <RadioGroup value="1" onChange={noop} label="Label">
+    example: source(
+      <RadioGroup value="1" onChange={() => {}} label="Label">
         <RadioItem label="One" value="1" />
         <RadioItem label="Two" value="2" />
-      </RadioGroup>
+      </RadioGroup>,
     ),
   },
   {
     name: 'Rating',
-    loading: (
-      <Skeleton loading>
-        <Rating rating={4.5} />
-      </Skeleton>
+    example: source(<Rating rating={4.5} />),
+  },
+  {
+    name: 'Secondary',
+    example: source(
+      <Text>
+        Primary <Secondary>secondary</Secondary>
+      </Text>,
     ),
-    loaded: <Rating rating={4.5} />,
+  },
+  {
+    name: 'Stepper',
+    loading: source(
+      <Box>
+        <Hidden above="mobile">
+          <Stack space="medium">
+            <Box display="flex" alignItems="center">
+              <Box
+                background="shimmer"
+                borderRadius="full"
+                flexShrink={0}
+                style={{ height: 20, width: 20 }}
+              />
+              <Box
+                background="shimmer"
+                flexGrow={1}
+                marginX="xxsmall"
+                style={{ height: 2 }}
+              />
+              <Box
+                background="shimmer"
+                borderRadius="full"
+                flexShrink={0}
+                style={{ height: 20, width: 20 }}
+              />
+              <Box
+                background="shimmer"
+                flexGrow={1}
+                marginX="xxsmall"
+                style={{ height: 2 }}
+              />
+              <Box
+                background="shimmer"
+                borderRadius="full"
+                flexShrink={0}
+                style={{ height: 20, width: 20 }}
+              />
+            </Box>
+            <Skeleton loading>
+              <Text>Two</Text>
+            </Skeleton>
+          </Stack>
+        </Hidden>
+        <Hidden below="tablet">
+          <Tiles columns={3} space="none">
+            {['One', 'Two', 'Three'].map((step, index) => (
+              <Box key={step} position="relative">
+                {index > 0 ? (
+                  <Box
+                    position="absolute"
+                    background="shimmer"
+                    style={{
+                      height: 2,
+                      top: 9,
+                      left: 'calc(-50% + 14px)',
+                      right: 'calc(50% + 14px)',
+                    }}
+                  />
+                ) : null}
+                <Stack space="medium" align="center">
+                  <Box
+                    background="shimmer"
+                    borderRadius="full"
+                    flexShrink={0}
+                    style={{ height: 20, width: 20 }}
+                  />
+                  <Skeleton loading>
+                    <Text>{step}</Text>
+                  </Skeleton>
+                </Stack>
+              </Box>
+            ))}
+          </Tiles>
+        </Hidden>
+      </Box>,
+    ),
+    example: source(
+      <Stepper label="Steps" progress={2}>
+        <Step>One</Step>
+        <Step>Two</Step>
+        <Step>Three</Step>
+      </Stepper>,
+    ),
   },
   {
     name: 'Table',
-    loading: (
-      <Table label="Coverage">
-        <TableHeader>
-          <TableRow>
-            <TableHeaderCell>
-              <Skeleton loading>
-                <Text>Name</Text>
-              </Skeleton>
-            </TableHeaderCell>
-            <TableHeaderCell>
-              <Skeleton loading>
-                <Text>Role</Text>
-              </Skeleton>
-            </TableHeaderCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow>
-            <TableCell>
-              <Skeleton loading>
-                <Text>Alex</Text>
-              </Skeleton>
-            </TableCell>
-            <TableCell>
-              <Skeleton loading>
-                <Text>Design</Text>
-              </Skeleton>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    ),
-    loaded: (
+    example: source(
       <Table label="Coverage">
         <TableHeader>
           <TableRow>
@@ -625,153 +505,140 @@ const coverageRows: CoverageRow[] = [
             </TableCell>
           </TableRow>
         </TableBody>
-      </Table>
+      </Table>,
+    ),
+  },
+  {
+    name: 'Tabs',
+    example: source(
+      <TabsProvider>
+        <Tabs label="Coverage tabs">
+          <Tab>First</Tab>
+          <Tab>Second</Tab>
+        </Tabs>
+      </TabsProvider>,
     ),
   },
   {
     name: 'Tag',
-    loading: (
-      <Reserve borderRadius="full">
-        <Tag>Tag</Tag>
-      </Reserve>
-    ),
-    loaded: <Tag>Tag</Tag>,
+    example: source(<Tag>Tag</Tag>),
   },
   {
     name: 'Text',
-    loading: (
-      <Skeleton loading>
-        <Text>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Text>
-      </Skeleton>
-    ),
-    loaded: (
-      <Text>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Text>
+    example: source(
+      <Text>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Text>,
     ),
   },
   {
     name: 'Textarea',
-    loading: (
+    loading: source(
       <Stack space="small">
         <Skeleton loading>
-          <Text size="small">Label</Text>
+          <FieldLabel htmlFor={false} label="Label" />
         </Skeleton>
         <Box
           background="shimmer"
           borderRadius="standard"
-          style={{ height: 80 }}
+          style={{ height: 97 }}
         />
-      </Stack>
+      </Stack>,
     ),
-    loaded: <Textarea label="Label" onChange={noop} value="Value" />,
+    example: source(
+      <Textarea label="Label" onChange={() => {}} value="Value" />,
+    ),
   },
   {
     name: 'TextDropdown',
-    loading: (
-      <Skeleton loading>
-        <Text>One</Text>
-      </Skeleton>
-    ),
-    loaded: (
+    example: source(
       <Text>
         <TextDropdown
           label="Options"
           value="One"
-          onChange={noop}
+          onChange={() => {}}
           options={['One', 'Two']}
         />
-      </Text>
+      </Text>,
     ),
   },
   {
     name: 'TextField',
-    loading: fieldBone,
-    loaded: <TextField label="Label" onChange={noop} value="Value" />,
+    loading: source(
+      <Stack space="small">
+        <Skeleton loading>
+          <FieldLabel htmlFor={false} label="Label" />
+        </Skeleton>
+        <Box background="shimmer" borderRadius="standard" height="touchable" />
+      </Stack>,
+    ),
+    example: source(
+      <TextField label="Label" onChange={() => {}} value="Value" />,
+    ),
   },
   {
     name: 'TextLink',
-    loading: (
-      <Skeleton loading>
-        <Text>Text link</Text>
-      </Skeleton>
-    ),
-    loaded: (
+    example: source(
       <Text>
         <TextLink href="#">Text link</TextLink>
-      </Text>
+      </Text>,
     ),
   },
   {
     name: 'TextLinkButton',
-    loading: (
-      <Skeleton loading>
-        <Text>Text button</Text>
-      </Skeleton>
-    ),
-    loaded: (
+    example: source(
       <Text>
         <TextLinkButton>Text button</TextLinkButton>
-      </Text>
+      </Text>,
     ),
   },
   {
     name: 'Tiles',
-    loading: (
-      <Tiles columns={2} space="small">
-        <Skeleton loading>
-          <Text>One</Text>
-        </Skeleton>
-        <Skeleton loading>
-          <Text>Two</Text>
-        </Skeleton>
-      </Tiles>
-    ),
-    loaded: (
+    example: source(
       <Tiles columns={2} space="small">
         <Text>One</Text>
         <Text>Two</Text>
-      </Tiles>
+      </Tiles>,
     ),
   },
   {
     name: 'Toggle',
-    loading: (
-      <Reserve>
-        <Toggle on={false} onChange={noop} label="On" />
-      </Reserve>
+    loading: source(
+      <Columns space="xsmall" alignY="center">
+        <Column width="content">
+          <Bleed vertical="xsmall">
+            <Box
+              background="shimmer"
+              borderRadius="full"
+              style={{ height: 24, width: 38 }}
+            />
+          </Bleed>
+        </Column>
+        <Column>
+          <Skeleton loading>
+            <Text>On</Text>
+          </Skeleton>
+        </Column>
+      </Columns>,
     ),
-    loaded: <Toggle on={false} onChange={noop} label="On" />,
+    example: source(<Toggle on={false} onChange={() => {}} label="On" />),
   },
   {
     name: 'TooltipRenderer',
-    loading: (
-      <Reserve>
-        <TooltipRenderer tooltip={<Text>Hint</Text>}>
-          {({ triggerProps }) => (
-            <Box aria-label="Help" {...triggerProps}>
-              <IconHelp />
-            </Box>
-          )}
-        </TooltipRenderer>
-      </Reserve>
+    loading: source(
+      <Box
+        background="shimmer"
+        borderRadius="full"
+        style={{ height: 24.5, width: 24.5 }}
+      />,
     ),
-    loaded: (
+    example: source(
       <TooltipRenderer tooltip={<Text>Hint</Text>}>
         {({ triggerProps }) => (
           <Box aria-label="Help" {...triggerProps}>
             <IconHelp />
           </Box>
         )}
-      </TooltipRenderer>
+      </TooltipRenderer>,
     ),
-  },
-  {
-    name: 'useToast',
-    loading: (
-      <Skeleton loading>
-        <Button>Show toast</Button>
-      </Skeleton>
-    ),
-    loaded: <Button>Show toast</Button>,
   },
 ];
 
@@ -786,15 +653,23 @@ export const CoverageRecipe = () => {
     return () => clearInterval(id);
   }, []);
 
+  const renderRow = ({ example, loading }: CoverageRow) => {
+    if (!isLoading) {
+      return example.value;
+    }
+
+    return loading?.value ?? <Skeleton loading>{example.value}</Skeleton>;
+  };
+
   return (
-    <Box className={typographyStyles.fontFamily} aria-busy={isLoading}>
+    <Box aria-busy={isLoading}>
       <Stack space="xlarge">
-        {coverageRows.map(({ name, loading, loaded }) => (
-          <Stack key={name} space="xsmall">
+        {coverageRows.map((row) => (
+          <Stack key={row.name} space="xsmall">
             <Text size="xsmall" tone="secondary">
-              {name}
+              {row.name}
             </Text>
-            <Box>{isLoading ? loading : loaded}</Box>
+            {renderRow(row)}
           </Stack>
         ))}
       </Stack>
@@ -802,47 +677,26 @@ export const CoverageRecipe = () => {
   );
 };
 
-export const coveragePlayroom = source(
-  <Stack space="xlarge">
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        Button
-      </Text>
-      <Skeleton loading>
-        <Button>Action</Button>
-      </Skeleton>
-    </Stack>
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        Heading
-      </Text>
-      <Skeleton loading>
-        <Heading level="4">Heading</Heading>
-      </Skeleton>
-    </Stack>
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        Badge
-      </Text>
-      <Skeleton loading>
-        <Badge tone="positive">New</Badge>
-      </Skeleton>
-    </Stack>
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        Avatar
-      </Text>
-      <Skeleton loading>
-        <Avatar name="Jane Example" />
-      </Skeleton>
-    </Stack>
-    <Stack space="xsmall">
-      <Text size="xsmall" tone="secondary">
-        Rating
-      </Text>
-      <Skeleton loading>
-        <Rating rating={4.5} />
-      </Skeleton>
-    </Stack>
-  </Stack>,
+const indent = (code: string) => code.replace(/^(?=.)/gm, '  ');
+
+const wrap = (openingTag: string, children: string, closingTag: string) =>
+  [openingTag, indent(children), closingTag].join('\n');
+
+// Generated from the same rows as the preview, so the two can't drift apart.
+export const coverageCode = wrap(
+  '<Stack space="xlarge">',
+  coverageRows
+    .map(({ name, example, loading }) =>
+      wrap(
+        '<Stack space="xsmall">',
+        [
+          wrap('<Text size="xsmall" tone="secondary">', name, '</Text>'),
+          loading?.code ??
+            wrap('<Skeleton loading>', example.code, '</Skeleton>'),
+        ].join('\n'),
+        '</Stack>',
+      ),
+    )
+    .join('\n'),
+  '</Stack>',
 );

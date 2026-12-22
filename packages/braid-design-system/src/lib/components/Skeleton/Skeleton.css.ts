@@ -103,6 +103,15 @@ export const lineFill = style([
   }),
 ]);
 
+// Multiplying leaves bones unchanged on white, and darkens them on tints.
+export const blendOnLight = style(
+  colorModeStyle({
+    lightMode: {
+      mixBlendMode: 'multiply',
+    },
+  }),
+);
+
 const fadeIn = keyframes({
   from: {
     opacity: 0,
@@ -142,10 +151,17 @@ export const invisibleInFlow = style({
   visibility: 'hidden',
 });
 
+export const iconBone = style({
+  width: '1cap',
+  height: '1cap',
+  borderRadius: vars.borderRadius.small,
+});
+
 export const fitContent = style({
-  display: 'inline-block',
+  // Block, not inline-block: an inline-level wrapper sits in a line box and
+  // takes on the parent's line height, making the bone taller than its content.
+  display: 'block',
   width: 'fit-content',
   maxWidth: '100%',
-  verticalAlign: 'top',
   alignSelf: 'flex-start',
 });

@@ -2,7 +2,6 @@ import source from '@braid-design-system/source.macro';
 
 import {
   Avatar,
-  Skeleton,
   Column,
   Columns,
   IconCompany,
@@ -62,11 +61,7 @@ export const snippets: Snippets = [
   },
   {
     description: 'Loading',
-    code: source(
-      <Skeleton loading>
-        <Avatar name="Leia Organa" />
-      </Skeleton>,
-    ),
+    code: source(<Avatar name="Leia Organa" loading />),
   },
   {
     description: 'Company',

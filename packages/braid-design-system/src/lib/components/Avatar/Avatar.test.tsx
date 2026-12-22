@@ -342,6 +342,61 @@ describe('Avatar', () => {
       expect(screen.queryByRole('presentation', { hidden: true })).toBeNull();
       expect(screen.getByTestId('avatar').innerHTML).toContain(shimmer);
     });
+
+    it('supports the loading prop without a wrapping Skeleton', () => {
+      const { rerender } = render(
+        <BraidTestProvider>
+          <Avatar name="Leia Organa" loading data={{ testid: 'avatar' }} />
+        </BraidTestProvider>,
+      );
+
+      expect(screen.queryByText('L')).toBeNull();
+      expect(screen.getByTestId('avatar').innerHTML).toContain(shimmer);
+
+      rerender(
+        <BraidTestProvider>
+          <Avatar name="Leia Organa" data={{ testid: 'avatar' }} />
+        </BraidTestProvider>,
+      );
+
+      expect(screen.getByText('L')).toBeInTheDocument();
+      expect(screen.getByTestId('avatar').innerHTML).not.toContain(shimmer);
+    });
+
+    it('shows the same skeleton from the loading prop and a wrapping Skeleton', () => {
+      render(
+        <BraidTestProvider>
+          <Avatar name="Leia Organa" loading data={{ testid: 'prop' }} />
+          <Skeleton loading>
+            <Avatar name="Leia Organa" data={{ testid: 'wrapper' }} />
+          </Skeleton>
+        </BraidTestProvider>,
+      );
+
+      const fromProp = screen.getByTestId('prop');
+      const fromWrapper = screen.getByTestId('wrapper');
+
+      expect(fromProp.className).toBe(fromWrapper.className);
+      expect(fromProp.innerHTML).toBe(fromWrapper.innerHTML);
+    });
+
+    it('stays clickable with the loading prop', () => {
+      const onClick = vi.fn();
+      render(
+        <BraidTestProvider>
+          <Avatar
+            name="Leia Organa"
+            aria-label="Update photo"
+            onClick={onClick}
+            loading
+          />
+        </BraidTestProvider>,
+      );
+
+      screen.getByRole('button', { name: 'Update photo' }).click();
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Size support', () => {

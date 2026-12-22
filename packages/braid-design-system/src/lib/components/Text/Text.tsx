@@ -6,6 +6,7 @@ import { type TextStyleProps, textStyles } from '../../css/typography';
 import { Box } from '../Box/Box';
 import { SuppressSkeleton, useSkeleton } from '../Skeleton/SkeletonContext';
 import { hasSkeletonCopy } from '../Skeleton/hasSkeletonCopy';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 import {
   type TypographyProps,
   Typography,
@@ -39,6 +40,7 @@ export const Text: FC<TextProps> = ({
   );
 
   const { loading } = useSkeleton();
+  const skeletonBlend = useSkeletonBlend();
   const { size, weight, tone, maxLines } = useDefaultTextProps({
     size: sizeProp,
     weight: weightProp,
@@ -66,11 +68,22 @@ export const Text: FC<TextProps> = ({
           {icon}
         </Box>
         <Box
+          component="span"
           position="absolute"
           inset={0}
-          borderRadius="standard"
-          className={skeletonStyles.shimmer}
-        />
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
+          <Box
+            component="span"
+            className={[
+              skeletonStyles.shimmer,
+              skeletonStyles.iconBone,
+              skeletonBlend,
+            ]}
+          />
+        </Box>
       </Box>
     ) : (
       icon
@@ -91,6 +104,7 @@ export const Text: FC<TextProps> = ({
           display={empty ? 'block' : undefined}
           className={[
             skeletonStyles.lineFill,
+            skeletonBlend,
             empty ? skeletonStyles.emptyCopy : undefined,
           ]}
         >

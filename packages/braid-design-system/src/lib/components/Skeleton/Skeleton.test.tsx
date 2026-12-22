@@ -68,9 +68,10 @@ describe('Skeleton', () => {
     const text = getByText('Melbourne');
     const iconBone = text
       .closest('[aria-hidden="true"]')
-      ?.querySelector(`.${styles.shimmer}`);
+      ?.querySelector(`.${styles.iconBone}`);
 
     expect(iconBone).toBeInTheDocument();
+    expect(iconBone).toHaveClass(styles.shimmer);
     expect(iconBone).not.toBe(text);
   });
 
@@ -182,6 +183,24 @@ describe('Skeleton', () => {
     const button = getByRole('button', { hidden: true });
     expect(button).toHaveAttribute('aria-hidden', 'true');
     expect(button).toBeDisabled();
+  });
+
+  it('should only blend bones into tinted surfaces', () => {
+    const { getByText } = render(
+      <BraidTestProvider>
+        <Skeleton loading>
+          <Box background="surface">
+            <Text>Plain</Text>
+          </Box>
+          <Box background="neutralLight">
+            <Text>Tinted</Text>
+          </Box>
+        </Skeleton>
+      </BraidTestProvider>,
+    );
+
+    expect(getByText('Plain')).not.toHaveClass(styles.blendOnLight);
+    expect(getByText('Tinted')).toHaveClass(styles.blendOnLight);
   });
 
   it('should delay visibility on the wrapper without dropping the shimmer', () => {

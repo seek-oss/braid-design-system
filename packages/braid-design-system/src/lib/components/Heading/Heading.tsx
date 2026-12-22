@@ -3,6 +3,7 @@ import type { FC, ReactNode } from 'react';
 import { Box } from '../Box/Box';
 import { SuppressSkeleton, useSkeleton } from '../Skeleton/SkeletonContext';
 import { hasSkeletonCopy } from '../Skeleton/hasSkeletonCopy';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 import {
   type TypographyProps,
   Typography,
@@ -34,6 +35,7 @@ export const Heading: FC<HeadingProps> = ({
   ...typographyProps
 }) => {
   const { loading } = useSkeleton();
+  const skeletonBlend = useSkeletonBlend();
   const empty = loading && !hasSkeletonCopy(children);
   const content = (
     <Typography
@@ -53,6 +55,7 @@ export const Heading: FC<HeadingProps> = ({
           display={empty ? 'block' : undefined}
           className={[
             skeletonStyles.lineFill,
+            skeletonBlend,
             empty ? skeletonStyles.emptyCopy : undefined,
           ]}
         >

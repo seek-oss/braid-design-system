@@ -1,14 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 
-import {
-  Avatar,
-  IconCompany,
-  IconPhotoAdd,
-  Inline,
-  Skeleton,
-  Stack,
-  Text,
-} from '../';
+import { Avatar, IconCompany, IconPhotoAdd, Inline, Stack, Text } from '../';
 import { BackgroundContrastTest } from '../../utils/BackgroundContrastTest';
 
 import * as styles from './Avatar.css';
@@ -120,9 +112,7 @@ export const LoadingSizes: Story = {
     <Inline space="medium" alignY="center">
       {avatarSizes.map((size) => (
         <Stack key={size} space="xsmall" align="center">
-          <Skeleton loading>
-            <Avatar name="Leia Organa" size={size} />
-          </Skeleton>
+          <Avatar name="Leia Organa" size={size} loading />
           <Text size="small">{size}</Text>
         </Stack>
       ))}
@@ -157,9 +147,7 @@ export const Contrast: Story = {
     <Inline space="small" alignY="center">
       <Avatar name="Leia Organa" />
       <Avatar />
-      <Skeleton loading>
-        <Avatar name="Leia Organa" />
-      </Skeleton>
+      <Avatar name="Leia Organa" loading />
     </Inline>
   ),
 };

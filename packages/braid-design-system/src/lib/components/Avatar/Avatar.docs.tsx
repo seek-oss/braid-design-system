@@ -3,7 +3,6 @@ import type { ComponentDocs } from 'site/types';
 
 import {
   Avatar,
-  Skeleton,
   Box,
   Column,
   Columns,
@@ -254,9 +253,9 @@ const docs: ComponentDocs = {
           <Stack space="large">
             <List space="large">
               <Text>
-                While wrapped in a loading{' '}
+                While <Strong>loading</Strong>, or inside a loading{' '}
                 <TextLink href="/components/Skeleton">Skeleton</TextLink>, a
-                bone is shown.
+                skeleton is shown.
               </Text>
               <Text>
                 Otherwise a loaded <Strong>imageUrl</Strong> is shown. If the
@@ -449,18 +448,22 @@ const docs: ComponentDocs = {
       {
         label: 'Loading',
         description: (
-          <Text>
-            Wrap Avatar in a loading{' '}
-            <TextLink href="/components/Skeleton">Skeleton</TextLink> to show a
-            bone in place of the photo, initials, or icon.
-          </Text>
+          <>
+            <Text>
+              While identity data is being fetched, set <Strong>loading</Strong>{' '}
+              to show a skeleton in place of the photo, initials, or icon. This
+              state is not announced. If the avatar is also a control, it
+              remains clickable so someone can add or update a photo before the
+              current image arrives.
+            </Text>
+            <Text>
+              If the content around the avatar is loading too, wrap the whole
+              region in{' '}
+              <TextLink href="/components/Skeleton">Skeleton</TextLink> instead.
+            </Text>
+          </>
         ),
-        Example: () =>
-          source(
-            <Skeleton loading>
-              <Avatar name="Leia Organa" />
-            </Skeleton>,
-          ),
+        Example: () => source(<Avatar name="Leia Organa" loading />),
       },
     ],
     bestPractices: [

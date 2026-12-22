@@ -1,7 +1,7 @@
 import source from '@braid-design-system/source.macro';
 import type { GalleryComponent } from 'site/types';
 
-import { Avatar, IconPhotoAdd, Inline, Skeleton } from '../';
+import { Avatar, IconPhotoAdd, Inline } from '../';
 
 import { photoExampleUrl } from './photoPlaceholder.css';
 
@@ -59,12 +59,7 @@ export const galleryItems: GalleryComponent = {
     },
     {
       label: 'Loading',
-      Example: () =>
-        source(
-          <Skeleton loading>
-            <Avatar name="Leia Organa" />
-          </Skeleton>,
-        ),
+      Example: () => source(<Avatar name="Leia Organa" loading />),
     },
   ],
 };

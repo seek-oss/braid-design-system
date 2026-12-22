@@ -34,6 +34,7 @@ export interface AvatarProps {
   name?: string;
   imageUrl?: string;
   icon?: ReactElement;
+  loading?: boolean;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   tabIndex?: BoxProps['tabIndex'];
   data?: DataAttributeMap;
@@ -137,6 +138,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
       'aria-label': ariaLabel,
       'aria-describedby': ariaDescribedBy,
       size: sizeProp = 'standard',
+      loading: loadingProp = false,
       imageUrl,
       icon,
       onClick,
@@ -147,7 +149,8 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     ref,
   ) => {
     const size = resolveAvatarSize(sizeProp);
-    const { loading } = useSkeleton();
+    const { loading: skeletonLoading } = useSkeleton();
+    const loading = loadingProp || skeletonLoading;
     const focusable = tabIndex != null;
 
     assert(
@@ -227,7 +230,9 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     const borderRadius = avatarSizeToBorderRadius[size];
 
     let a11yProps;
-    if (loading) {
+    // The `loading` prop keeps clickable avatars interactive, so only a wrapping
+    // Skeleton hides the avatar from assistive technology.
+    if (skeletonLoading) {
       a11yProps = { 'aria-hidden': true };
     } else if (clickable) {
       a11yProps = {
@@ -306,7 +311,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
         position="relative"
         cursor={clickable ? 'pointer' : undefined}
         borderRadius={borderRadius}
-        background={colour?.type ?? 'neutralLight'}
+        background={loading ? undefined : (colour?.type ?? 'neutralLight')}
         outline={!clickable && focusable ? 'focus' : undefined}
         className={{
           [styles.size[size]]: true,

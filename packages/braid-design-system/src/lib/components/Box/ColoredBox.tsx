@@ -3,6 +3,7 @@ import { createElement, forwardRef } from 'react';
 import type { Background, BoxShadow } from '../../css/atoms/atomicProperties';
 import { atoms } from '../../css/atoms/atoms';
 import { useBraidTheme } from '../BraidProvider/BraidThemeContext';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 
 import {
   BackgroundProvider,
@@ -70,6 +71,7 @@ export const useColoredBoxClasses = ({
   boxShadow?: ColoredBoxProps['boxShadow'];
 }) => {
   const parentLightness = useBackgroundLightness();
+  const skeletonBlend = useSkeletonBlend();
   const currentBackgroundContext = useBackground();
   const { backgroundLightness } = useBraidTheme();
   const lightnessMap = {
@@ -147,6 +149,9 @@ export const useColoredBoxClasses = ({
     // Set background atoms classes
     if (applyShimmer) {
       classList.push(shimmer);
+      if (skeletonBlend) {
+        classList.push(skeletonBlend);
+      }
     } else {
       classList.push(
         atoms({

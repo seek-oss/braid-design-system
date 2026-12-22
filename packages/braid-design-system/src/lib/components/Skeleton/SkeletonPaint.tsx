@@ -6,6 +6,7 @@ import type { TextProps } from '../Text/Text';
 import { iconSlotSpace } from '../private/iconSlotSpace';
 
 import { SuppressSkeleton } from './SkeletonContext';
+import { useSkeletonBlend } from './useSkeletonBlend';
 
 import * as styles from './Skeleton.css';
 
@@ -24,6 +25,7 @@ export const SkeletonPaint = ({
   iconSize: iconSizeProp = 'standard',
   fitContent = false,
 }: SkeletonPaintProps) => {
+  const blend = useSkeletonBlend();
   let iconShape: 'circle' | 'square' | undefined;
   if (icon === 'circle') {
     iconShape = 'circle';
@@ -37,21 +39,21 @@ export const SkeletonPaint = ({
         flexShrink={0}
         marginRight={iconSlotSpace}
         borderRadius={iconShape === 'circle' ? 'full' : 'standard'}
-        className={[iconSize({ size: iconSizeProp }), styles.shimmer]}
+        className={[iconSize({ size: iconSizeProp }), styles.shimmer, blend]}
       />
       <Box
         minWidth={0}
         height="full"
         overflow="hidden"
         borderRadius="full"
-        className={[styles.shimmer, styles.widthFull]}
+        className={[styles.shimmer, styles.widthFull, blend]}
       />
     </Box>
   ) : (
     <Box
       overflow="hidden"
       borderRadius={borderRadius}
-      className={[styles.typographyBar, styles.shimmer]}
+      className={[styles.typographyBar, styles.shimmer, blend]}
     />
   );
 
@@ -61,7 +63,7 @@ export const SkeletonPaint = ({
         position="relative"
         pointerEvents="none"
         aria-hidden
-        className={fitContent ? styles.fitContent : undefined}
+        className={fitContent ? styles.fitContent : styles.widthFull}
       >
         <Box className={styles.invisibleInFlow}>{children}</Box>
         {paint}

@@ -3,6 +3,7 @@ import { Children, type FC, type ReactNode } from 'react';
 import flattenChildren from '../../utils/flattenChildren';
 import { Box } from '../Box/Box';
 import { SuppressSkeleton, useSkeleton } from '../Skeleton/SkeletonContext';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 import { type StackProps, Stack } from '../Stack/Stack';
 import { type TextProps, Text } from '../Text/Text';
 import type { ReactNodeNoStrings } from '../private/ReactNodeNoStrings';
@@ -113,6 +114,7 @@ export const List: FC<ListProps> = ({
     tone: toneProp,
   });
   const { loading } = useSkeleton();
+  const skeletonBlend = useSkeletonBlend();
 
   const defaultSpace =
     size === 'xsmall' || size === 'small' ? 'xsmall' : 'small';
@@ -167,11 +169,23 @@ export const List: FC<ListProps> = ({
           }
 
           if (loading) {
+            // Holds the real indicator's width so the text doesn't shift.
             indicator = (
-              <Box
-                borderRadius="full"
-                className={[skeletonStyles.shimmer, styles.skeletonBullet]}
-              />
+              <Box position="relative" display="flex" alignItems="center">
+                <Box className={skeletonStyles.invisibleInFlow}>
+                  {indicator}
+                </Box>
+                <Box
+                  position="absolute"
+                  left={0}
+                  borderRadius="full"
+                  className={[
+                    skeletonStyles.shimmer,
+                    styles.skeletonBullet,
+                    skeletonBlend,
+                  ]}
+                />
+              </Box>
             );
           }
 
