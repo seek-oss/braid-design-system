@@ -30,8 +30,11 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 const exactTimeFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
   hourCycle: 'h12',
 });
 
