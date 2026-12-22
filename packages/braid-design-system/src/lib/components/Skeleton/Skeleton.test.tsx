@@ -1,15 +1,6 @@
 import { render } from '@testing-library/react';
 
-import {
-  Badge,
-  Box,
-  Button,
-  Heading,
-  List,
-  Rating,
-  Skeleton,
-  Text,
-} from '..';
+import { Badge, Box, Button, Heading, List, Rating, Skeleton, Text } from '..';
 import { BraidTestProvider } from '../../../test';
 import { IconLocation } from '../icons';
 
