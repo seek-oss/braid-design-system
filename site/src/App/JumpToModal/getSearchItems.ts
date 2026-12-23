@@ -23,6 +23,7 @@ export const searchCategories = [
   'How to',
   'Styles',
   'Logic',
+  'Resources',
 ] as const;
 
 type SearchCategory = (typeof searchCategories)[number];
