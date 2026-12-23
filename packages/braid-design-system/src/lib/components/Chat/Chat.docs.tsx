@@ -892,14 +892,7 @@ const docs: ComponentDocs = {
                 <ChatMessage
                   sender="participant"
                   name="Sam Taylor"
-                  avatar={
-                    <Placeholder
-                      height={32}
-                      width={32}
-                      label="A"
-                      shape="round"
-                    />
-                  }
+                  avatar={<Placeholder height={32} width={32} label="A" />}
                 >
                   <Text>
                     This is a custom <Strong>avatar</Strong>.
