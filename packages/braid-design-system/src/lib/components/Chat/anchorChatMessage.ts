@@ -531,6 +531,7 @@ export const useAnchorChatMessage = (
         nextScroll === pinnedScroll.current &&
         nextContent === pinnedContent.current
       ) {
+        syncAway(slideFrame.current !== 0);
         return;
       }
 
@@ -624,6 +625,7 @@ export const useAnchorChatMessage = (
 
     const observer = new ResizeObserver(pinToEnd);
     observerRef.current = observer;
+    observer.observe(scroller);
 
     // Observes the turns the list rendered before this effect ran. A list
     // registers its turns in its own layout effect, which runs first.
