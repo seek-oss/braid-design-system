@@ -4,6 +4,11 @@ on:
   push:
     branches-ignore:
       - master
+      # changesets/action pushes this temp branch immediately before updating
+      # changeset-release/master to the same commit. Deploying previews for
+      # both races on the same preview folder in gh-pages and fails with
+      # add/add conflicts.
+      - 'changesets-ghcommit-temp/**'
 
 permissions: {}
 
