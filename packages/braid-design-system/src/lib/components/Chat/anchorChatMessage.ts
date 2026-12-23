@@ -439,6 +439,12 @@ export const useAnchorChatMessage = (
         return;
       }
 
+      // Claim the current scroll position so a browser-queued scroll event
+      // from layout clamping (e.g. content shrinking above the new turn
+      // before syncTrailingSpace restores scrollHeight) is not mistaken for
+      // user scrolling before the first animation frame runs.
+      ownedScroll.current = startTop;
+
       const duration = jump ? jumpDuration(distance) : slideDuration(distance);
       // The first callback can be late if the page was busy. Start the clock
       // then, so that delay does not skip the beginning of the slide.

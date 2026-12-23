@@ -11,6 +11,7 @@ import {
   ContentBlock,
 } from '..';
 import { BraidTestProvider } from '../../../test';
+import { BraidTestProviderContext } from '../BraidTestProvider/BraidTestProviderContext';
 import { atoms } from '../../css/atoms/atoms';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
@@ -3004,6 +3005,116 @@ describe('date stamps', () => {
     // Needed scrollHeight is 258 - 40 + 280 = 498; 387.47 + 111 = 498.47 >= 498
     // (offset-based integer math would have set 110px, giving 497.47 -> scrollHeight 497 -> 1px clamp).
     expect(within(log).getByRole('list').style.paddingBottom).toBe('111px');
+  });
+
+  it('does not cancel the top-anchor slide when a browser-clamped scroll event fires before the first frame', () => {
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        const id = nextFrameId++;
+        frames.set(id, cb);
+        return id;
+      });
+    const cafSpy = vi
+      .spyOn(window, 'cancelAnimationFrame')
+      .mockImplementation((id) => {
+        frames.delete(id);
+      });
+
+    try {
+      const conversation = (withReply: boolean) => (
+        <BraidTestProvider>
+          <BraidTestProviderContext.Provider value={false}>
+            <Chat userMessageAnchor="top">
+              <ChatMessageList label="Conversation" type="direct">
+                <ChatMessage sender="user" name="You">
+                  Help me write an ad
+                </ChatMessage>
+                <ChatMessage sender="assistant" name="Assistant">
+                  {withReply ? 'Salary guidance' : 'Salary guidance + buttons'}
+                </ChatMessage>
+                {withReply ? (
+                  <ChatMessage sender="user" name="You">
+                    Check the market
+                  </ChatMessage>
+                ) : null}
+              </ChatMessageList>
+            </Chat>
+          </BraidTestProviderContext.Provider>
+        </BraidTestProvider>
+      );
+
+      const { rerender } = render(conversation(false));
+      const log = screen.getByRole('log', { name: 'Conversation' });
+      const scroller = scrollerFor(log);
+
+      if (!scroller) {
+        throw new Error('ChatMessageList log has no scroll container');
+      }
+
+      let top = 400;
+      let scrollHeight = 900;
+      Object.defineProperty(scroller, 'clientHeight', {
+        configurable: true,
+        get: () => 500,
+      });
+      Object.defineProperty(scroller, 'scrollHeight', {
+        configurable: true,
+        get: () => scrollHeight,
+      });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => top,
+        set: (value: number) => {
+          top = value;
+        },
+      });
+
+      // User scrolls to the bottom, clearing ownedScroll.
+      fireEvent.scroll(scroller);
+
+      // Suggestions unmount (shrinking content, browser clamps scrollTop to 200)
+      // and a new user turn mounts at offsetTop 600; trailing space restores scrollHeight.
+      top = 200;
+      scrollHeight = 1100;
+      rerender(conversation(true));
+
+      const anchorTurn = within(log).getAllByRole('listitem')[2];
+      Object.defineProperty(anchorTurn, 'offsetTop', {
+        configurable: true,
+        get: () => 600,
+      });
+      Object.defineProperty(anchorTurn, 'offsetHeight', {
+        configurable: true,
+        get: () => 40,
+      });
+      Object.defineProperty(anchorTurn, 'offsetParent', {
+        configurable: true,
+        get: () => scroller,
+      });
+
+      // Browser dispatches the queued scroll event at the clamped scrollTop
+      // before the first animation frame runs.
+      fireEvent.scroll(scroller);
+
+      // The slide must still be scheduled and finish below the top fade (600 - 40 = 560).
+      expect(frames.size).toBeGreaterThan(0);
+      act(() => {
+        const [, step] = Array.from(frames.entries())[0];
+        step(0);
+      });
+      act(() => {
+        const [, step] = Array.from(frames.entries())[0];
+        step(1000);
+      });
+
+      expect(top).toBe(560);
+    } finally {
+      rafSpy.mockRestore();
+      cafSpy.mockRestore();
+    }
   });
 
   it('reveals assistant message words smoothly while streaming is enabled on the message', () => {
