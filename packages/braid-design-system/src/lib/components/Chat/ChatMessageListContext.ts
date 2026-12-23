@@ -18,6 +18,10 @@ export interface ChatMessageListContextValue {
   formatTimeStamp: ((date: Date) => string) | undefined;
   formatExactTime: ((date: Date) => string) | undefined;
   formatDayStamp: ((date: Date) => string) | undefined;
+  /**
+   * The current time, refreshed while a recent sent time is showing. Undefined
+   * until mounted, as dates depend on the reader's clock, time zone and locale.
+   */
   now: Date | undefined;
 }
 

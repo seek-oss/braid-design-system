@@ -28,8 +28,8 @@ import {
 import { ChatMessageTurn } from './ChatMessageTurn';
 import {
   getDayKey,
-  isWithinRelativeTimeWindow,
   parseSentDate,
+  relativeTimeWindowMs,
 } from './chatMessageDay';
 import {
   type ChatMessageElement,
@@ -39,7 +39,8 @@ import {
 
 import * as styles from './ChatMessageList.css';
 
-// How often relative sent times ("2m ago") are refreshed while one is showing.
+// How often sent times are refreshed while a recent one is showing, so relative
+// times ("2m ago") stay current, including those from `formatTimeStamp`.
 const relativeTimeRefreshMs = 30 * 1000;
 
 export interface ChatMessageListProps {
@@ -68,13 +69,16 @@ export interface ChatMessageListProps {
    */
   formatDayStamp?: (date: Date) => string;
   /**
-   * Formats the sent time under a turn, in place of the default.
-   * Use it to match a time format shared across the app.
+   * Formats the sent time under a turn, in place of the default: a relative
+   * time within the last 24 hours, and a 12-hour clock after that.
+   * Use it to localise the time, or match a format shared across the app. It is
+   * called again as time passes, so it can return a relative time.
    */
   formatTimeStamp?: (date: Date) => string;
   /**
-   * Formats the exact date and time shown in a tooltip when hovering or
-   * focusing the sent time under a turn, in place of the default.
+   * Formats the exact date and time shown in a tooltip when hovering the sent
+   * time under a turn, in place of the default. Assistive technology reads
+   * this in place of the visible sent time.
    */
   formatExactTime?: (date: Date) => string;
   children: ReactNodeNoStrings;
@@ -137,7 +141,7 @@ export const ChatMessageList = ({
     userMessageAnchor,
     hasFooter,
     translations,
-    setLog,
+    setList,
     updateTurns,
     setStreaming,
   } = chat;
@@ -206,21 +210,16 @@ export const ChatMessageList = ({
 
   const [now, setNow] = useState<Date | undefined>(undefined);
 
+  // Dates are left out until this runs, so server and client markup match. It
+  // runs before paint, and again when a newer message arrives.
   useIsomorphicLayoutEffect(() => {
     setNow(new Date());
   }, [latestSentTime]);
 
-  const hasRecentMessage = useMemo(() => {
-    if (!now || formatTimeStamp) {
-      return false;
-    }
-
-    return groups.some((group) => {
-      const sentDate = parseSentDate(group.sentDate);
-
-      return sentDate ? isWithinRelativeTimeWindow(sentDate, now) : false;
-    });
-  }, [groups, now, formatTimeStamp]);
+  const hasRecentMessage =
+    now !== undefined &&
+    latestSentTime !== undefined &&
+    now.getTime() - latestSentTime < relativeTimeWindowMs;
 
   useEffect(() => {
     if (!hasRecentMessage) {
@@ -276,7 +275,7 @@ export const ChatMessageList = ({
         horizontal axis must stay visible for bled actions.
       */}
       <Box
-        ref={setLog}
+        ref={setList}
         component="ol"
         display="flex"
         flexDirection="column"
@@ -292,7 +291,7 @@ export const ChatMessageList = ({
           {groups.map((group, index) => (
             <ChatMessageDayContext.Provider
               key={group.key ?? index}
-              value={daysStarted[index]}
+              value={now ? daysStarted[index] : null}
             >
               <ChatMessageTurn
                 sender={group.sender}
@@ -301,6 +300,7 @@ export const ChatMessageList = ({
                 sentDate={group.sentDate}
                 onCopy={group.onCopy}
                 onFeedback={group.onFeedback}
+                feedbackKey={group.feedbackKey}
                 isLast={index === lastIndex}
               >
                 {group.messages}

@@ -100,25 +100,25 @@ export const Chat = ({
     `Chat userMessageAnchor of "${userMessageAnchor}" is not valid. It must be "top" or "bottom".`,
   );
 
-  const { awayFromEnd, log, scrollToEnd, setLog, updateTurns } =
+  const { awayFromEnd, list, scrollToEnd, setList, updateTurns } =
     useAnchorChatMessage(scrollerRef);
 
   useIsomorphicLayoutEffect(() => {
     const scroller = scrollerRef.current;
 
-    if (!scroller || !log) {
+    if (!scroller || !list) {
       return;
     }
 
     const syncJumpToLatestPosition = () => {
       const scrollerRect = scroller.getBoundingClientRect();
-      const logRect = log.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
 
-      if (scrollerRect.width === 0 || logRect.width === 0) {
+      if (scrollerRect.width === 0 || listRect.width === 0) {
         return;
       }
 
-      const center = logRect.left - scrollerRect.left + logRect.width / 2;
+      const center = listRect.left - scrollerRect.left + listRect.width / 2;
 
       setJumpToLatestLeft((current) =>
         current !== undefined && Math.abs(current - center) < 0.5
@@ -131,16 +131,16 @@ export const Chat = ({
 
     const observer = new ResizeObserver(syncJumpToLatestPosition);
     observer.observe(scroller);
-    observer.observe(log);
+    observer.observe(list);
 
-    let ancestor = log.parentElement;
+    let ancestor = list.parentElement;
     while (ancestor && ancestor !== scroller) {
       observer.observe(ancestor);
       ancestor = ancestor.parentElement;
     }
 
     return () => observer.disconnect();
-  }, [log]);
+  }, [list]);
 
   const jumpToLatestRef = useRef<HTMLDivElement>(null);
 
@@ -163,7 +163,7 @@ export const Chat = ({
     () => ({
       userMessageAnchor,
       hasFooter,
-      setLog,
+      setList,
       updateTurns,
       setStreaming,
       translations: resolvedTranslations,
@@ -171,7 +171,7 @@ export const Chat = ({
     [
       userMessageAnchor,
       hasFooter,
-      setLog,
+      setList,
       updateTurns,
       setStreaming,
       resolvedTranslations,
@@ -244,9 +244,9 @@ export const Chat = ({
               onClick={() => {
                 scrollToEnd();
                 const target =
-                  log?.lastElementChild instanceof HTMLElement
-                    ? log.lastElementChild
-                    : log;
+                  list?.lastElementChild instanceof HTMLElement
+                    ? list.lastElementChild
+                    : list;
                 target?.focus({ preventScroll: true });
               }}
             />

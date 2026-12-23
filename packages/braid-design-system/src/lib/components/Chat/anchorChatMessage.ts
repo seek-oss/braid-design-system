@@ -19,32 +19,27 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const slideDuration = (distance: number) =>
-  Math.min(700, Math.max(480, Math.abs(distance) * 2.4));
+  Math.min(400, Math.max(250, Math.abs(distance) * 0.8));
 
 // A jump is a direct response to a click, so it runs faster than the ambient
 // slide that follows streamed content.
 const jumpDuration = (distance: number) =>
   Math.min(320, Math.max(200, Math.abs(distance) * 0.5));
 
-const easeInOut = (progress: number) =>
-  progress > 0.5
-    ? 4 * Math.pow(progress - 1, 3) + 1
-    : 4 * Math.pow(progress, 3);
-
-// Starts at full speed, so the list moves on the first frame of a click
-// instead of waiting for the curve to build up.
+// Starts at full speed, so the list moves on the first frame instead of
+// waiting for the curve to build up.
 const easeOut = (progress: number) => 1 - Math.pow(1 - progress, 3);
 
 /**
- * Height of the turns in the log. The log is stretched to the scrollport,
+ * Height of the turns in the list. The list is stretched to the scrollport,
  * so its own size stays put while new turns still fit.
  */
-const measureContent = (log: HTMLElement) => {
+const measureContent = (list: HTMLElement) => {
   let top = Infinity;
   let bottom = -Infinity;
   let count = 0;
 
-  for (const item of Array.from(log.children)) {
+  for (const item of Array.from(list.children)) {
     if (!(item instanceof HTMLElement)) {
       continue;
     }
@@ -79,14 +74,14 @@ export const slackBeyondScroll = (
 };
 
 /**
- * Shift the turns, not the log. A transform on the log becomes scrollable
+ * Shift the turns, not the list. A transform on the list becomes scrollable
  * overflow, which changes the scroll size mid-slide and restarts the animation.
- * The log clips the shifted turns instead.
+ * The list clips the shifted turns instead.
  */
-const setShift = (log: HTMLElement, y: number) => {
+const setShift = (list: HTMLElement, y: number) => {
   const transform = y === 0 ? '' : `translate3d(0, ${y}px, 0)`;
 
-  for (const item of Array.from(log.children)) {
+  for (const item of Array.from(list.children)) {
     if (item instanceof HTMLElement) {
       item.style.transform = transform;
     }
@@ -99,15 +94,15 @@ const jumpToLatestThreshold = 20;
 const distanceFromEnd = (scroller: HTMLElement) =>
   scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
 
-const lastMessage = (log: HTMLElement) => {
-  const messages = log.getElementsByClassName(messageClass);
+const lastMessage = (list: HTMLElement) => {
+  const messages = list.getElementsByClassName(messageClass);
   const message = messages[messages.length - 1];
 
   return message instanceof HTMLElement ? message : null;
 };
 
-const turnAt = (log: HTMLElement, index: number) => {
-  const turn = log.children[index];
+const turnAt = (list: HTMLElement, index: number) => {
+  const turn = list.children[index];
 
   return turn instanceof HTMLElement ? turn : null;
 };
@@ -233,15 +228,15 @@ export const pinTarget = (
  * the end. `awayFromEnd` is that gap, so the list can offer a jump back.
  * `scrollToEnd` returns there and starts following again.
  *
- * The log is registered with `setLog` and its turns with `updateTurns`, both
+ * The list is registered with `setList` and its turns with `updateTurns`, both
  * called by ChatMessageList. Registering state is held here, so pinning starts
- * when the log mounts, even if it mounts after the scroller.
+ * when the list mounts, even if it mounts after the scroller.
  */
 export const useAnchorChatMessage = (
   scrollerRef: RefObject<HTMLElement | null>,
 ) => {
   const inTestProvider = useContext(BraidTestProviderContext);
-  const [log, setLogState] = useState<HTMLElement | null>(null);
+  const [list, setListState] = useState<HTMLElement | null>(null);
   const observeItemsRef = useRef<() => void>(() => {});
   const pinnedScroll = useRef(-1);
   const pinnedContent = useRef(-1);
@@ -273,7 +268,7 @@ export const useAnchorChatMessage = (
   useIsomorphicLayoutEffect(() => {
     const scroller = scrollerRef.current;
 
-    if (!scroller || !log) {
+    if (!scroller || !list) {
       return;
     }
 
@@ -286,18 +281,18 @@ export const useAnchorChatMessage = (
       const currentAnchorIndex = anchorTurnIndexRef.current;
 
       if (currentAnchorIndex === undefined || !hasTrailingAnchor.current) {
-        if (log.style.paddingBottom !== '') {
-          log.style.paddingBottom = '';
+        if (list.style.paddingBottom !== '') {
+          list.style.paddingBottom = '';
         }
         return;
       }
 
-      const anchor = turnAt(log, currentAnchorIndex);
-      const lastTurn = turnAt(log, log.children.length - 1);
+      const anchor = turnAt(list, currentAnchorIndex);
+      const lastTurn = turnAt(list, list.children.length - 1);
 
       if (!anchor || !lastTurn) {
-        if (log.style.paddingBottom !== '') {
-          log.style.paddingBottom = '';
+        if (list.style.paddingBottom !== '') {
+          list.style.paddingBottom = '';
         }
         return;
       }
@@ -320,31 +315,33 @@ export const useAnchorChatMessage = (
       );
 
       if (basePaddingBottom.current === null) {
-        log.style.paddingBottom = '';
-        const computed = Number.parseFloat(getComputedStyle(log).paddingBottom);
+        list.style.paddingBottom = '';
+        const computed = Number.parseFloat(
+          getComputedStyle(list).paddingBottom,
+        );
         basePaddingBottom.current = Number.isFinite(computed) ? computed : 0;
       }
 
       if (desiredPadding <= basePaddingBottom.current) {
-        if (log.style.paddingBottom !== '') {
-          log.style.paddingBottom = '';
+        if (list.style.paddingBottom !== '') {
+          list.style.paddingBottom = '';
         }
         return;
       }
 
       const heightBefore = scroller.clientHeight;
-      log.style.paddingBottom = `${desiredPadding}px`;
+      list.style.paddingBottom = `${desiredPadding}px`;
 
       // If the scroll container itself grew with the padding, it has no fixed
       // height constraint. Clear the padding so the list stays at its natural height.
       if (scroller.clientHeight > heightBefore) {
-        log.style.paddingBottom = '';
+        list.style.paddingBottom = '';
       }
     };
 
     const moveTurns = (y: number) => {
       shift.current = y;
-      setShift(log, y);
+      setShift(list, y);
     };
 
     const writeScroll = (value: number) => {
@@ -358,8 +355,8 @@ export const useAnchorChatMessage = (
       const currentAnchorIndex = anchorTurnIndexRef.current;
       const alignToTop = currentAnchorIndex !== undefined;
       const targetElement = alignToTop
-        ? targetForTurn(turnAt(log, currentAnchorIndex))
-        : lastMessage(log);
+        ? targetForTurn(turnAt(list, currentAnchorIndex))
+        : lastMessage(list);
 
       return pinTarget(
         targetElement ? offsetWithin(targetElement, scroller) : 0,
@@ -443,7 +440,6 @@ export const useAnchorChatMessage = (
       }
 
       const duration = jump ? jumpDuration(distance) : slideDuration(distance);
-      const ease = jump ? easeOut : easeInOut;
       // The first callback can be late if the page was busy. Start the clock
       // then, so that delay does not skip the beginning of the slide.
       let startTime: number | undefined;
@@ -451,7 +447,7 @@ export const useAnchorChatMessage = (
       const step = (now: number) => {
         startTime ??= now;
         const progress = Math.min(1, (now - startTime) / duration);
-        const eased = ease(progress);
+        const eased = easeOut(progress);
         const target = readTarget();
 
         moveTurns(startY * (1 - eased));
@@ -478,7 +474,7 @@ export const useAnchorChatMessage = (
       // Streaming mode: align new turns to the top and do not pin to end as
       // content streams in below.
       if (alignToTop) {
-        const anchor = turnAt(log, currentAnchorIndex);
+        const anchor = turnAt(list, currentAnchorIndex);
         const anchorChanged = anchor !== trackedAnchor.current;
 
         if (hasPinned.current && anchorChanged) {
@@ -488,7 +484,7 @@ export const useAnchorChatMessage = (
         syncTrailingSpace();
 
         pinnedScroll.current = scroller.scrollHeight;
-        pinnedContent.current = measureContent(log);
+        pinnedContent.current = measureContent(list);
 
         if (!hasPinned.current) {
           hasPinned.current = true;
@@ -525,7 +521,7 @@ export const useAnchorChatMessage = (
       syncTrailingSpace();
 
       const nextScroll = scroller.scrollHeight;
-      const nextContent = measureContent(log);
+      const nextContent = measureContent(list);
 
       if (
         nextScroll === pinnedScroll.current &&
@@ -557,7 +553,7 @@ export const useAnchorChatMessage = (
       pinnedScroll.current = nextScroll;
       pinnedContent.current = nextContent;
 
-      const message = lastMessage(log);
+      const message = lastMessage(list);
 
       if (message !== trackedMessage.current) {
         trackedMessage.current = message;
@@ -630,7 +626,7 @@ export const useAnchorChatMessage = (
     // Observes the turns the list rendered before this effect ran. A list
     // registers its turns in its own layout effect, which runs first.
     const observeItems = () => {
-      const currentItems = new Set(Array.from(log.children));
+      const currentItems = new Set(Array.from(list.children));
 
       for (const item of observedItemsRef.current) {
         if (!currentItems.has(item)) {
@@ -662,13 +658,27 @@ export const useAnchorChatMessage = (
       revealFrame.current = 0;
       cancelAnimationFrame(slideFrame.current);
       slideFrame.current = 0;
-      setShift(log, 0);
-      log.style.paddingBottom = '';
-    };
-  }, [inTestProvider, log, scrollerRef]);
+      setShift(list, 0);
+      list.style.paddingBottom = '';
 
-  const setLog = useCallback((node: HTMLElement | null) => {
-    setLogState(node);
+      // The next list is a new conversation, so it opens on its latest message
+      // instead of keeping the position the reader left in this one.
+      pinnedScroll.current = -1;
+      pinnedContent.current = -1;
+      hasPinned.current = false;
+      shift.current = 0;
+      released.current = false;
+      ownedScroll.current = null;
+      trackedMessage.current = null;
+      trackedAnchor.current = null;
+      hasTrailingAnchor.current = false;
+      basePaddingBottom.current = null;
+      readerAtEnd.current = false;
+    };
+  }, [inTestProvider, list, scrollerRef]);
+
+  const setList = useCallback((node: HTMLElement | null) => {
+    setListState(node);
   }, []);
 
   const updateTurns = useCallback((nextAnchorTurnIndex?: number) => {
@@ -679,11 +689,11 @@ export const useAnchorChatMessage = (
 
   return {
     awayFromEnd,
-    log,
+    list,
     scrollToEnd: () => {
       scrollToEnd.current();
     },
-    setLog,
+    setList,
     updateTurns,
   };
 };

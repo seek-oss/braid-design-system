@@ -100,6 +100,27 @@ export const DirectWithoutDates: Story = {
   ),
 };
 
+// Sent as the story renders, so the labels are always "Today" and "now".
+export const RelativeSentTime: Story = {
+  name: 'Relative sent time',
+  render: () => (
+    <Chat>
+      <ChatMessageList label="Recent conversation" type="direct">
+        <ChatMessage
+          sender="participant"
+          name="Alex Nguyen"
+          sentDate={new Date()}
+        >
+          <Text>Can you summarise this role?</Text>
+        </ChatMessage>
+        <ChatMessage sender="user" name="You" sentDate={new Date()}>
+          <Text>Sure, give me a minute.</Text>
+        </ChatMessage>
+      </ChatMessageList>
+    </Chat>
+  ),
+};
+
 export const Group: Story = {
   render: () => (
     <Chat>
@@ -412,6 +433,84 @@ export const FooterSmall: Story = {
   render: () => <FooterExample size="small" />,
 };
 
+export const Streaming: Story = {
+  render: () => (
+    <Chat>
+      <ChatMessageList label="Streaming conversation" type="direct">
+        <ChatMessage sender="user" name="You">
+          <Text>Can you summarise this role?</Text>
+        </ChatMessage>
+        <ChatMessage
+          sender="assistant"
+          name="Assistant"
+          onCopy={() => undefined}
+          onFeedback={() => undefined}
+          streaming
+        >
+          <Text>This is a product designer role, working with the</Text>
+        </ChatMessage>
+      </ChatMessageList>
+    </Chat>
+  ),
+};
+
+const ScrolledUpExample = ({ streaming }: { streaming?: boolean }) => (
+  <Box style={{ height: 320 }}>
+    <Chat>
+      <ChatMessageList label="Conversation" type="group">
+        <ChatMessage sender="participant" name="Alex Nguyen">
+          <Text>I sent you the new role.</Text>
+        </ChatMessage>
+        <ChatMessage
+          sender="assistant"
+          name="Assistant"
+          onCopy={() => undefined}
+          onFeedback={() => undefined}
+        >
+          <Text>
+            This is a product designer role, working with the hiring team on
+            candidate experience.
+          </Text>
+        </ChatMessage>
+        <ChatMessage sender="user" name="You">
+          <Text>Can you summarise the responsibilities?</Text>
+        </ChatMessage>
+        <ChatMessage
+          sender="assistant"
+          name="Assistant"
+          onCopy={() => undefined}
+          onFeedback={() => undefined}
+        >
+          <Text>
+            You will own end-to-end design across search and applications.
+          </Text>
+        </ChatMessage>
+        <ChatMessage sender="user" name="You">
+          <Text>What does the hiring process look like?</Text>
+        </ChatMessage>
+        <ChatMessage sender="participant" name="Alex Nguyen">
+          <Text>There is a portfolio review and a design exercise.</Text>
+        </ChatMessage>
+        {streaming ? (
+          <ChatMessage sender="assistant" name="Assistant" streaming>
+            <Text>The portfolio review comes first, then</Text>
+          </ChatMessage>
+        ) : null}
+      </ChatMessageList>
+    </Chat>
+  </Box>
+);
+
+const scrollToTop: NonNullable<Story['play']> = async ({ canvasElement }) => {
+  const scroller = canvasElement.querySelector<HTMLElement>(
+    `.${scrollDirection.vertical}`,
+  );
+
+  if (scroller) {
+    scroller.scrollTop = 0;
+  }
+};
+
 // Scrolled away from the end, so the jump to latest button shows.
 export const ScrolledUp: Story = {
   name: 'Scrolled up',
@@ -421,54 +520,27 @@ export const ScrolledUp: Story = {
       delay: 300,
     },
   },
-  render: () => (
-    <Box style={{ height: 320 }}>
-      <Chat>
-        <ChatMessageList label="Conversation" type="group">
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            <Text>I sent you the new role.</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>
-              This is a product designer role, working with the hiring team on
-              candidate experience.
-            </Text>
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            <Text>Can you summarise the responsibilities?</Text>
-          </ChatMessage>
-          <ChatMessage
-            sender="assistant"
-            name="Assistant"
-            onCopy={() => undefined}
-            onFeedback={() => undefined}
-          >
-            <Text>
-              You will own end-to-end design across search and applications.
-            </Text>
-          </ChatMessage>
-          <ChatMessage sender="user" name="You">
-            <Text>What does the hiring process look like?</Text>
-          </ChatMessage>
-          <ChatMessage sender="participant" name="Alex Nguyen">
-            <Text>There is a portfolio review and a design exercise.</Text>
-          </ChatMessage>
-        </ChatMessageList>
-      </Chat>
-    </Box>
-  ),
-  play: async ({ canvasElement }) => {
-    const scroller = canvasElement.querySelector<HTMLElement>(
-      `.${scrollDirection.vertical}`,
-    );
+  render: () => <ScrolledUpExample />,
+  play: scrollToTop,
+};
 
-    if (scroller) {
-      scroller.scrollTop = 0;
+// The jump to latest button shows a loader while a reply is streaming.
+export const ScrolledUpWhileStreaming: Story = {
+  name: 'Scrolled up while streaming',
+  parameters: {
+    chromatic: {
+      ...setChromatic({ viewports: ['mobile', 'tablet'] }),
+      delay: 300,
+    },
+  },
+  render: () => <ScrolledUpExample streaming />,
+  play: async (context) => {
+    await scrollToTop(context);
+
+    // Hold the loader on its first frame, so the screenshot is stable.
+    for (const svg of context.canvasElement.querySelectorAll('svg')) {
+      svg.pauseAnimations();
+      svg.setCurrentTime(0);
     }
   },
 };

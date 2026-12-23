@@ -5,7 +5,11 @@ export type ChatMessageSentDate = Date | string | number;
 const millisecondsPerMinute = 60 * 1000;
 const millisecondsPerHour = 60 * millisecondsPerMinute;
 const millisecondsPerDay = 24 * millisecondsPerHour;
-const relativeTimeWindowMs = millisecondsPerDay;
+export const relativeTimeWindowMs = millisecondsPerDay;
+
+// A server clock can run slightly ahead of the reader's, which puts a message
+// that was just sent in the future.
+const clockSkewToleranceMs = millisecondsPerMinute;
 
 const relativeDayFormat = new Intl.RelativeTimeFormat(undefined, {
   numeric: 'auto',
@@ -45,22 +49,23 @@ export const formatExactSentTime = (date: Date): string =>
   exactTimeFormat.format(date);
 
 /**
- * Whether `date` falls within the last 24 hours relative to `now`.
+ * Whether `date` falls within the last 24 hours relative to `now`, allowing for
+ * a sender's clock that is slightly ahead.
  */
-export const isWithinRelativeTimeWindow = (date: Date, now: Date): boolean => {
+const isWithinRelativeTimeWindow = (date: Date, now: Date): boolean => {
   const diffMs = now.getTime() - date.getTime();
 
-  return diffMs >= 0 && diffMs < relativeTimeWindowMs;
+  return diffMs >= -clockSkewToleranceMs && diffMs < relativeTimeWindowMs;
 };
 
 /**
- * The default sent time: a relative time ("now", "2m ago", "3h ago") when `now`
- * is provided and `date` is within the last 24 hours, otherwise a 12-hour clock
- * in the reader's language.
+ * The default sent time: a relative time ("now", "2m ago", "3h ago") when
+ * `date` is within the last 24 hours, otherwise a 12-hour clock in the reader's
+ * language.
  */
-export const formatSentTime = (date: Date, now?: Date): string => {
-  if (now && isWithinRelativeTimeWindow(date, now)) {
-    const diffMs = now.getTime() - date.getTime();
+export const formatSentTime = (date: Date, now: Date): string => {
+  if (isWithinRelativeTimeWindow(date, now)) {
+    const diffMs = Math.max(0, now.getTime() - date.getTime());
     const minutes = Math.floor(diffMs / millisecondsPerMinute);
 
     if (minutes === 0) {
@@ -124,7 +129,7 @@ const titleCase = (text: string) =>
 /**
  * "Today" or "Yesterday" for the current and previous local day, otherwise a date in the reader's locale.
  */
-export const formatDayLabel = (date: Date, now: Date = new Date()): string => {
+export const formatDayLabel = (date: Date, now: Date): string => {
   const daysAgo = dayNumber(now) - dayNumber(date);
 
   if (daysAgo === 0 || daysAgo === 1) {

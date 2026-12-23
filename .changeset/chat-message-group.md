@@ -7,11 +7,12 @@ new:
   - Chat
   - ChatMessage
   - ChatMessageList
+  - ChatStreamReveal
 ---
 
-**Chat, ChatMessage, ChatMessageList:** Add components
+**Chat, ChatMessage, ChatMessageList, ChatStreamReveal:** Add components
 
-A conversation list for messages between the user, other participants, an assistant, and system updates. Supports `direct` and `group` conversation types, automatic turn grouping, `standard` (default) and `small` sizes, optional avatars, day stamps and sent times, copy and feedback actions on assistant turns, and customisable translations and date/time formatting.
+A conversation list for messages between the user, other participants, an assistant, and system updates. Supports `direct` and `group` conversation types, automatic turn grouping, `standard` (default) and `small` sizes, optional avatars, day stamps and sent times, copy and feedback actions on assistant turns, and customisable translations and date/time formatting. Use `ChatStreamReveal` to reveal streamed text inside custom message content.
 
 **EXAMPLE USAGE:**
 

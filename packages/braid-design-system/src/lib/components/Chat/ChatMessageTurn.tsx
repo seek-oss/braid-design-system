@@ -53,6 +53,8 @@ interface ChatMessageTurnProps {
   sentDate?: ChatMessageSentDate;
   onCopy?: () => void | Promise<void>;
   onFeedback?: (feedback: ChatMessageFeedback | undefined) => void;
+  /** Identifies the message `onFeedback` is for. */
+  feedbackKey?: string | null;
   isLast?: boolean;
   children: ReactNode;
 }
@@ -99,12 +101,20 @@ export const ChatMessageTurn = ({
   sentDate,
   onCopy,
   onFeedback,
+  feedbackKey,
   isLast = false,
   children,
 }: ChatMessageTurnProps) => {
   const list = useContext(ChatMessageListContext);
   const dayStarted = useContext(ChatMessageDayContext);
-  const [feedback, setFeedback] = useState<ChatMessageFeedback>();
+  const [response, setResponse] = useState<{
+    messageKey: string | null | undefined;
+    feedback: ChatMessageFeedback | undefined;
+  }>();
+  // A later message can join the turn and take over its feedback buttons, so a
+  // response only applies to the message it was given for.
+  const feedback =
+    response?.messageKey === feedbackKey ? response?.feedback : undefined;
   const [copied, setCopied] = useState(false);
   const copiedTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -225,13 +235,13 @@ export const ChatMessageTurn = ({
   const selectFeedback = (value: ChatMessageFeedback) => {
     const nextFeedback = feedback === value ? undefined : value;
 
-    setFeedback(nextFeedback);
+    setResponse({ messageKey: feedbackKey, feedback: nextFeedback });
     onFeedback?.(nextFeedback);
   };
 
   let sentTimeLabel: string | undefined;
 
-  if (showSent && date) {
+  if (showSent && date && now) {
     sentTimeLabel = formatTimeStamp
       ? formatTimeStamp(date)
       : formatSentTime(date, now);
@@ -311,6 +321,10 @@ export const ChatMessageTurn = ({
     </DefaultTextPropsProvider>
   );
 
+  // The visible time is hidden from assistive technology, and the exact time
+  // is read instead. A relative time would otherwise be announced by the log
+  // each time it changes, and a focusable tooltip trigger would add a tab
+  // stop for every turn. The tooltip still shows on hover or tap.
   let sentTimeRow: ReactNode = null;
 
   if (sentTime && date) {
@@ -326,11 +340,14 @@ export const ChatMessageTurn = ({
               component="time"
               dateTime={date.toISOString()}
               display="inlineBlock"
-              outline="focus"
-              borderRadius="standard"
               {...triggerProps}
+              tabIndex={undefined}
+              aria-describedby={undefined}
             >
-              {sentTime}
+              <Box component="span" aria-hidden>
+                {sentTime}
+              </Box>
+              <HiddenVisually>{exactTimeLabel}</HiddenVisually>
             </Box>
           )}
         </TooltipRenderer>
@@ -338,6 +355,7 @@ export const ChatMessageTurn = ({
     ) : (
       <Box
         component="time"
+        aria-live="off"
         dateTime={date.toISOString()}
         className={styles.sentRow}
       >
@@ -427,10 +445,10 @@ export const ChatMessageTurn = ({
   const messageStackSize = size === 'small' ? 'large' : 'xlarge';
   let dayStampLabel: string | undefined;
 
-  if (dayStarted) {
+  if (dayStarted && now) {
     dayStampLabel = formatDayStamp
       ? formatDayStamp(dayStarted)
-      : formatDayLabel(dayStarted);
+      : formatDayLabel(dayStarted, now);
   }
   const showDayStamp = Boolean(dayStarted && dayStampLabel);
 

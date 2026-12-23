@@ -32,7 +32,6 @@ export const jumpToLatest = style({
   left: fallbackVar(jumpToLatestLeft, '50%'),
   bottom: vars.space.medium,
   transform: 'translateX(-50%)',
-  pointerEvents: 'auto',
   '@media': {
     'screen and (prefers-reduced-motion: reduce)': {
       transition: 'none',

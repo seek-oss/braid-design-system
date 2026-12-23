@@ -255,7 +255,7 @@ const IncomingConversation = () => {
           </Button>
         </Box>
         <Text tone="secondary" size="small">
-          (Adds a message every two seconds, then start again)
+          (Adds a message every two seconds, then starts again)
         </Text>
       </Box>
       <Box style={{ height: 280 }} {...hoverProps}>
@@ -542,7 +542,7 @@ const docs: ComponentDocs = {
       assistant.
     </Text>
   ),
-  subComponents: ['ChatMessageList', 'ChatMessage'],
+  subComponents: ['ChatMessageList', 'ChatMessage', 'ChatStreamReveal'],
   Example: () =>
     source(
       <Chat>
@@ -587,6 +587,11 @@ const docs: ComponentDocs = {
         <Strong>name</Strong> so the sender is read at the start of the item,
         including when the name is not shown. A <Strong>system</Strong> message
         has no name.
+      </Text>
+      <Text>
+        The visible sent time is hidden from assistive technology, and the exact
+        date and time is read at the end of the turn instead. Sent times are not
+        tab stops, so relative times are not announced each time they change.
       </Text>
       <Text>
         Copy and feedback are buttons on an assistant turn, after its content.
@@ -662,7 +667,7 @@ const docs: ComponentDocs = {
             <Stack space="medium">
               <Heading level="4">
                 <TitleLink label="direct-conversation">
-                  &rdquo;direct&ldquo;
+                  &ldquo;direct&rdquo;
                 </TitleLink>
               </Heading>
               <Text>
@@ -704,7 +709,7 @@ const docs: ComponentDocs = {
             <Stack space="medium">
               <Heading level="4">
                 <TitleLink label="group-conversation">
-                  &rdquo;group&ldquo;
+                  &ldquo;group&rdquo;
                 </TitleLink>
               </Heading>
               <Text>
@@ -775,6 +780,13 @@ const docs: ComponentDocs = {
               <Strong>participant</Strong> turn, and adds a day stamp to the
               first turn of each day. The stamp reads Today, Yesterday or the
               date, in the reader&rsquo;s locale.
+            </Text>
+            <Text>
+              Within the last 24 hours the time is relative, such as
+              &ldquo;now&rdquo;, &ldquo;2m ago&rdquo; or &ldquo;3h ago&rdquo;,
+              and stays up to date while the conversation is open. After that,
+              it is shown on a 12-hour clock. Hover the time to see the exact
+              date and time in a tooltip.
             </Text>
 
             <Text icon={<IconLanguage />} tone="promote">
@@ -999,7 +1011,7 @@ const docs: ComponentDocs = {
                 with different names are separate turns. Ensure the{' '}
                 <Strong>type</Strong> on the list is set to{' '}
                 <TextLink href="#group-conversation">
-                  &rdquo;group&ldquo;
+                  &ldquo;group&rdquo;
                 </TextLink>
                 .
               </Text>
@@ -1214,12 +1226,18 @@ const docs: ComponentDocs = {
         description: (
           <Stack space="large">
             <Text>
-              By default, the day stamp uses the reader&rsquo;s locale, and the
-              sent time uses a 12-hour clock. Pass{' '}
+              By default, the day stamp, exact time and 12-hour clock use the
+              reader&rsquo;s locale. Relative times, such as &ldquo;2m
+              ago&rdquo;, are always in English. Pass{' '}
               <Strong>formatDayStamp</Strong>, <Strong>formatTimeStamp</Strong>,
               and <Strong>formatExactTime</Strong> to{' '}
               <Strong>ChatMessageList</Strong> to match a format your app
               already uses.
+            </Text>
+            <Text>
+              <Strong>formatTimeStamp</Strong> replaces both the relative time
+              and the 12-hour clock. It is called again as time passes, so it
+              can return a localised relative time.
             </Text>
             <Text tone="promote" id="translations">
               <IconLanguage title="Translation hint" titleId="translations" />{' '}

@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 
 import {
   Box,
@@ -15,7 +17,7 @@ import { Badge } from '../Badge/Badge';
 import { Text } from '../Text/Text';
 import { containerPrefix } from '../private/Announcement/Announcement';
 
-import { getDayKey } from './chatMessageDay';
+import { formatExactSentTime, getDayKey } from './chatMessageDay';
 
 import { textSizeTrimmed, tone } from '../../css/typography.css';
 import { size as avatarSizes } from '../Avatar/Avatar.css';
@@ -203,6 +205,36 @@ describe('ChatMessageList', () => {
     rerender(conversation(4));
 
     expect(top).toBe(480);
+  });
+
+  it('opens a different conversation on its latest message', () => {
+    const conversation = (id: string) => (
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList key={id} label={id} type="direct">
+            <ChatMessage sender="user" name="You">
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>
+    );
+    const { rerender } = render(conversation('First'));
+    const scroller = scrollerFor(screen.getByRole('log'))!;
+    let scrollHeight = 1000;
+
+    Object.defineProperty(scroller, 'clientHeight', { value: 200 });
+    Object.defineProperty(scroller, 'scrollHeight', {
+      get: () => scrollHeight,
+    });
+
+    // The reader scrolls up, then opens a shorter conversation.
+    scroller.scrollTop = 100;
+    fireEvent.scroll(scroller);
+    scrollHeight = 600;
+    rerender(conversation('Second'));
+
+    expect(scroller.scrollTop).toBe(400);
   });
 
   it('opens a message taller than the list at its top', () => {
@@ -1069,7 +1101,9 @@ describe('turns', () => {
 
     expect(screen.getByText('Alex Nguyen')).toHaveClass(textSizeTrimmed.small);
     expect(
-      document.querySelector(`.${CSS.escape(sentRow)} time`)?.firstElementChild,
+      document.querySelector(
+        `.${CSS.escape(sentRow)} time [aria-hidden="true"]`,
+      )?.firstElementChild,
     ).toHaveClass(textSizeTrimmed.small);
     expect(
       screen.getByText('Alex Nguyen joined the conversation.'),
@@ -1098,7 +1132,9 @@ describe('turns', () => {
 
     expect(screen.getByText('Alex Nguyen')).toHaveClass(textSizeTrimmed.xsmall);
     expect(
-      document.querySelector(`.${CSS.escape(sentRow)} time`)?.firstElementChild,
+      document.querySelector(
+        `.${CSS.escape(sentRow)} time [aria-hidden="true"]`,
+      )?.firstElementChild,
     ).toHaveClass(textSizeTrimmed.xsmall);
     expect(
       screen.getByText('Alex Nguyen joined the conversation.'),
@@ -1681,6 +1717,44 @@ describe('ChatMessage', () => {
       screen.getByRole('button', { name: 'Good response' }),
     ).toHaveAttribute('aria-pressed', 'false');
     expect(onFeedback).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('clears the feedback response when a later message takes over the turn', () => {
+    const conversation = (hasFollowUp: boolean) => (
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage
+              key="first"
+              sender="assistant"
+              name="Assistant"
+              onFeedback={() => undefined}
+            >
+              <Text>First</Text>
+            </ChatMessage>
+            {hasFollowUp ? (
+              <ChatMessage
+                key="second"
+                sender="assistant"
+                name="Assistant"
+                onFeedback={() => undefined}
+              >
+                <Text>Second</Text>
+              </ChatMessage>
+            ) : null}
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>
+    );
+    const { rerender } = render(conversation(false));
+    const positive = screen.getByRole('button', { name: 'Good response' });
+
+    fireEvent.click(positive);
+    rerender(conversation(false));
+    expect(positive).toHaveAttribute('aria-pressed', 'true');
+
+    rerender(conversation(true));
+    expect(positive).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('does not render text for the message', () => {
@@ -2303,20 +2377,37 @@ describe('date stamps', () => {
         `time[datetime="${twentyFourHoursAgo.toISOString()}"]`,
       );
 
+      // The visible time is hidden from assistive technology and is not a tab
+      // stop, so the exact time is read instead of a relative time that
+      // changes while the conversation is open.
       expect(justNowEl).toHaveTextContent(relativeFormat.format(0, 'second'));
-      expect(justNowEl).toHaveAttribute('aria-describedby');
+      expect(justNowEl).not.toHaveAttribute('tabindex');
+      expect(justNowEl).not.toHaveAttribute('aria-describedby');
+      expect(
+        justNowEl?.querySelector('[aria-hidden="true"]'),
+      ).toHaveTextContent(relativeFormat.format(0, 'second'));
+      expect(justNowEl).toHaveTextContent(formatExactSentTime(justNow));
       expect(twoMinutesAgoEl).toHaveTextContent(
         relativeFormat.format(-2, 'minute'),
       );
-      expect(twoMinutesAgoEl).toHaveAttribute('aria-describedby');
+      expect(twoMinutesAgoEl).not.toHaveAttribute('tabindex');
+      expect(twoMinutesAgoEl).toHaveTextContent(
+        formatExactSentTime(twoMinutesAgo),
+      );
       expect(threeHoursAgoEl).toHaveTextContent(
         relativeFormat.format(-3, 'hour'),
       );
-      expect(threeHoursAgoEl).toHaveAttribute('aria-describedby');
+      expect(threeHoursAgoEl).not.toHaveAttribute('tabindex');
+      expect(threeHoursAgoEl).toHaveTextContent(
+        formatExactSentTime(threeHoursAgo),
+      );
       expect(twentyFourHoursAgoEl).toHaveTextContent(
         /\d{1,2}:\d{2}\s?(AM|PM)/i,
       );
-      expect(twentyFourHoursAgoEl).toHaveAttribute('aria-describedby');
+      expect(twentyFourHoursAgoEl).not.toHaveAttribute('tabindex');
+      expect(twentyFourHoursAgoEl).toHaveTextContent(
+        formatExactSentTime(twentyFourHoursAgo),
+      );
     } finally {
       vi.useRealTimers();
     }
@@ -2373,7 +2464,104 @@ describe('date stamps', () => {
     }
   });
 
-  it('adds a tooltip to the sent time when formatExactTime is provided', () => {
+  it('treats a sent date slightly ahead of the clock as now, and keeps it current', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-23T10:05:00'));
+    const slightlyAhead = new Date('2026-10-23T10:05:05');
+
+    try {
+      render(
+        <BraidTestProvider>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage sender="user" name="You" sentDate={slightlyAhead}>
+                <Text>Hello</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      const sent = document.querySelector(
+        `time[datetime="${slightlyAhead.toISOString()}"]`,
+      );
+
+      expect(sent).toHaveTextContent('now');
+      // The visible time is hidden, so the log does not announce each change,
+      // and it does not add a tab stop.
+      expect(sent?.querySelector('[aria-hidden="true"]')).toHaveTextContent(
+        'now',
+      );
+      expect(sent).not.toHaveAttribute('tabindex');
+
+      act(() => {
+        vi.advanceTimersByTime(3 * 60 * 1000);
+      });
+
+      expect(sent).toHaveTextContent('2m ago');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('refreshes a relative time from formatTimeStamp', () => {
+    vi.useFakeTimers();
+    const sentDate = new Date('2026-10-23T10:05:00');
+    vi.setSystemTime(sentDate);
+
+    try {
+      render(
+        <BraidTestProvider>
+          <Chat>
+            <ChatMessageList
+              label="Conversation"
+              type="direct"
+              formatTimeStamp={(date) =>
+                `${Math.floor((Date.now() - date.getTime()) / 60000)} min`
+              }
+            >
+              <ChatMessage sender="user" name="You" sentDate={sentDate}>
+                <Text>Hello</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      const sent = document.querySelector(
+        `time[datetime="${sentDate.toISOString()}"]`,
+      );
+
+      expect(sent).toHaveTextContent('0 min');
+
+      act(() => {
+        vi.advanceTimersByTime(3 * 60 * 1000);
+      });
+
+      expect(sent).toHaveTextContent('3 min');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves dates out of server markup, as they depend on the reader', () => {
+    const html = renderToString(
+      <BraidTestProvider>
+        <Chat>
+          <ChatMessageList label="Conversation" type="direct">
+            <ChatMessage sender="user" name="You" sentDate={sentAt}>
+              <Text>Hello</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>
+      </BraidTestProvider>,
+    );
+
+    expect(html).toContain('Hello');
+    expect(html).not.toContain('<time');
+  });
+
+  it('adds a hover tooltip to the sent time when formatExactTime is provided', async () => {
     const formatExactTime = vi.fn(() => '9 Mar 2020, 9:41 am');
 
     render(
@@ -2397,8 +2585,19 @@ describe('date stamps', () => {
     );
 
     expect(formatExactTime).toHaveBeenCalledWith(sentAt);
-    expect(sent).toHaveAttribute('tabindex', '0');
-    expect(sent).toHaveAttribute('aria-describedby');
+    // Not a tab stop, as there would be one for every turn. The exact time is
+    // read by assistive technology instead.
+    expect(sent).not.toHaveAttribute('tabindex');
+    expect(sent).not.toHaveAttribute('aria-describedby');
+    expect(
+      within(sent as HTMLElement).getByText('9 Mar 2020, 9:41 am'),
+    ).toBeInTheDocument();
+
+    await userEvent.hover(sent as HTMLElement);
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      '9 Mar 2020, 9:41 am',
+    );
   });
 
   it('shows the sent time on a 12-hour clock by default', () => {
@@ -2896,7 +3095,7 @@ describe('date stamps', () => {
     expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
   });
 
-  it('reveals words via ChatStreamReveal inside a custom variant ChatMessage', () => {
+  it('reveals words via ChatStreamReveal inside an embed ChatMessage', () => {
     const { rerender } = render(
       <BraidTestProvider>
         <Chat>
@@ -2943,7 +3142,7 @@ describe('date stamps', () => {
     expect(assistantTurn.querySelectorAll(`.${streamingWord}`)).toHaveLength(0);
   });
 
-  it('does not double-wrap words when ChatStreamReveal is nested directly inside a message variant ChatMessage', () => {
+  it('does not double-wrap words when ChatStreamReveal is nested directly inside a text ChatMessage', () => {
     render(
       <BraidTestProvider>
         <Chat>
@@ -3073,10 +3272,10 @@ describe('Chat', () => {
     ).toThrow(/inside a Chat/);
   });
 
-  it('puts data attributes on the scroller', () => {
+  it('puts data attributes on the root element', () => {
     render(
       <BraidTestProvider>
-        <Chat data={{ testid: 'scroller' }}>
+        <Chat data={{ testid: 'chat' }}>
           <ChatMessageList label="Conversation" type="group">
             <ChatMessage sender="user" name="You">
               Hello
@@ -3086,7 +3285,7 @@ describe('Chat', () => {
       </BraidTestProvider>,
     );
 
-    expect(screen.getByTestId('scroller')).toContainElement(
+    expect(screen.getByTestId('chat')).toContainElement(
       screen.getByRole('log'),
     );
   });

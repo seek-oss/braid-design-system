@@ -9,8 +9,8 @@ export type UserMessageAnchor = (typeof validUserMessageAnchors)[number];
 export interface ChatContextValue {
   userMessageAnchor: UserMessageAnchor;
   hasFooter: boolean;
-  /** Given to the ChatMessageList log element so Chat can measure it. */
-  setLog: (log: HTMLElement | null) => void;
+  /** Ref for the ChatMessageList `ol` element, so Chat can measure its turns. */
+  setList: (list: HTMLElement | null) => void;
   /**
    * Called by ChatMessageList when its turns or anchor change, so Chat
    * can pin the latest message again.

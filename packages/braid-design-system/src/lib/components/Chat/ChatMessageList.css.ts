@@ -3,7 +3,7 @@ import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '../../themes/vars.css';
 
 /**
- * Stretch the log to the scrollport so a short conversation sits at the end.
+ * Stretch the list to the scrollport so a short conversation sits at the end.
  * Clip only the block axis: the slide in `anchorChatMessage` needs that clip,
  * while bled actions can still extend sideways into the space around the list.
  * Small vertical padding keeps Capsize-trimmed text from clipping at the top

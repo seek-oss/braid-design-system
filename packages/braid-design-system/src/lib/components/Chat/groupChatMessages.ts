@@ -26,6 +26,8 @@ export interface ChatMessageGroup {
   sentDate?: ChatMessageSentDate;
   onCopy?: ChatMessageProps['onCopy'];
   onFeedback?: ChatMessageProps['onFeedback'];
+  /** Key of the message `onFeedback` came from, so a response stays with it. */
+  feedbackKey?: string | null;
   messages: ChatMessageElement[];
 }
 
@@ -102,6 +104,7 @@ export const groupChatMessages = (
 
     if (onFeedback !== undefined) {
       group.onFeedback = onFeedback;
+      group.feedbackKey = message.key;
     }
 
     group.messages.push(message);
