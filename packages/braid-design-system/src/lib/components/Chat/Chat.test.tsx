@@ -93,17 +93,18 @@ describe('ChatMessageList', () => {
     );
 
     const log = screen.getByRole('log', { name: 'Conversation' });
+    const list = within(log).getByRole('list');
 
-    expect(log.tagName).toBe('OL');
-    expect(log).toHaveClass(
+    expect(list.tagName).toBe('OL');
+    expect(log).toHaveClass(...classNamesFor({ outline: 'focus' }));
+    expect(log).toHaveAttribute('tabindex', '0');
+    expect(list).toHaveClass(
       ...classNamesFor({
         gap: 'xlarge',
-        outline: 'focus',
       }),
       messages,
     );
-    expect(log).toHaveAttribute('tabindex', '0');
-    expect(within(log).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     expect(scrollerFor(log)).toHaveClass(
       ...classNamesFor({ height: 'full' }),
       scrollDirection.vertical,
@@ -442,7 +443,9 @@ describe('ChatMessageList', () => {
     expect(jump().parentElement).toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest, jumpToLatestHidden);
     expect(document.activeElement).toBe(
-      screen.getByRole('log', { name: 'Conversation' }).lastElementChild,
+      within(
+        screen.getByRole('log', { name: 'Conversation' }),
+      ).getByRole('list').lastElementChild,
     );
 
     height = 1120;
@@ -2484,13 +2487,15 @@ describe('date stamps', () => {
 
     const { rerender } = render(conversation('bottom'));
 
-    const log = screen.getByRole('log', { name: 'Conversation' });
+    const list = within(
+      screen.getByRole('log', { name: 'Conversation' }),
+    ).getByRole('list');
 
-    expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexEnd' }));
+    expect(list).toHaveClass(...classNamesFor({ justifyContent: 'flexEnd' }));
 
     rerender(conversation('top'));
 
-    expect(log).toHaveClass(...classNamesFor({ justifyContent: 'flexStart' }));
+    expect(list).toHaveClass(...classNamesFor({ justifyContent: 'flexStart' }));
   });
 
   it('only reserves trailing space with userMessageAnchor top after a new turn arrives in a constrained container', () => {
@@ -2532,7 +2537,8 @@ describe('date stamps', () => {
     });
 
     // Initial static render keeps its natural height (no trailing padding).
-    expect(log.style.paddingBottom).toBe('');
+    const list = within(log).getByRole('list');
+    expect(list.style.paddingBottom).toBe('');
 
     // A new turn arrives in a height-constrained container.
     rerender(conversation('Tell me more'));
@@ -2550,7 +2556,7 @@ describe('date stamps', () => {
 
     rerender(conversation('Tell me more'));
 
-    expect(log.style.paddingBottom).toBe('200px');
+    expect(list.style.paddingBottom).toBe('200px');
   });
 
   it('does not inflate an unconstrained container with trailing space with userMessageAnchor top', () => {
@@ -2747,7 +2753,7 @@ describe('date stamps', () => {
 
     // Needed scrollHeight is 258 - 40 + 280 = 498; 387.47 + 111 = 498.47 >= 498
     // (offset-based integer math would have set 110px, giving 497.47 -> scrollHeight 497 -> 1px clamp).
-    expect(log.style.paddingBottom).toBe('111px');
+    expect(within(log).getByRole('list').style.paddingBottom).toBe('111px');
   });
 
   it('reveals assistant message words smoothly while streaming is enabled on the message', () => {
@@ -3132,8 +3138,9 @@ describe('Chat', () => {
     );
 
     const log = screen.getByRole('log');
+    const list = within(log).getByRole('list');
     expect(log).toBeInTheDocument();
-    expect(log).toHaveClass(messagesWithFooter.standard);
+    expect(list).toHaveClass(messagesWithFooter.standard);
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 
@@ -3150,10 +3157,9 @@ describe('Chat', () => {
       </BraidTestProvider>,
     );
 
-    expect(screen.getByRole('log')).not.toHaveClass(
-      messagesWithFooter.standard,
-    );
-    expect(screen.getByRole('log')).not.toHaveClass(messagesWithFooter.small);
+    const list = within(screen.getByRole('log')).getByRole('list');
+    expect(list).not.toHaveClass(messagesWithFooter.standard);
+    expect(list).not.toHaveClass(messagesWithFooter.small);
   });
 
   it('reduces footer spacing to large in a small list', () => {
@@ -3177,8 +3183,8 @@ describe('Chat', () => {
       </BraidTestProvider>,
     );
 
-    const log = screen.getByRole('log');
-    expect(log).toHaveClass(messagesWithFooter.small);
-    expect(log).not.toHaveClass(messagesWithFooter.standard);
+    const list = within(screen.getByRole('log')).getByRole('list');
+    expect(list).toHaveClass(messagesWithFooter.small);
+    expect(list).not.toHaveClass(messagesWithFooter.standard);
   });
 });

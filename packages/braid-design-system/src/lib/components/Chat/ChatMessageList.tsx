@@ -249,50 +249,56 @@ export const ChatMessageList = ({
   );
 
   return (
-    /*
-      Small vertical padding keeps Capsize-trimmed text from clipping against
-      the block-axis clip. The clip is set in the stylesheet, since the
-      horizontal axis must stay visible for bled actions.
-    */
     <Box
-      ref={setLog}
-      component="ol"
-      display="flex"
-      flexDirection="column"
-      flexGrow={1}
-      justifyContent={userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'}
-      gap={size === 'small' ? 'large' : 'xlarge'}
-      outline="focus"
-      className={[
-        styles.messages,
-        hasFooter ? styles.messagesWithFooter[size] : undefined,
-      ]}
       role="log"
       aria-label={label}
       aria-busy={isBusy || undefined}
       tabIndex={0}
+      outline="focus"
+      display="flex"
+      flexDirection="column"
+      flexGrow={1}
       {...buildDataAttributes({ data, validateRestProps: restProps })}
     >
-      <ChatMessageListContext.Provider value={context}>
-        {groups.map((group, index) => (
-          <ChatMessageDayContext.Provider
-            key={group.key ?? index}
-            value={daysStarted[index]}
-          >
-            <ChatMessageTurn
-              sender={group.sender}
-              name={group.name}
-              avatar={group.avatar}
-              sentDate={group.sentDate}
-              onCopy={group.onCopy}
-              onFeedback={group.onFeedback}
-              isLast={index === lastIndex}
+      {/*
+        Small vertical padding keeps Capsize-trimmed text from clipping against
+        the block-axis clip. The clip is set in the stylesheet, since the
+        horizontal axis must stay visible for bled actions.
+      */}
+      <Box
+        ref={setLog}
+        component="ol"
+        display="flex"
+        flexDirection="column"
+        flexGrow={1}
+        justifyContent={userMessageAnchor === 'top' ? 'flexStart' : 'flexEnd'}
+        gap={size === 'small' ? 'large' : 'xlarge'}
+        className={[
+          styles.messages,
+          hasFooter ? styles.messagesWithFooter[size] : undefined,
+        ]}
+      >
+        <ChatMessageListContext.Provider value={context}>
+          {groups.map((group, index) => (
+            <ChatMessageDayContext.Provider
+              key={group.key ?? index}
+              value={daysStarted[index]}
             >
-              {group.messages}
-            </ChatMessageTurn>
-          </ChatMessageDayContext.Provider>
-        ))}
-      </ChatMessageListContext.Provider>
+              <ChatMessageTurn
+                sender={group.sender}
+                name={group.name}
+                avatar={group.avatar}
+                sentDate={group.sentDate}
+                onCopy={group.onCopy}
+                onFeedback={group.onFeedback}
+                isLast={index === lastIndex}
+              >
+                {group.messages}
+              </ChatMessageTurn>
+            </ChatMessageDayContext.Provider>
+          ))}
+        </ChatMessageListContext.Provider>
+      </Box>
     </Box>
   );
 };
