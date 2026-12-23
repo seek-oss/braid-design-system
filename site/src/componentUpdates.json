@@ -5895,5 +5895,50 @@
         "summary": "**Tabs:** Update selected indicator width when tab size changes\n\nFixes an issue where the selected tab indicator would not resize or reposition when a tab's dimensions changed after initial render (e.g. an async `Badge` appearing on a tab)."
       }
     ]
+  },
+  {
+    "version": "34.13.0",
+    "updates": [
+      {
+        "updated": [
+          "Avatar"
+        ],
+        "summary": "**Avatar:** Render surface keyline using `outline` instead of `border` so it does not shrink the inner content box"
+      },
+      {
+        "new": [
+          "Chat",
+          "ChatMessage",
+          "ChatMessageList",
+          "ChatStreamReveal"
+        ],
+        "summary": "**Chat, ChatMessage, ChatMessageList, ChatStreamReveal:** Add components\n\nA conversation list for messages between the user, other participants, an assistant, and system updates. Supports `direct` and `group` conversation types, automatic turn grouping, `standard` (default) and `small` sizes, optional avatars, day stamps and sent times, copy and feedback actions on assistant turns, and customisable translations and date/time formatting. Use `ChatStreamReveal` to reveal streamed text inside custom message content.\n\n**EXAMPLE USAGE:**\n\n```jsx\nimport {\n  Chat,\n  ChatMessage,\n  ChatMessageList,\n  Text,\n} from 'braid-design-system';\n\n<Chat>\n  <ChatMessageList label=\"Conversation\" type=\"direct\" showAvatars>\n    {messages.map((message) => (\n      <ChatMessage\n        key={message.id}\n        sender={message.sender}\n        name={message.name}\n        sentDate={message.sentAt}\n      >\n        <Text>{message.text}</Text>\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n</Chat>;\n```"
+      },
+      {
+        "updated": [
+          "Button",
+          "ButtonIcon"
+        ],
+        "summary": "**Button, ButtonIcon:** Update loading icon asset"
+      },
+      {
+        "updated": [
+          "ScrollContainer"
+        ],
+        "summary": "**ScrollContainer:** Add `scroll-padding` matching `fadeSize` so content scrolled into view stays clear of the fade mask"
+      },
+      {
+        "updated": [
+          "Tabs"
+        ],
+        "summary": "**Tabs:** Only animate the active indicator when switching tabs, and scroll the selected tab into view synchronously on mount so the initial position and indicator are stable"
+      },
+      {
+        "updated": [
+          "TooltipRenderer"
+        ],
+        "summary": "**TooltipRenderer:** Prevent unrelated scroll containers from closing an open tooltip"
+      }
+    ]
   }
 ]
