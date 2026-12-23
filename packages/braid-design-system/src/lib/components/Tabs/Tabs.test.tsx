@@ -393,9 +393,53 @@ describe('Tabs', () => {
 
       triggerResize();
       expect(getUnderlineVars(tablist)).toEqual({ left: '30', width: '140' });
+      expect(
+        tablist
+          .querySelector<HTMLElement>(`.${styles.tabUnderline}`)
+          ?.classList.contains(styles.tabUnderlineTransition),
+      ).toBe(false);
 
       unmount();
       expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should only animate indicator transition when switching tabs', async () => {
+      const { getAllByRole, getByRole } = renderTabs();
+      const [firstTab, secondTab] = getAllByRole('tab');
+      const tablist = getByRole('tablist');
+
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        paddingLeft: '0px',
+        paddingRight: '0px',
+      } as CSSStyleDeclaration);
+      vi.spyOn(firstTab, 'getBoundingClientRect').mockReturnValue({
+        width: 100,
+      } as DOMRect);
+      vi.spyOn(secondTab, 'getBoundingClientRect').mockReturnValue({
+        width: 120,
+      } as DOMRect);
+      Object.defineProperty(secondTab, 'offsetLeft', {
+        configurable: true,
+        value: 100,
+      });
+
+      const getUnderline = () =>
+        tablist.querySelector<HTMLElement>(`.${styles.tabUnderline}`);
+
+      expect(
+        getUnderline()?.classList.contains(styles.tabUnderlineTransition),
+      ).toBe(false);
+
+      await userEvent.click(secondTab);
+      expect(getUnderlineVars(tablist)).toEqual({ left: '100', width: '120' });
+      expect(
+        getUnderline()?.classList.contains(styles.tabUnderlineTransition),
+      ).toBe(true);
+
+      triggerResize();
+      expect(
+        getUnderline()?.classList.contains(styles.tabUnderlineTransition),
+      ).toBe(false);
     });
   });
 });
