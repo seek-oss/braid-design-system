@@ -11,10 +11,10 @@ import {
   ContentBlock,
 } from '..';
 import { BraidTestProvider } from '../../../test';
-import { BraidTestProviderContext } from '../BraidTestProvider/BraidTestProviderContext';
 import { atoms } from '../../css/atoms/atoms';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
+import { BraidTestProviderContext } from '../BraidTestProvider/BraidTestProviderContext';
 import { Text } from '../Text/Text';
 import { containerPrefix } from '../private/Announcement/Announcement';
 
