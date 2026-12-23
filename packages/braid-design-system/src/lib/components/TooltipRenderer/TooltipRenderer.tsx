@@ -186,7 +186,15 @@ export const TooltipRenderer: FC<TooltipRendererProps> = ({
       observer.observe(triggerRef.current);
     }
 
-    const handleScroll = () => {
+    const handleScroll = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        triggerRef.current &&
+        !event.target.contains(triggerRef.current)
+      ) {
+        return;
+      }
+
       // onScreen.current will always be null during testing,
       // as IntersectionObserver is mocked for tests
       if (onScreen.current || onScreen.current === null) {
