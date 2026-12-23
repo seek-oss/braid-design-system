@@ -1,4 +1,3 @@
-import { TitleLink } from '@braid-design-system/docs-ui';
 import source from '@braid-design-system/source.macro';
 import dedent from 'dedent';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -665,11 +664,7 @@ const docs: ComponentDocs = {
               <Strong>direct</Strong> or <Strong>group</Strong>.
             </Text>
             <Stack space="medium">
-              <Heading level="4">
-                <TitleLink label="direct-conversation">
-                  &ldquo;direct&rdquo;
-                </TitleLink>
-              </Heading>
+              <Heading level="4">&ldquo;direct&rdquo;</Heading>
               <Text>
                 For a conversation with one other sender, so each{' '}
                 <TextLink href="#turns">turn</TextLink>&rsquo;s{' '}
@@ -707,11 +702,7 @@ const docs: ComponentDocs = {
         description: (
           <>
             <Stack space="medium">
-              <Heading level="4">
-                <TitleLink label="group-conversation">
-                  &ldquo;group&rdquo;
-                </TitleLink>
-              </Heading>
+              <Heading level="4">&ldquo;group&rdquo;</Heading>
               <Text>
                 For a conversation involving more than two message senders
                 (excluding <Strong>system</Strong>). The <Strong>name</Strong>{' '}
