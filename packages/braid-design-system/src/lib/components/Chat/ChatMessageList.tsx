@@ -194,11 +194,21 @@ export const ChatMessageList = ({
     return () => setStreaming(false);
   }, [setStreaming, isBusy]);
 
+  const latestSentTime = groups.reduce<number | undefined>((latest, group) => {
+    const time = parseSentDate(group.sentDate)?.getTime();
+
+    if (time === undefined) {
+      return latest;
+    }
+
+    return latest === undefined || time > latest ? time : latest;
+  }, undefined);
+
   const [now, setNow] = useState<Date | undefined>(undefined);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setNow(new Date());
-  }, []);
+  }, [latestSentTime]);
 
   const hasRecentMessage = useMemo(() => {
     if (!now || formatTimeStamp) {

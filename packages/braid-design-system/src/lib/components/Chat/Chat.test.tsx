@@ -2322,6 +2322,57 @@ describe('date stamps', () => {
     }
   });
 
+  it('refreshes relative sent times when a new message arrives after mount', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-23T10:05:00'));
+
+    const relativeFormat = new Intl.RelativeTimeFormat('en-US', {
+      numeric: 'auto',
+      style: 'narrow',
+    });
+
+    try {
+      const { rerender } = render(
+        <BraidTestProvider>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct">
+              {null}
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      vi.advanceTimersByTime(10 * 1000);
+      const sentAtNow = new Date();
+
+      rerender(
+        <BraidTestProvider>
+          <Chat>
+            <ChatMessageList label="Conversation" type="direct">
+              <ChatMessage sender="user" name="You" sentDate={sentAtNow}>
+                <Text>Hello!</Text>
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      const sentEl = document.querySelector(
+        `time[datetime="${sentAtNow.toISOString()}"]`,
+      );
+
+      expect(sentEl).toHaveTextContent(relativeFormat.format(0, 'second'));
+
+      act(() => {
+        vi.advanceTimersByTime(2 * 60 * 1000);
+      });
+
+      expect(sentEl).toHaveTextContent(relativeFormat.format(-2, 'minute'));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('adds a tooltip to the sent time when formatExactTime is provided', () => {
     const formatExactTime = vi.fn(() => '9 Mar 2020, 9:41 am');
 
