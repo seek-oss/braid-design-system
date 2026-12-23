@@ -441,6 +441,8 @@ export const ChatMessageTurn = ({
       flexDirection="column"
       gap={showDayStamp ? messageStackSize : listGap}
       paddingBottom={isLast && sender === 'assistant' ? 'xxsmall' : undefined}
+      outline="focus"
+      tabIndex={-1}
     >
       {dayStarted && dayStampLabel ? (
         <Box

@@ -241,7 +241,14 @@ export const Chat = ({
               icon={<JumpToLatestIcon />}
               label={resolvedTranslations.jumpToLatest}
               tooltipPlacement="top"
-              onClick={() => scrollToEnd()}
+              onClick={() => {
+                scrollToEnd();
+                const target =
+                  log?.lastElementChild instanceof HTMLElement
+                    ? log.lastElementChild
+                    : log;
+                target?.focus({ preventScroll: true });
+              }}
             />
           </Box>
         </Box>

@@ -441,6 +441,9 @@ describe('ChatMessageList', () => {
     expect(top).toBe(height - client);
     expect(jump().parentElement).toHaveAttribute('inert');
     expect(jump().parentElement).toHaveClass(jumpToLatest, jumpToLatestHidden);
+    expect(document.activeElement).toBe(
+      screen.getByRole('log', { name: 'Conversation' }).lastElementChild,
+    );
 
     height = 1120;
     rerender(conversation(4));
