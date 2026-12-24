@@ -35,6 +35,7 @@ import {
   useNavigate,
 } from 'react-router';
 
+import { SkipLink } from '../SkipLink/SkipLink';
 import { getHistory } from '../Updates';
 import {
   getComponentDocs,
@@ -60,7 +61,10 @@ import {
 import { getPatternDocs } from '../routes/patterns';
 import { getPatternEntry } from '../routes/patterns/catalog';
 
+import { sidebarTocId } from './DocToC';
 import { DocsContext, type DocsProviderContextValue } from './DocsContext';
+import { floatingTocMinimapId } from './FloatingToc';
+import { useTocSections } from './useTocSections';
 
 import * as styles from './DocNavigation.css';
 
@@ -250,6 +254,9 @@ export const DocNavigation = () => {
     history = getHistory(...relevantNames);
   }
 
+  const tocSections = useTocSections(docs, docsType);
+  const isDetailsPage = pathname === docsPath;
+
   const updateCount = Array.from(
     new Set(
       history.filter(({ isRecent }) => isRecent).map(({ version }) => version),
@@ -257,70 +264,90 @@ export const DocNavigation = () => {
   ).length;
 
   return (
-    <Stack space={['xlarge', 'xxlarge']}>
-      <Stack space={['large', 'xlarge']}>
-        <Inline space="small" alignY="center">
-          {iconBrowseSearch !== undefined ? (
-            <ButtonIcon
-              variant="transparent"
-              size="large"
-              label="Back to browse"
-              icon={<IconChevron direction="left" />}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/foundations/iconography/browse', {
-                  state: { iconBrowseSearch },
-                });
-              }}
-            />
-          ) : null}
-          <Heading level="1">{docsTitle}</Heading>
-        </Inline>
-        {isPatternDocs || isFoundationPage ? null : (
-          <DocNavigationBar title="Subnavigation">
-            <DocNavigationItem href={docsPath}>Details</DocNavigationItem>
-            {showComponentProps ? (
+    <>
+      {isDetailsPage && tocSections.length > 0 ? (
+        <Box>
+          <SkipLink href={`#${sidebarTocId}`} showOn="wide" inline>
+            Skip to table of contents
+          </SkipLink>
+          <SkipLink href={`#${floatingTocMinimapId}`} showOn="narrow" inline>
+            Skip to table of contents
+          </SkipLink>
+        </Box>
+      ) : null}
+      <Stack space={['xlarge', 'xxlarge']}>
+        <Stack space={['large', 'xlarge']}>
+          <Inline space="small" alignY="center">
+            {iconBrowseSearch !== undefined ? (
+              <ButtonIcon
+                variant="transparent"
+                size="large"
+                label="Back to browse"
+                icon={<IconChevron direction="left" />}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/foundations/iconography/browse', {
+                    state: { iconBrowseSearch },
+                  });
+                }}
+              />
+            ) : null}
+            <Heading level="1">{docsTitle}</Heading>
+          </Inline>
+          {isPatternDocs || isFoundationPage ? null : (
+            <DocNavigationBar title="Subnavigation">
+              <DocNavigationItem href={docsPath}>Details</DocNavigationItem>
+              {showComponentProps ? (
+                <DocNavigationItem
+                  href={`${docsPath}/${docsName.startsWith('use') ? 'api' : 'props'}`}
+                >
+                  {docsName.startsWith('use') ? 'API' : 'Props'}
+                </DocNavigationItem>
+              ) : null}
               <DocNavigationItem
-                href={`${docsPath}/${docsName.startsWith('use') ? 'api' : 'props'}`}
+                href={`${docsPath}/releases`}
+                badge={
+                  updateCount > 0 ? (
+                    <Badge
+                      tone="promote"
+                      weight="strong"
+                      title={`${updateCount} release${
+                        updateCount === 1 ? '' : 's'
+                      } in the last two months`}
+                    >
+                      {String(updateCount)}
+                    </Badge>
+                  ) : undefined
+                }
               >
-                {docsName.startsWith('use') ? 'API' : 'Props'}
+                Releases
               </DocNavigationItem>
-            ) : null}
-            <DocNavigationItem
-              href={`${docsPath}/releases`}
-              badge={
-                updateCount > 0 ? (
-                  <Badge
-                    tone="promote"
-                    weight="strong"
-                    title={`${updateCount} release${
-                      updateCount === 1 ? '' : 's'
-                    } in the last two months`}
-                  >
-                    {String(updateCount)}
-                  </Badge>
-                ) : undefined
-              }
-            >
-              Releases
-            </DocNavigationItem>
-            {snippets.length > 0 ? (
-              <DocNavigationItem href={`${docsPath}/snippets`}>
-                Snippets
-              </DocNavigationItem>
-            ) : null}
-          </DocNavigationBar>
-        )}
-        {docs && 'deprecationWarning' in docs && docs.deprecationWarning ? (
-          <Alert tone="caution">{docs.deprecationWarning}</Alert>
-        ) : null}
-        {docs && 'banner' in docs ? docs.banner : null}
+              {snippets.length > 0 ? (
+                <DocNavigationItem href={`${docsPath}/snippets`}>
+                  Snippets
+                </DocNavigationItem>
+              ) : null}
+            </DocNavigationBar>
+          )}
+          {docs && 'deprecationWarning' in docs && docs.deprecationWarning ? (
+            <Alert tone="caution">{docs.deprecationWarning}</Alert>
+          ) : null}
+          {docs && 'banner' in docs ? docs.banner : null}
+        </Stack>
+        <DocsContext.Provider
+          value={{
+            docsName,
+            docsType,
+            docsTitle,
+            docs,
+            history,
+            snippets,
+            tocSections,
+          }}
+        >
+          <Outlet />
+        </DocsContext.Provider>
       </Stack>
-      <DocsContext.Provider
-        value={{ docsName, docsType, docsTitle, docs, history, snippets }}
-      >
-        <Outlet />
-      </DocsContext.Provider>
-    </Stack>
+    </>
   );
 };
