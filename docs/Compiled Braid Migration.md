@@ -274,5 +274,5 @@ If there is no suitable replacement for your custom icon available within Braid,
 If none of the above options are suitable for your custom icon, then you can migrate to the `IconRenderer` API. By using `IconRenderer`, you can benefit from the consistent styling and alignment afforded by the Braid icon API.
 Please ensure you read the [Braid custom icon docs][custom icon docs] to ensure you understand the restrictions while also adhering to accessibility requirements.
 
-[braid icons]: https://seek-oss.github.io/braid-design-system/foundations/iconography/browse/
+[braid icons]: https://seek-oss.github.io/braid-design-system/foundations/iconography/
 [custom icon docs]: https://seek-oss.github.io/braid-design-system/foundations/iconography#using-custom-icons

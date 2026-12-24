@@ -712,6 +712,9 @@ export const componentPreviews: Partial<
         </Text>,
       ),
   },
+  Icon: {
+    stageWidth: 320,
+  },
   Inline: {
     stageWidth: 480,
     Example: () =>

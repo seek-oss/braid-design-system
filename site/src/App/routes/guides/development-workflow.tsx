@@ -296,9 +296,9 @@ const DevelopmentWorkflow = () => (
         heading="5. Add icons"
         detail={
           <Text>
-            <TextLink href="/foundations/iconography">Icons</TextLink> can be
-            used to serve as visual cues to complement data and introduce some
-            more visual interest. Let&rsquo;s add icons to our list of metadata.
+            <TextLink href="/components/Icon">Icons</TextLink> can be used to
+            serve as visual cues to complement data and introduce some more
+            visual interest. Let&rsquo;s add icons to our list of metadata.
           </Text>
         }
       >
