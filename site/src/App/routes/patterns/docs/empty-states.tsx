@@ -552,9 +552,7 @@ const docs: PatternDocs = {
                 </Text>
                 <Text>
                   content is still loading (use a{' '}
-                  <TextLink href="/patterns/skeleton-loader">
-                    Skeleton loader
-                  </TextLink>{' '}
+                  <TextLink href="/components/Skeleton">Skeleton</TextLink>{' '}
                   instead).
                 </Text>
               </List>

@@ -1,5 +1,9 @@
 import type { FC, ReactNode } from 'react';
 
+import { Box } from '../Box/Box';
+import { SuppressSkeleton, useSkeleton } from '../Skeleton/SkeletonContext';
+import { hasSkeletonCopy } from '../Skeleton/hasSkeletonCopy';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 import {
   type TypographyProps,
   Typography,
@@ -8,6 +12,7 @@ import {
 import HeadingContext from './HeadingContext';
 
 import * as typographyStyles from '../../css/typography.css';
+import * as skeletonStyles from '../Skeleton/Skeleton.css';
 
 const resolveDefaultComponent = {
   '1': 'h1',
@@ -26,9 +31,13 @@ export const Heading: FC<HeadingProps> = ({
   level,
   weight,
   component,
+  children,
   ...typographyProps
-}) => (
-  <HeadingContext.Provider value={true}>
+}) => {
+  const { loading } = useSkeleton();
+  const skeletonBlend = useSkeletonBlend();
+  const empty = loading && !hasSkeletonCopy(children);
+  const content = (
     <Typography
       {...typographyProps}
       component={component || resolveDefaultComponent[level]}
@@ -39,6 +48,40 @@ export const Heading: FC<HeadingProps> = ({
         typographyStyles.tone.neutral,
         typographyStyles.headingSubSupScript,
       ]}
-    />
-  </HeadingContext.Provider>
-);
+    >
+      {loading ? (
+        <Box
+          component="span"
+          display={empty ? 'block' : undefined}
+          className={[
+            skeletonStyles.lineFill,
+            skeletonBlend,
+            empty ? skeletonStyles.emptyCopy : undefined,
+          ]}
+        >
+          {empty ? '\u00a0' : children}
+        </Box>
+      ) : (
+        children
+      )}
+    </Typography>
+  );
+
+  return (
+    <HeadingContext.Provider value={true}>
+      {loading ? (
+        <SuppressSkeleton>
+          <Box
+            pointerEvents="none"
+            aria-hidden
+            className={empty ? undefined : skeletonStyles.fitContent}
+          >
+            {content}
+          </Box>
+        </SuppressSkeleton>
+      ) : (
+        content
+      )}
+    </HeadingContext.Provider>
+  );
+};

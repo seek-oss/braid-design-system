@@ -79,13 +79,6 @@ export const patternCatalog: PatternEntry[] = [
       'Informs users of an existing or upcoming outage or reduced service level, affecting the whole system or specific products.',
   },
   {
-    slug: 'skeleton-loader',
-    title: 'Skeleton loader',
-    kind: 'pattern',
-    description:
-      'Displays visual placeholders that mimic real content while it loads, giving the impression of faster, progressive loading.',
-  },
-  {
     slug: 'social-share',
     title: 'Social share',
     kind: 'pattern',
