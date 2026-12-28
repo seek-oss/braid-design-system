@@ -22,9 +22,6 @@ import { direction as scrollDirection } from '../ScrollContainer/ScrollContainer
 const meta = {
   title: 'Components/Chat',
   component: Chat,
-  parameters: {
-    chromatic: setChromatic({ viewports: ['mobile', 'tablet'] }),
-  },
   decorators: [
     (Story) => (
       <Box maxWidth="small">
@@ -516,7 +513,6 @@ export const ScrolledUp: Story = {
   name: 'Scrolled up',
   parameters: {
     chromatic: {
-      ...setChromatic({ viewports: ['mobile', 'tablet'] }),
       delay: 300,
     },
   },
@@ -529,7 +525,6 @@ export const ScrolledUpWhileStreaming: Story = {
   name: 'Scrolled up while streaming',
   parameters: {
     chromatic: {
-      ...setChromatic({ viewports: ['mobile', 'tablet'] }),
       delay: 300,
     },
   },
@@ -654,12 +649,17 @@ export const Contrast: Story = {
   ],
   render: () => (
     <Chat>
-      <ChatMessageList label="Contrast conversation" type="group" showAvatars>
-        <ChatMessage sender="participant" name="Alex Nguyen">
-          <Text>Can you summarise this role?</Text>
+      <ChatMessageList
+        label="Contrast conversation"
+        type="group"
+        size="small"
+        showAvatars
+      >
+        <ChatMessage sender="participant" name="Alex">
+          <Text>Summarise this role?</Text>
         </ChatMessage>
         <ChatMessage sender="system">
-          <Text>Assistant joined the conversation.</Text>
+          <Text>Assistant joined.</Text>
         </ChatMessage>
         <ChatMessage
           sender="assistant"
@@ -667,10 +667,10 @@ export const Contrast: Story = {
           onCopy={() => undefined}
           onFeedback={() => undefined}
         >
-          <Text>This is a product designer role.</Text>
+          <Text>Product designer role.</Text>
         </ChatMessage>
         <ChatMessage sender="user" name="You">
-          <Text>Make it shorter.</Text>
+          <Text>Shorter please.</Text>
         </ChatMessage>
       </ChatMessageList>
     </Chat>

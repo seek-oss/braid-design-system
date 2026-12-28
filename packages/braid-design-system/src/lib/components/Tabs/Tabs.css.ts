@@ -54,10 +54,13 @@ export const tabUnderline = style({
   borderTopRightRadius: underlineRadius,
   width: initialUnderlineWidth,
   transformOrigin: '0 0',
-  transition: 'transform .3s ease',
   transform: `translateZ(0) translateX(${calc(underlineLeft).multiply(
     '1px',
   )}) scaleX(${underlineScale})`,
+});
+
+export const tabUnderlineTransition = style({
+  transition: 'transform .3s ease',
 });
 
 export const tabUnderlineActiveDarkMode = style(

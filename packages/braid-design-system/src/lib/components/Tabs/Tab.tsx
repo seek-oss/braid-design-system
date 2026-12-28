@@ -133,7 +133,7 @@ export const Tab: FC<TabProps> = ({
     tablet: false,
   });
   useEffect(() => {
-    if (!tabRef.current || !scrollContainer) {
+    if (!tabRef.current || !scrollContainer || isMobile === null) {
       return;
     }
 

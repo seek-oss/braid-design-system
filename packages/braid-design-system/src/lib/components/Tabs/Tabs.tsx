@@ -73,6 +73,8 @@ export const Tabs: FC<TabsProps> = (props) => {
   const [activeTabPosition, setActiveTabPosition] = useState(
     tabLinePositionDefault,
   );
+  const [shouldAnimateUnderline, setShouldAnimateUnderline] = useState(false);
+  const previousSelectedTabElRef = useRef<HTMLElement | null>(null);
 
   const {
     children,
@@ -141,22 +143,30 @@ export const Tabs: FC<TabsProps> = (props) => {
   useIsomorphicLayoutEffect(() => {
     if (!selectedTabButtonEl) {
       setActiveTabPosition(tabLinePositionDefault);
+      setShouldAnimateUnderline(false);
+      previousSelectedTabElRef.current = null;
       return;
     }
 
-    const updatePosition = () => {
+    const updatePosition = (animate: boolean) => {
       const next = getActiveTabLinePosition(selectedTabButtonEl);
 
       if (next.width > 0) {
+        setShouldAnimateUnderline(animate);
         setActiveTabPosition((prev) =>
           prev.left === next.left && prev.width === next.width ? prev : next,
         );
       }
     };
 
-    updatePosition();
+    const isTabChange =
+      previousSelectedTabElRef.current !== null &&
+      previousSelectedTabElRef.current !== selectedTabButtonEl;
+    previousSelectedTabElRef.current = selectedTabButtonEl;
 
-    const observer = new ResizeObserver(updatePosition);
+    updatePosition(isTabChange);
+
+    const observer = new ResizeObserver(() => updatePosition(false));
     observer.observe(selectedTabButtonEl);
 
     if (tabListRef.current) {
@@ -237,6 +247,9 @@ export const Tabs: FC<TabsProps> = (props) => {
                       pointerEvents="none"
                       className={[
                         styles.tabUnderline,
+                        shouldAnimateUnderline
+                          ? styles.tabUnderlineTransition
+                          : undefined,
                         styles.tabUnderlineActiveDarkMode,
                       ]}
                       style={assignInlineVars({
