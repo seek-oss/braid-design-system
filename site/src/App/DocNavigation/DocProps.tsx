@@ -235,9 +235,12 @@ export const DocProps = () => {
   }
 
   const subfolder = /^Icon/.test(docsName) ? 'icons' : undefined;
-  const componentFolder = `packages/braid-design-system/src/lib/components/${
-    subfolder ? `${subfolder}/` : ''
-  }${docsName}`;
+  const componentFolder =
+    docsName === 'Icon'
+      ? 'packages/braid-design-system/src/lib/components/icons'
+      : `packages/braid-design-system/src/lib/components/${
+          subfolder ? `${subfolder}/` : ''
+        }${docsName}`;
   const sourceUrl = `${sourceUrlPrefix}/${componentFolder}`;
 
   const propsToDocument =

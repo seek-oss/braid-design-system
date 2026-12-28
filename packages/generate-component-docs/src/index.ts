@@ -1,9 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'path';
 
-import generate from './generate.ts';
+import generate, { generateIconProps } from './generate.ts';
 
-const typeDocs = generate();
+const typeDocs = {
+  ...generate(),
+  ...generateIconProps(),
+};
 
 await fs.writeFile(
   path.join(process.cwd(), './componentDocs.json'),

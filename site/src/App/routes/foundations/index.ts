@@ -12,7 +12,7 @@ const foundations = {
 
 const foundationDescriptions: Record<keyof typeof foundations, string> = {
   '/foundations/tones': 'Semantic colour language used across components.',
-  '/foundations/iconography': 'Guidance for using and browsing Braid icons.',
+  '/foundations/iconography': 'Browse the full set of Braid icons.',
 };
 
 export const foundationLandingCards = [

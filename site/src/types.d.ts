@@ -58,6 +58,10 @@ interface DocSections {
 
 export interface ComponentDocs {
   category: 'Logic' | 'Layout' | 'Content' | 'Icon';
+  backLink?: {
+    href: string;
+    label: string;
+  };
   deprecationWarning?: ReactNodeNoStrings;
   banner?: ReactNodeNoStrings;
   description?: ReactNodeNoStrings;

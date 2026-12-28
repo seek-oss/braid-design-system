@@ -12,10 +12,12 @@ import type {
 } from '../types';
 import undocumentedExports from '../undocumentedExports.json';
 
+import iconDocs from './routes/components/icon/Icon.docs';
 import {
   cssFoundationDocs,
   getCssDocFileName,
 } from './routes/foundations/cssDocs';
+import { iconographyPath } from './routes/foundations/iconDocs';
 
 const componentDocsContext = import.meta.glob<ComponentDocs>(
   [
@@ -57,11 +59,28 @@ const templateDocsContext = import.meta.glob<TemplateDocs>(
 );
 
 export const getComponentDocs = (componentName: string) => {
-  const normalizedComponentRoute = /^icon/i.test(componentName)
+  if (componentName === 'Icon') {
+    return iconDocs;
+  }
+
+  const isIcon = /^icon/i.test(componentName);
+  const normalizedComponentRoute = isIcon
     ? `./icons/${componentName}/${componentName}.docs.tsx`
     : `./${componentName}/${componentName}.docs.tsx`;
 
-  return componentDocsContext[normalizedComponentRoute];
+  const docs = componentDocsContext[normalizedComponentRoute];
+
+  if (isIcon && docs && !docs.backLink) {
+    return {
+      ...docs,
+      backLink: {
+        href: iconographyPath,
+        label: 'Iconography',
+      },
+    };
+  }
+
+  return docs;
 };
 
 export const getCssDoc = (cssName: string) =>
@@ -120,11 +139,13 @@ export const documentedCss = documentedCssNames.map((name) => {
   return { name, ...docs };
 });
 
-export const documentedComponents = documentedComponentNames.map((name) => {
-  const docs = getComponentDocs(name);
+export const documentedComponents = [...documentedComponentNames, 'Icon']
+  .sort()
+  .map((name) => {
+    const docs = getComponentDocs(name);
 
-  return { name, ...docs };
-});
+    return { name, ...docs };
+  });
 
 export const categorisedComponents = documentedComponents.reduce(
   (acc, component) => ({

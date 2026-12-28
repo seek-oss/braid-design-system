@@ -9,10 +9,7 @@ export const iconDocumentation: ComponentExample[] = [
     description: (
       <Text>
         For details about tailoring the appearance of icons see the{' '}
-        <TextLink href="/foundations/iconography">
-          iconography documentation
-        </TextLink>
-        .
+        <TextLink href="/components/Icon">Icon documentation</TextLink>.
       </Text>
     ),
   },

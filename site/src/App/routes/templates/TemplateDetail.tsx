@@ -1,15 +1,10 @@
 import { TitleLink } from '@braid-design-system/docs-ui';
-import {
-  Heading,
-  IconArrow,
-  Stack,
-  Text,
-  TextLink,
-} from 'braid-src/lib/components';
+import { Heading, Stack } from 'braid-src/lib/components';
 import { PlayroomStateProvider } from 'braid-src/lib/playroom/playroomState';
 import { useParams } from 'react-router';
 
 import { DocExample } from '../../DocNavigation/DocExample';
+import { PageHeader } from '../../PageHeader/PageHeader';
 import { PageTitle } from '../../Seo/PageTitle';
 import { templateLookup } from '../../navigationHelpers';
 
@@ -25,21 +20,17 @@ export const TemplateDetail = () => {
   return (
     <Stack space="xxlarge">
       <PageTitle title={templateInfo.title} />
-      <Stack space="medium">
-        <Text tone="secondary" size="small">
-          <TextLink
-            href={templateGroupPath(groupName)}
-            weight="weak"
-            icon={<IconArrow direction="left" />}
-          >
-            {templateInfo.group.charAt(0).toUpperCase() +
-              templateInfo.group.slice(1)}
-          </TextLink>
-        </Text>
-        <Heading component="h1" level="2">
-          {templateInfo.title}
-        </Heading>
-      </Stack>
+      <PageHeader
+        title={templateInfo.title}
+        level="2"
+        component="h1"
+        backLink={{
+          href: templateGroupPath(groupName),
+          label:
+            templateInfo.group.charAt(0).toUpperCase() +
+            templateInfo.group.slice(1),
+        }}
+      />
 
       <Stack space="xxlarge">
         {templateInfo.description ? (

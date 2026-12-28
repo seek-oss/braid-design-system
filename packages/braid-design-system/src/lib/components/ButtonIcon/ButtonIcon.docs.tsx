@@ -279,7 +279,7 @@ const docs: ComponentDocs = {
           <Text>
             Product-specific icons can be passed to the <Strong>icon</Strong>{' '}
             slot using <Strong>IconRenderer</Strong>. See{' '}
-            <TextLink href="/foundations/iconography#custom-icons-size">
+            <TextLink href="/components/Icon#using-custom-icons">
               Using custom icons
             </TextLink>{' '}
             for guidance on sizing, colour and accessibility.
