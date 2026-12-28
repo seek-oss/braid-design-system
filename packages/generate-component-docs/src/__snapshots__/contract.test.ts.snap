@@ -2851,6 +2851,78 @@ exports[`Card 1`] = `
 }
 `;
 
+exports[`Chat 1`] = `
+{
+  exportType: component,
+  props: {
+    children: ReactNode
+    data?: DataAttributeMap
+    footer?: ReactNode
+    translations?: Partial<ChatTranslations>
+    userMessageAnchor?: 
+        | "bottom"
+        | "top"
+},
+}
+`;
+
+exports[`ChatMessage 1`] = `
+{
+  exportType: component,
+  props: {
+    avatar?: ReactNode
+    children: ReactNode
+    data?: DataAttributeMap
+    name?: string
+    onCopy?: () => void | Promise<void>
+    onFeedback?: (feedback: "positive" | "negative" | undefined) => void
+    sender: 
+        | "assistant"
+        | "participant"
+        | "system"
+        | "user"
+    sentDate?: 
+        | Date
+        | number
+        | string
+    streaming?: boolean
+    variant?: 
+        | "embed"
+        | "text"
+},
+}
+`;
+
+exports[`ChatMessageList 1`] = `
+{
+  exportType: component,
+  props: {
+    children: ReactNodeNoStrings
+    data?: DataAttributeMap
+    formatDayStamp?: (date: Date) => string
+    formatExactTime?: (date: Date) => string
+    formatTimeStamp?: (date: Date) => string
+    label: string
+    showAvatars?: boolean
+    size?: 
+        | "small"
+        | "standard"
+    type: 
+        | "direct"
+        | "group"
+},
+}
+`;
+
+exports[`ChatStreamReveal 1`] = `
+{
+  exportType: component,
+  props: {
+    children: ReactNode
+},
+}
+`;
+
 exports[`Checkbox 1`] = `
 {
   exportType: component,

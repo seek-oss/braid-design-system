@@ -4,7 +4,7 @@ import { px } from '../../utils/px';
 
 import { vars } from '../../themes/vars.css';
 
-const avatarSizeInPx = {
+export const avatarSizeInPx = {
   xsmall: 24,
   small: 32,
   standard: 48,
@@ -19,9 +19,9 @@ export const size = styleVariants(avatarSizeInPx, (pixels) => ({
 }));
 
 export const keyline = style({
-  borderWidth: vars.borderWidth.standard,
-  borderStyle: 'solid',
-  borderColor: vars.backgroundColor.surface,
+  outlineWidth: vars.borderWidth.standard,
+  outlineStyle: 'solid',
+  outlineColor: vars.backgroundColor.surface,
 });
 
 export const image = style({

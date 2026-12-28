@@ -79,6 +79,30 @@ describe('TooltipRenderer', () => {
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull());
   });
 
+  it('should not hide when an unrelated element scrolls', async () => {
+    const { getByRole, getByLabelText, getByTestId } = render(
+      <BraidTestProvider themeName="wireframe">
+        <Box data={{ testid: 'unrelated-scroller' }} />
+        <Text>
+          <TooltipRenderer tooltip={<Text>Tooltip text.</Text>}>
+            {({ triggerProps }) => (
+              <Box component="span" aria-label="Trigger" {...triggerProps}>
+                Trigger
+              </Box>
+            )}
+          </TooltipRenderer>
+        </Text>
+      </BraidTestProvider>,
+    );
+
+    const trigger = getByLabelText('Trigger');
+    await userEvent.hover(trigger);
+    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument());
+
+    fireEvent.scroll(getByTestId('unrelated-scroller'));
+    expect(getByRole('tooltip')).toBeInTheDocument();
+  });
+
   it('should handle keyboard focus', async () => {
     const { queryByRole, getByRole, getByLabelText } = render(
       <BraidTestProvider themeName="wireframe">

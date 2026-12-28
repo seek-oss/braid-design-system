@@ -133,10 +133,15 @@ const scroll = (
   };
 
   if (targetScrollPosition !== initial) {
-    step();
-  } else if (callback) {
-    callback();
+    if (expectedTime > 0) {
+      step();
+      return;
+    }
+
+    scrollTo(scrollContainer, direction, targetScrollPosition);
   }
+
+  callback?.();
 };
 
 interface SmoothScrollOptions extends ScrollOptions {

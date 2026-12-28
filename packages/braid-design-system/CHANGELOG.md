@@ -1,5 +1,47 @@
 # braid-design-system
 
+## 34.13.0
+
+### Minor Changes
+
+- **Chat, ChatMessage, ChatMessageList, ChatStreamReveal:** Add components ([#2246](https://github.com/seek-oss/braid-design-system/pull/2246))
+  
+  A conversation list for messages between the user, other participants, an assistant, and system updates. Supports `direct` and `group` conversation types, automatic turn grouping, `standard` (default) and `small` sizes, optional avatars, day stamps and sent times, copy and feedback actions on assistant turns, and customisable translations and date/time formatting. Use `ChatStreamReveal` to reveal streamed text inside custom message content.
+  
+  **EXAMPLE USAGE:**
+  
+  ```jsx
+  import {
+    Chat,
+    ChatMessage,
+    ChatMessageList,
+    Text,
+  } from 'braid-design-system';
+  
+  <Chat>
+    <ChatMessageList label="Conversation" type="direct" showAvatars>
+      {messages.map((message) => (
+        <ChatMessage
+          key={message.id}
+          sender={message.sender}
+          name={message.name}
+          sentDate={message.sentAt}
+        >
+          <Text>{message.text}</Text>
+        </ChatMessage>
+      ))}
+    </ChatMessageList>
+  </Chat>;
+  ```
+
+### Patch Changes
+
+- **Avatar:** Render surface keyline using `outline` instead of `border` so it does not shrink the inner content box ([#2246](https://github.com/seek-oss/braid-design-system/pull/2246))
+- **Button, ButtonIcon:** Update loading icon asset ([#2243](https://github.com/seek-oss/braid-design-system/pull/2243))
+- **ScrollContainer:** Add `scroll-padding` matching `fadeSize` so content scrolled into view stays clear of the fade mask ([#2246](https://github.com/seek-oss/braid-design-system/pull/2246))
+- **Tabs:** Only animate the active indicator when switching tabs, and scroll the selected tab into view synchronously on mount so the initial position and indicator are stable ([#2247](https://github.com/seek-oss/braid-design-system/pull/2247))
+- **TooltipRenderer:** Prevent unrelated scroll containers from closing an open tooltip ([#2246](https://github.com/seek-oss/braid-design-system/pull/2246))
+
 ## 34.12.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "braid-design-system",
-  "version": "34.12.0",
+  "version": "34.13.0",
   "description": "Themeable design system for the SEEK Group",
   "homepage": "https://seek-oss.github.io/braid-design-system/",
   "bugs": {
@@ -254,6 +254,6 @@
     }
   },
   "inlinedDependencies": {
-    "@capsizecss/metrics": "4.4.0"
+    "@capsizecss/metrics": "4.5.0"
   }
 }

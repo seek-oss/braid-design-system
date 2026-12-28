@@ -13,6 +13,9 @@ import {
   ButtonIcon,
   ButtonLink,
   Card,
+  Chat,
+  ChatMessage,
+  ChatMessageList,
   Checkbox,
   Column,
   Columns,
@@ -462,6 +465,38 @@ export const componentPreviews: Partial<
         <Card>
           <Placeholder label="This content is inside a card" height={60} />
         </Card>,
+      ),
+  },
+  Chat: {
+    stageWidth: 400,
+    Example: () =>
+      source(
+        <Chat>
+          <ChatMessageList
+            label="Conversation"
+            type="direct"
+            size="small"
+            showAvatars
+          >
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatar={<Avatar imageUrl={photoExampleUrl} />}
+            >
+              <Text>I sent you the new role.</Text>
+            </ChatMessage>
+            <ChatMessage
+              sender="participant"
+              name="Alex Nguyen"
+              avatar={<Avatar imageUrl={photoExampleUrl} />}
+            >
+              <Text>Have a look when you have time.</Text>
+            </ChatMessage>
+            <ChatMessage sender="user" name="You">
+              <Text>Looks good to me.</Text>
+            </ChatMessage>
+          </ChatMessageList>
+        </Chat>,
       ),
   },
   Checkbox: {

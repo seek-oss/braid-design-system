@@ -1,8 +1,13 @@
 name: Validate
 
 on:
-  - push
-  - pull_request
+  push:
+    branches-ignore:
+      # changesets/action@v2 pushes this temp branch immediately before
+      # updating changeset-release/master to the same commit; skip the
+      # duplicate run for it.
+      - 'changesets-ghcommit-temp/**'
+  pull_request:
 
 permissions: {}
 
