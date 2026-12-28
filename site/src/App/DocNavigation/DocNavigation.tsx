@@ -255,7 +255,7 @@ export const DocNavigation = () => {
   }
 
   const tocSections = useTocSections(docs, docsType);
-  const isDetailsPage = pathname === docsPath;
+  const isDetailsPage = Boolean(useMatch({ path: docsPath, end: true }));
 
   const updateCount = Array.from(
     new Set(
@@ -270,7 +270,15 @@ export const DocNavigation = () => {
           <SkipLink href={`#${sidebarTocId}`} showOn="wide" inline>
             Skip to table of contents
           </SkipLink>
-          <SkipLink href={`#${floatingTocMinimapId}`} showOn="narrow" inline>
+          <SkipLink
+            href={`#${floatingTocMinimapId}`}
+            showOn="narrow"
+            inline
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById(floatingTocMinimapId)?.click();
+            }}
+          >
             Skip to table of contents
           </SkipLink>
         </Box>

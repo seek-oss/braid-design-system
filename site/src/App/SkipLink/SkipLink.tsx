@@ -12,15 +12,21 @@ export const SkipLink = ({
   href,
   showOn = 'all',
   inline = false,
+  onClick,
   children,
 }: {
   href: string;
   showOn?: 'all' | 'wide' | 'narrow';
   inline?: boolean;
+  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   children: React.ReactNode;
 }) => {
   const link = (
-    <Link href={href} className={inline ? styles.inlineLink : styles.link}>
+    <Link
+      href={href}
+      onClick={onClick}
+      className={inline ? styles.inlineLink : styles.link}
+    >
       <Text weight="medium">{children}</Text>
     </Link>
   );

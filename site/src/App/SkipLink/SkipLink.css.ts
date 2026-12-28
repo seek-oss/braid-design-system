@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { calc } from '@vanilla-extract/css-utils';
+import { breakpoints } from 'braid-design-system/css';
 import { root as hiddenVisually } from 'braid-src/lib/components/HiddenVisually/HiddenVisually.css';
 import { vars } from 'braid-src/lib/themes/vars.css';
 
@@ -31,10 +32,20 @@ export const inlineLink = style([
   {
     selectors: {
       '&:focus': {
-        bottom: '100%',
+        top: 0,
         left: 0,
         marginLeft: calc.negate(vars.space.small),
-        marginBottom: vars.space.small,
+      },
+    },
+    '@media': {
+      [`screen and (min-width: ${breakpoints.wide}px)`]: {
+        selectors: {
+          '&:focus': {
+            top: 'auto',
+            bottom: '100%',
+            marginBottom: vars.space.small,
+          },
+        },
       },
     },
   },
