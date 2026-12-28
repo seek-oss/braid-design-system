@@ -1,0 +1,14 @@
+.fzd0mn0 {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  cursor: crosshair;
+}
+.fzd0mn1 {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  background: rgb(from hsla(209, 100%, 80%, 1) r g b / calc(alpha - 0.5));
+  transition: all 50ms ease;
+  transition-delay: 50ms;
+}
