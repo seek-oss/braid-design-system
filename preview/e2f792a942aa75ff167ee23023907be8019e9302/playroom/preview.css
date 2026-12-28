@@ -1,0 +1,19 @@
+.svaajg3 {
+  border: 1px solid var(--_1oi8mvor);
+}
+.svaajg5 {
+  background-color: var(--_1oi8mvoq);
+  border-bottom: 1px solid var(--_1oi8mvor);
+}
+.svaajg8 {
+  background-color: var(--_1oi8mvoq);
+  border-top: 1px solid var(--_1oi8mvor);
+}
+.svaajgc {
+  flex: 1;
+}
+@media screen and (max-width: 599px) {
+  .svaajg6 {
+    display: none;
+  }
+}
