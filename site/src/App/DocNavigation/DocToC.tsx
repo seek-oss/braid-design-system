@@ -1,5 +1,5 @@
 import { Box, Link, ScrollContainer, Stack, Text } from 'braid-design-system';
-import { useEffect, useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 
 import {
   textHover,
@@ -50,16 +50,15 @@ const TocItemLink = ({
   </Link>
 );
 
-export const Toc = ({
-  sections,
-  onTocClick,
-}: {
-  sections: readonly TocSection[];
-  onTocClick: (event: React.MouseEvent, id: string) => void;
-}) => {
+export const useActiveSection = (sections: readonly TocSection[]) => {
   const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
+    if (sections.length === 0) {
+      setActiveSection('');
+      return;
+    }
+
     const updateActiveSection = () => {
       /*
         We determine the next potential active section by testing which title has just crossed the top 1/3 parallel of the viewport.
@@ -110,48 +109,87 @@ export const Toc = ({
     };
   }, [sections]);
 
-  return (
-    <Stack space="medium">
-      <Text size="xsmall" tone="secondary" weight="medium">
-        On this page
-      </Text>
-      <ScrollContainer direction="vertical">
-        <Box component="nav" className={tocHeightSet}>
-          <Box component="ul">
-            {sections.map((section) => (
-              <Box component="li" key={section.id}>
-                <TocItemLink
-                  href={section.href}
-                  label={section.label}
-                  isActive={activeSection === section.id}
-                  onClick={(e) => onTocClick(e, section.id)}
-                >
-                  {section.label}
-                </TocItemLink>
-
-                {section.children && section.children.length > 0 ? (
-                  <Box component="ul">
-                    {section.children.map((child) => (
-                      <Box component="li" key={child.id}>
-                        <TocItemLink
-                          key={child.id}
-                          label={child.label}
-                          href={`#${child.id}`}
-                          isChild={true}
-                          isActive={activeSection === child.id}
-                          onClick={(e) => onTocClick(e, child.id)}
-                        >
-                          {child.label}
-                        </TocItemLink>
-                      </Box>
-                    ))}
-                  </Box>
-                ) : null}
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      </ScrollContainer>
-    </Stack>
-  );
+  return activeSection;
 };
+
+export const sidebarTocId = 'doc-toc';
+
+const TocList = ({
+  id,
+  sections,
+  activeSection,
+  onTocClick,
+  className,
+}: {
+  id?: string;
+  sections: readonly TocSection[];
+  activeSection: string;
+  onTocClick: (event: React.MouseEvent, id: string) => void;
+  className?: string;
+}) => (
+  <Box component="nav" id={id} aria-label="On this page" className={className}>
+    <Box component="ul">
+      {sections.map((section) => (
+        <Box component="li" key={section.id}>
+          <TocItemLink
+            href={section.href}
+            label={section.label}
+            isActive={activeSection === section.id}
+            onClick={(e) => onTocClick(e, section.id)}
+          >
+            {section.label}
+          </TocItemLink>
+
+          {section.children && section.children.length > 0 ? (
+            <Box component="ul">
+              {section.children.map((child) => (
+                <Box component="li" key={child.id}>
+                  <TocItemLink
+                    label={child.label}
+                    href={`#${child.id}`}
+                    isChild={true}
+                    isActive={activeSection === child.id}
+                    onClick={(e) => onTocClick(e, child.id)}
+                  >
+                    {child.label}
+                  </TocItemLink>
+                </Box>
+              ))}
+            </Box>
+          ) : null}
+        </Box>
+      ))}
+    </Box>
+  </Box>
+);
+
+export const Toc = ({
+  id,
+  sections,
+  activeSection,
+  onTocClick,
+  space = 'medium',
+  listClassName = tocHeightSet,
+}: {
+  id?: string;
+  sections: readonly TocSection[];
+  activeSection: string;
+  onTocClick: (event: React.MouseEvent, id: string) => void;
+  space?: ComponentProps<typeof Stack>['space'];
+  listClassName?: string;
+}) => (
+  <Stack space={space}>
+    <Text size="xsmall" tone="secondary" weight="medium">
+      On this page
+    </Text>
+    <ScrollContainer direction="vertical">
+      <TocList
+        id={id}
+        sections={sections}
+        activeSection={activeSection}
+        onTocClick={onTocClick}
+        className={listClassName}
+      />
+    </ScrollContainer>
+  </Stack>
+);
