@@ -13,6 +13,9 @@ allowBuilds:
 overrides:
   supports-color: 8.1.1
 
+# Wait 3 days before using a new version, so compromised releases have time to
+# be caught.
+minimumReleaseAge: 4320 # minutes
 minimumReleaseAgeExclude:
   - '@capsizecss/*'
   - '@sku-lib/*'
@@ -21,6 +24,13 @@ minimumReleaseAgeExclude:
   - eslint-config-seek
   - sku
   - playroom
+
+# Older transitive dependencies that were published without provenance after
+# other versions had it, which `trustPolicy: no-downgrade` rejects.
+trustPolicyExclude:
+  - chokidar@4.0.3 # fork-ts-checker-webpack-plugin, via Storybook
+  - undici@5.29.0 # @actions/http-client, via @actions/core
+  - webpack-dev-middleware@7.4.6 # webpack-dev-server, via playroom
 
 packages:
   - packages/*
