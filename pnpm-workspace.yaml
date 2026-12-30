@@ -13,6 +13,9 @@ allowBuilds:
 overrides:
   supports-color: 8.1.1
 
+# Wait 3 days before using a new version, so compromised releases have time to
+# be caught.
+minimumReleaseAge: 4320 # minutes
 minimumReleaseAgeExclude:
   - '@capsizecss/*'
   - '@sku-lib/*'
