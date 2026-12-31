@@ -531,8 +531,7 @@ export const useAnchorChatMessage = (
       const nextScroll = scroller.scrollHeight;
       const nextContent = measureContent(list);
       const nextClient = scroller.clientHeight;
-      // Wait for the observer to report a resize, as a field in the footer can
-      // still be measuring itself when the list renders.
+      // Ignored during render, as a footer field may still be measuring itself.
       const resized = observedResize && nextClient !== pinnedClient.current;
 
       if (
@@ -553,8 +552,6 @@ export const useAnchorChatMessage = (
         nextScroll,
         scroller.clientHeight,
       );
-      // Measured with the previous height, so a scrollport that shrank since
-      // (e.g. a footer growing) is not mistaken for the reader leaving the end.
       const previousEnd = Math.max(
         0,
         pinnedScroll.current - pinnedClient.current,
@@ -591,8 +588,7 @@ export const useAnchorChatMessage = (
         if (!following) {
           stopSlide();
         } else if (resized && slideFrame.current === 0) {
-          // Go to the end rather than the pin target, which would jump to the
-          // top of a message that no longer fits in the smaller scrollport.
+          // Not `jumpToTarget`, which opens a message that no longer fits at its top.
           writeScroll(Math.max(0, nextScroll - nextClient));
         }
         syncAway(slideFrame.current !== 0);

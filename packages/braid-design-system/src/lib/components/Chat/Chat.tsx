@@ -153,9 +153,8 @@ export const Chat = ({
   const footerRef = useRef<HTMLDivElement>(null);
   const footerContentRef = useRef<HTMLDivElement>(null);
 
-  // An auto-sizing field collapses for a moment while it measures itself.
-  // Holding the footer at its content height stops the scroller growing into
-  // that space, which would make the browser clamp its scroll position.
+  // Auto-sizing fields briefly collapse to measure themselves. Without a held
+  // height, the scroller grows and the browser clamps its scroll position.
   useIsomorphicLayoutEffect(() => {
     const footerElement = footerRef.current;
 
@@ -176,8 +175,7 @@ export const Chat = ({
       if (contentRect.height >= heldHeight) {
         hold();
       } else {
-        // Shrinking resizes the scroller, which is also observed. Waiting a
-        // frame avoids a ResizeObserver loop error.
+        // Resizes the observed scroller, so wait to avoid a ResizeObserver loop.
         frame = requestAnimationFrame(hold);
       }
     });
