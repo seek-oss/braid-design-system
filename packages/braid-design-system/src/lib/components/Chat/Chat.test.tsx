@@ -3505,6 +3505,100 @@ describe('Chat', () => {
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 
+  describe('when the footer resizes', () => {
+    const originalResizeObserver = window.ResizeObserver;
+    const observers: Array<{
+      callback: ResizeObserverCallback;
+      elements: Set<Element>;
+    }> = [];
+
+    const notifyResize = (element: Element, height: number) =>
+      act(() => {
+        for (const { callback, elements } of observers) {
+          if (elements.has(element)) {
+            callback(
+              [{ contentRect: { height } } as ResizeObserverEntry],
+              {} as ResizeObserver,
+            );
+          }
+        }
+      });
+
+    beforeEach(() => {
+      observers.length = 0;
+      window.ResizeObserver = class {
+        elements = new Set<Element>();
+        constructor(callback: ResizeObserverCallback) {
+          observers.push({ callback, elements: this.elements });
+        }
+        observe = (element: Element) => this.elements.add(element);
+        unobserve = (element: Element) => this.elements.delete(element);
+        disconnect = () => this.elements.clear();
+      } as unknown as typeof ResizeObserver;
+    });
+
+    afterEach(() => {
+      window.ResizeObserver = originalResizeObserver;
+    });
+
+    const renderChat = () => {
+      render(
+        <BraidTestProvider>
+          <Chat footer={<button type="button">Send</button>}>
+            <ChatMessageList label="Conversation" type="group">
+              <ChatMessage sender="user" name="You">
+                Hello
+              </ChatMessage>
+            </ChatMessageList>
+          </Chat>
+        </BraidTestProvider>,
+      );
+
+      const scroller = scrollerFor(screen.getByRole('log'))!;
+      const resizeScroller = (clientHeight: number) => {
+        Object.defineProperties(scroller, {
+          scrollHeight: { configurable: true, value: 800 },
+          clientHeight: { configurable: true, value: clientHeight },
+        });
+        notifyResize(scroller, clientHeight);
+      };
+
+      resizeScroller(280);
+      expect(scroller.scrollTop).toBe(520);
+
+      return { scroller, resizeScroller };
+    };
+
+    it('stays at the end', () => {
+      const { scroller, resizeScroller } = renderChat();
+
+      resizeScroller(200);
+
+      expect(scroller.scrollTop).toBe(600);
+    });
+
+    it('does not move a reader who has scrolled away', () => {
+      const { scroller, resizeScroller } = renderChat();
+
+      scroller.scrollTop = 100;
+      fireEvent.scroll(scroller);
+      resizeScroller(200);
+
+      expect(scroller.scrollTop).toBe(100);
+    });
+
+    it('holds the footer at the height of its content', () => {
+      renderChat();
+      const content = screen.getByRole('button', {
+        name: 'Send',
+      }).parentElement!;
+
+      notifyResize(content, 97);
+
+      expect(content.parentElement).toHaveStyle({ minHeight: '97px' });
+    });
+  });
+
   it('does not apply footer spacing when footer is omitted', () => {
     render(
       <BraidTestProvider>
