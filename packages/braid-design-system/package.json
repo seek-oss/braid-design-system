@@ -156,7 +156,7 @@
     "@braid-design-system/icons": "workspace:*",
     "@braid-design-system/source.macro": "workspace:*",
     "@capsizecss/metrics": "^4.0.0",
-    "@storybook/react-webpack5": "^10.2.7",
+    "@storybook/react-webpack5": "^11.0.7",
     "@svgr/core": "^5.5.0",
     "@svgr/plugin-jsx": "^5.5.0",
     "@svgr/plugin-prettier": "^5.5.0",
@@ -185,7 +185,7 @@
     "react-dom": "^19.1.0",
     "sanitize-html": "^2.12.1",
     "skott": "^0.32.1",
-    "storybook": "^10.2.7",
+    "storybook": "^11.0.7",
     "title-case": "^3.0.3"
   },
   "peerDependencies": {

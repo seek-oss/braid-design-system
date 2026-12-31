@@ -5,13 +5,13 @@
   "type": "module",
   "description": "Storybook configuration and setup for Braid Design System",
   "scripts": {
-    "dev": "storybook dev --config-dir ./",
+    "dev": "storybook dev --open --config-dir ./",
     "build": "storybook build --stats-json --config-dir ./",
     "chromatic": "chromatic --only-changed --untraced '../packages/!(braid-design-system)/**' --storybook-build-dir ./storybook-static --exit-zero-on-changes --exit-once-uploaded --auto-accept-changes master"
   },
   "dependencies": {
     "@storybook/addon-webpack5-compiler-babel": "^4.0.0",
-    "@storybook/react-webpack5": "^10.2.7",
+    "@storybook/react-webpack5": "^11.0.7",
     "@types/react": "^19.1.8",
     "braid-design-system": "workspace:*",
     "chromatic": "^18.10.2",
@@ -19,7 +19,7 @@
     "react": "^19.1.0",
     "react-router": "^7.6.3",
     "sku": "17.0.0",
-    "storybook": "^10.2.7"
+    "storybook": "^11.0.7"
   },
   "keywords": [],
   "author": "",
