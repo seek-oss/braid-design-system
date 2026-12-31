@@ -240,6 +240,7 @@ export const useAnchorChatMessage = (
   const observeItemsRef = useRef<() => void>(() => {});
   const pinnedScroll = useRef(-1);
   const pinnedContent = useRef(-1);
+  const pinnedClient = useRef(-1);
   const hasPinned = useRef(false);
   const slideFrame = useRef(0);
   const shift = useRef(0);
@@ -473,7 +474,7 @@ export const useAnchorChatMessage = (
       slideFrame.current = requestAnimationFrame(step);
     };
 
-    const pinToEnd = () => {
+    const pinToEnd = (observedResize = false) => {
       const currentAnchorIndex = anchorTurnIndexRef.current;
       const alignToTop = currentAnchorIndex !== undefined;
 
@@ -491,6 +492,7 @@ export const useAnchorChatMessage = (
 
         pinnedScroll.current = scroller.scrollHeight;
         pinnedContent.current = measureContent(list);
+        pinnedClient.current = scroller.clientHeight;
 
         if (!hasPinned.current) {
           hasPinned.current = true;
@@ -528,8 +530,13 @@ export const useAnchorChatMessage = (
 
       const nextScroll = scroller.scrollHeight;
       const nextContent = measureContent(list);
+      const nextClient = scroller.clientHeight;
+      // Wait for the observer to report a resize, as a field in the footer can
+      // still be measuring itself when the list renders.
+      const resized = observedResize && nextClient !== pinnedClient.current;
 
       if (
+        !resized &&
         nextScroll === pinnedScroll.current &&
         nextContent === pinnedContent.current
       ) {
@@ -546,9 +553,11 @@ export const useAnchorChatMessage = (
         nextScroll,
         scroller.clientHeight,
       );
+      // Measured with the previous height, so a scrollport that shrank since
+      // (e.g. a footer growing) is not mistaken for the reader leaving the end.
       const previousEnd = Math.max(
         0,
-        pinnedScroll.current - scroller.clientHeight,
+        pinnedScroll.current - pinnedClient.current,
       );
       const following =
         !released.current &&
@@ -558,6 +567,7 @@ export const useAnchorChatMessage = (
 
       pinnedScroll.current = nextScroll;
       pinnedContent.current = nextContent;
+      pinnedClient.current = nextClient;
 
       const message = lastMessage(list);
 
@@ -580,6 +590,10 @@ export const useAnchorChatMessage = (
       if (!grew || !following) {
         if (!following) {
           stopSlide();
+        } else if (resized && slideFrame.current === 0) {
+          // Go to the end rather than the pin target, which would jump to the
+          // top of a message that no longer fits in the smaller scrollport.
+          writeScroll(Math.max(0, nextScroll - nextClient));
         }
         syncAway(slideFrame.current !== 0);
         return;
@@ -589,7 +603,7 @@ export const useAnchorChatMessage = (
       syncAway(slideFrame.current !== 0);
     };
 
-    syncRef.current = pinToEnd;
+    syncRef.current = () => pinToEnd();
 
     scrollToEnd.current = () => {
       stopSlide();
@@ -625,7 +639,7 @@ export const useAnchorChatMessage = (
 
     scroller.addEventListener('scroll', onScroll);
 
-    const observer = new ResizeObserver(pinToEnd);
+    const observer = new ResizeObserver(() => pinToEnd(true));
     observerRef.current = observer;
     observer.observe(scroller);
 
@@ -671,6 +685,7 @@ export const useAnchorChatMessage = (
       // instead of keeping the position the reader left in this one.
       pinnedScroll.current = -1;
       pinnedContent.current = -1;
+      pinnedClient.current = -1;
       hasPinned.current = false;
       shift.current = 0;
       released.current = false;

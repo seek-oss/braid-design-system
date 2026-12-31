@@ -150,6 +150,44 @@ export const Chat = ({
   }, [awayFromEnd]);
 
   const hasFooter = Boolean(footer);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const footerContentRef = useRef<HTMLDivElement>(null);
+
+  // An auto-sizing field collapses for a moment while it measures itself.
+  // Holding the footer at its content height stops the scroller growing into
+  // that space, which would make the browser clamp its scroll position.
+  useIsomorphicLayoutEffect(() => {
+    const footerElement = footerRef.current;
+
+    if (!footerElement || !footerContentRef.current) {
+      return;
+    }
+
+    let frame = 0;
+    let heldHeight = 0;
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      const hold = () => {
+        heldHeight = contentRect.height;
+        footerElement.style.minHeight = `${heldHeight}px`;
+      };
+
+      cancelAnimationFrame(frame);
+
+      if (contentRect.height >= heldHeight) {
+        hold();
+      } else {
+        // Shrinking resizes the scroller, which is also observed. Waiting a
+        // frame avoids a ResizeObserver loop error.
+        frame = requestAnimationFrame(hold);
+      }
+    });
+    observer.observe(footerContentRef.current);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [hasFooter]);
 
   const resolvedTranslations = useMemo<ChatTranslations>(
     () =>
@@ -252,7 +290,11 @@ export const Chat = ({
             />
           </Box>
         </Box>
-        {footer ? <Box flexShrink={0}>{footer}</Box> : null}
+        {footer ? (
+          <Box ref={footerRef} flexShrink={0}>
+            <Box ref={footerContentRef}>{footer}</Box>
+          </Box>
+        ) : null}
       </Box>
     </ChatContext.Provider>
   );
