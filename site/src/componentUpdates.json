@@ -5940,5 +5940,16 @@
         "summary": "**TooltipRenderer:** Prevent unrelated scroll containers from closing an open tooltip"
       }
     ]
+  },
+  {
+    "version": "34.13.1",
+    "updates": [
+      {
+        "updated": [
+          "Chat"
+        ],
+        "summary": "**Chat:** Keep the latest message in view when the `footer` changes height\n\nFixes an issue where typing in a `footer` field could move the conversation away from the latest message and show the \"Jump to latest\" button."
+      }
+    ]
   }
 ]

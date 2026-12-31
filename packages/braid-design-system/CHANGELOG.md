@@ -1,5 +1,13 @@
 # braid-design-system
 
+## 34.13.1
+
+### Patch Changes
+
+- **Chat:** Keep the latest message in view when the `footer` changes height ([#2251](https://github.com/seek-oss/braid-design-system/pull/2251))
+  
+  Fixes an issue where typing in a `footer` field could move the conversation away from the latest message and show the "Jump to latest" button.
+
 ## 34.13.0
 
 ### Minor Changes
