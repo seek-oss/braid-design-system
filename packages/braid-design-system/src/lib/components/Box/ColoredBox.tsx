@@ -3,6 +3,7 @@ import { createElement, forwardRef } from 'react';
 import type { Background, BoxShadow } from '../../css/atoms/atomicProperties';
 import { atoms } from '../../css/atoms/atoms';
 import { useBraidTheme } from '../BraidProvider/BraidThemeContext';
+import { useSkeletonBlend } from '../Skeleton/useSkeletonBlend';
 
 import {
   BackgroundProvider,
@@ -12,6 +13,7 @@ import {
 import type { BoxBackgroundVariant, BoxProps } from './Box';
 
 import * as typographyStyles from '../../css/typography.css';
+import { shimmer } from '../Skeleton/Skeleton.css';
 
 export interface ColoredBoxProps extends BoxProps {
   component: NonNullable<BoxProps['component']>;
@@ -69,12 +71,14 @@ export const useColoredBoxClasses = ({
   boxShadow?: ColoredBoxProps['boxShadow'];
 }) => {
   const parentLightness = useBackgroundLightness();
+  const skeletonBlend = useSkeletonBlend();
   const currentBackgroundContext = useBackground();
   const { backgroundLightness } = useBraidTheme();
   const lightnessMap = {
     ...backgroundLightness,
     customDark: 'dark',
     customLight: 'light',
+    shimmer: 'light',
   } as const;
 
   const classList: string[] = [];
@@ -104,7 +108,15 @@ export const useColoredBoxClasses = ({
   if (background) {
     // ---------------------------------------------------------------------------
     // Normalise simple background to populated conditional value
-    const { lightMode, darkMode } = normaliseBackground(background);
+    const normalised = normaliseBackground(background);
+    const applyShimmer =
+      normalised.lightMode === 'shimmer' || normalised.darkMode === 'shimmer';
+    const lightMode =
+      normalised.lightMode === 'shimmer'
+        ? 'neutralLight'
+        : normalised.lightMode;
+    const darkMode =
+      normalised.darkMode === 'shimmer' ? 'neutral' : normalised.darkMode;
 
     // ---------------------------------------------------------------------------
     // Assign text tone vars based on the lightness context
@@ -135,20 +147,27 @@ export const useColoredBoxClasses = ({
 
     // ---------------------------------------------------------------------------
     // Set background atoms classes
-    classList.push(
-      atoms({
-        background: {
-          lightMode:
-            lightMode === 'customDark' || lightMode === 'customLight'
-              ? undefined
-              : lightMode,
-          darkMode:
-            darkMode === 'customDark' || darkMode === 'customLight'
-              ? undefined
-              : darkMode,
-        },
-      }),
-    );
+    if (applyShimmer) {
+      classList.push(shimmer);
+      if (skeletonBlend) {
+        classList.push(skeletonBlend);
+      }
+    } else {
+      classList.push(
+        atoms({
+          background: {
+            lightMode:
+              lightMode === 'customDark' || lightMode === 'customLight'
+                ? undefined
+                : lightMode,
+            darkMode:
+              darkMode === 'customDark' || darkMode === 'customLight'
+                ? undefined
+                : darkMode,
+          },
+        }),
+      );
+    }
 
     // ---------------------------------------------------------------------------
     // Return updated background context and class list

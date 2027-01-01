@@ -15,9 +15,9 @@ import {
 import { palette } from '../../color/palette';
 import { Box, type BoxProps } from '../Box/Box';
 import { Heading } from '../Heading/Heading';
+import { useSkeleton } from '../Skeleton/SkeletonContext';
 import { Text } from '../Text/Text';
 import { IconImageBroken, IconProfile } from '../icons';
-import { Skeleton } from '../private/Skeleton/Skeleton';
 import buildDataAttributes, {
   type DataAttributeMap,
 } from '../private/buildDataAttributes';
@@ -138,7 +138,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
       'aria-label': ariaLabel,
       'aria-describedby': ariaDescribedBy,
       size: sizeProp = 'standard',
-      loading = false,
+      loading: loadingProp = false,
       imageUrl,
       icon,
       onClick,
@@ -149,6 +149,8 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     ref,
   ) => {
     const size = resolveAvatarSize(sizeProp);
+    const { loading: skeletonLoading } = useSkeleton();
+    const loading = loadingProp || skeletonLoading;
     const focusable = tabIndex != null;
 
     assert(
@@ -228,7 +230,11 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     const borderRadius = avatarSizeToBorderRadius[size];
 
     let a11yProps;
-    if (clickable) {
+    // The `loading` prop keeps clickable avatars interactive, so only a wrapping
+    // Skeleton hides the avatar from assistive technology.
+    if (skeletonLoading) {
+      a11yProps = { 'aria-hidden': true };
+    } else if (clickable) {
       a11yProps = {
         component: 'button',
         type: 'button',
@@ -246,7 +252,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
     let content;
     let colour = null;
     if (loading) {
-      content = <Skeleton />;
+      content = <Box width="full" height="full" background="shimmer" />;
     } else if (imageUrl && imageError) {
       content = (
         <AvatarTextContent size={size}>
@@ -305,7 +311,7 @@ export const Avatar = forwardRef<HTMLElement, AvatarProps>(
         position="relative"
         cursor={clickable ? 'pointer' : undefined}
         borderRadius={borderRadius}
-        background={colour?.type ?? 'neutralLight'}
+        background={loading ? undefined : (colour?.type ?? 'neutralLight')}
         outline={!clickable && focusable ? 'focus' : undefined}
         className={{
           [styles.size[size]]: true,

@@ -1,8 +1,11 @@
 import { keyframes, style, styleVariants } from '@vanilla-extract/css';
 
 import { responsiveStyle } from '../../css/responsiveStyle';
+import { animationDelayValueInMs } from '../private/animationDelayValueInMs';
 
 import { vars } from '../../themes/vars.css';
+
+export { animationDelayValueInMs };
 
 export const rootSize = styleVariants(vars.textSize, ({ mobile, tablet }) =>
   responsiveStyle({
@@ -62,8 +65,6 @@ export const circle = style([
     },
   }),
 ]);
-
-export const animationDelayValueInMs = 800;
 
 const fade = keyframes({
   from: {

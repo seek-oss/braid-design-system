@@ -22,7 +22,7 @@ export const Box = forwardRef<HTMLElement, BoxProps>((props, ref) => {
         if (key === 'background') {
           if (
             (typeof value === 'string' &&
-              /^customDark|customLight$/.test(value)) ||
+              /^customDark|customLight|shimmer$/.test(value)) ||
             (typeof value === 'object' && (value.darkMode || value.lightMode))
           ) {
             sprinklesProps[key] = value;

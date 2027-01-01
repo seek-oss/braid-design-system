@@ -45,7 +45,7 @@ import { snippets as Rating } from './snippets/Rating';
 import { snippets as ScrollContainer } from './snippets/ScrollContainer';
 import { snippets as Secondary } from './snippets/Secondary';
 import { snippets as ServiceOutageBanner } from './snippets/ServiceOutageBanner';
-import { snippets as SkeletonLoader } from './snippets/SkeletonLoader';
+import { snippets as Skeleton } from './snippets/Skeleton';
 import { snippets as SocialShare } from './snippets/SocialShare';
 import { snippets as SpaciousPage } from './snippets/SpaciousPage';
 import { snippets as Spread } from './snippets/Spread';
@@ -82,7 +82,6 @@ const snippetsMap = {
   Forms,
   Nudge,
   ServiceOutageBanner,
-  SkeletonLoader,
   SocialShare,
   Accordion,
   Actions,
@@ -121,6 +120,7 @@ const snippetsMap = {
   Rating,
   ScrollContainer,
   Secondary,
+  Skeleton,
   Spread,
   Stack,
   Stepper,

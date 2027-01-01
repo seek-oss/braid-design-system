@@ -932,7 +932,10 @@ const docs: ComponentDocs = {
             <Text>
               You can indicate a loading state inline with the{' '}
               <Strong>loading</Strong> prop, which also ensures that the button
-              is disabled.
+              is disabled. Use this spinner for a short wait on a control that
+              is already on screen. If the layout is still loading, wrap the
+              button in{' '}
+              <TextLink href="/components/Skeleton">Skeleton</TextLink> instead.
             </Text>
           </>
         ),

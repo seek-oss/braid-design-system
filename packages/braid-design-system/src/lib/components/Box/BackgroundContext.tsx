@@ -30,6 +30,7 @@ export const useBackgroundLightness = (
     ...backgroundLightness,
     customDark: 'dark',
     customLight: 'light',
+    shimmer: 'light',
   } as const;
 
   return {

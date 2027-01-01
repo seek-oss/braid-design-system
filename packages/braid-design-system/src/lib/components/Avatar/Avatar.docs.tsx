@@ -253,7 +253,9 @@ const docs: ComponentDocs = {
           <Stack space="large">
             <List space="large">
               <Text>
-                While <Strong>loading</Strong>, a skeleton is shown.
+                While <Strong>loading</Strong>, or inside a loading{' '}
+                <TextLink href="/components/Skeleton">Skeleton</TextLink>, a
+                skeleton is shown.
               </Text>
               <Text>
                 Otherwise a loaded <Strong>imageUrl</Strong> is shown. If the
@@ -446,13 +448,20 @@ const docs: ComponentDocs = {
       {
         label: 'Loading',
         description: (
-          <Text>
-            While identity data is being fetched, set <Strong>loading</Strong>{' '}
-            to show a skeleton in place of the photo, initials, or icon. This
-            state is not announced. If the avatar is also a control, it remains
-            clickable so someone can add or update a photo before the current
-            image arrives.
-          </Text>
+          <>
+            <Text>
+              While identity data is being fetched, set <Strong>loading</Strong>{' '}
+              to show a skeleton in place of the photo, initials, or icon. This
+              state is not announced. If the avatar is also a control, it
+              remains clickable so someone can add or update a photo before the
+              current image arrives.
+            </Text>
+            <Text>
+              If the content around the avatar is loading too, wrap the whole
+              region in{' '}
+              <TextLink href="/components/Skeleton">Skeleton</TextLink> instead.
+            </Text>
+          </>
         ),
         Example: () => source(<Avatar name="Leia Organa" loading />),
       },

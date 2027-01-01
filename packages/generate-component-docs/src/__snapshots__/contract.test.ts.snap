@@ -568,6 +568,7 @@ exports[`Box 1`] = `
         | "positiveLight"
         | "promote"
         | "promoteLight"
+        | "shimmer"
         | "surface"
     borderRadius?: 
         | "full"
@@ -1579,6 +1580,7 @@ exports[`BoxRenderer 1`] = `
         | "positiveLight"
         | "promote"
         | "promoteLight"
+        | "shimmer"
         | "surface"
     borderRadius?: 
         | "full"
@@ -8337,6 +8339,19 @@ exports[`Secondary 1`] = `
     children: ReactNode
     data?: DataAttributeMap
     id?: string
+},
+}
+`;
+
+exports[`Skeleton 1`] = `
+{
+  exportType: component,
+  props: {
+    aria-label?: string
+    children: ReactNode
+    data?: DataAttributeMap
+    delayVisibility?: boolean
+    loading?: boolean
 },
 }
 `;

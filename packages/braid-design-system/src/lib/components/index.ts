@@ -69,6 +69,7 @@ export { RadioItem } from './RadioGroup/RadioItem';
 export { Rating } from './Rating/Rating';
 export { ScrollContainer } from './ScrollContainer/ScrollContainer';
 export { Secondary } from './Secondary/Secondary';
+export { Skeleton } from './Skeleton/Skeleton';
 export { Spread } from './Spread/Spread';
 export { Stack } from './Stack/Stack';
 export { Step } from './Stepper/Step';
